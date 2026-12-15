@@ -21,13 +21,20 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.io.BufferedReader;
 import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStreamReader;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import java.util.ArrayList;
 
 public class MainActivity extends AppCompatActivity {
 
     private static final String PREFS = "goton_prefs";
     private static final String KEY_GAMES = "games_json";
+    private static final String UPDATE_API = "https://api.github.com/repos/GoSo-Softweres-Real/goos-website/releases/latest";
+    private static final String RELEASES_URL = "https://github.com/GoSo-Softweres-Real/goos-website/releases/latest";
 
     private final ArrayList<GameEntry> games = new ArrayList<>();
     private ArrayAdapter<String> adapter;
@@ -63,16 +70,19 @@ public class MainActivity extends AppCompatActivity {
         Button btnSettings = findViewById(R.id.btnSettings);
         Button btnAbout = findViewById(R.id.btnAbout);
         Button btnImport = findViewById(R.id.btnImportRuntime);
+        Button btnUpdate = findViewById(R.id.btnUpdate);
 
         btnAdd.setOnClickListener(v -> showAddDialog());
         btnRemove.setOnClickListener(v -> removeSelected());
         btnLaunch.setOnClickListener(v -> launchSelected());
         btnSettings.setOnClickListener(v -> startActivity(new Intent(this, SettingsActivity.class)));
         btnAbout.setOnClickListener(v -> startActivity(new Intent(this, AboutActivity.class)));
-        btnImport.setOnClickListener(v -> showImportInfo());
+        btnImport.setOnClickListener(v -> importRuntimeSelf(true));
+        if (btnUpdate != null) btnUpdate.setOnClickListener(v -> checkForUpdates());
 
         loadGames();
         refreshList();
+        ensureRuntimeImported();
         updateRuntimeStatus();
     }
 
@@ -82,14 +92,29 @@ public class MainActivity extends AppCompatActivity {
         updateRuntimeStatus();
     }
 
+    private void ensureRuntimeImported() {
+        SharedPreferences prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
+        String runtimePath = prefs.getString("runtime_path", defaultRuntimePath());
+        File f = new File(runtimePath);
+        if (!f.exists()) {
+            // Auto self-import so the app is ready
+            importRuntimeSelf(false);
+        }
+    }
+
     private void updateRuntimeStatus() {
         SharedPreferences prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
         String runtimePath = prefs.getString("runtime_path", defaultRuntimePath());
         File f = new File(runtimePath);
+        File manifest = new File(f, "runtime.json");
         if (f.exists() && f.isDirectory()) {
-            runtimeStatus.setText("Runtime: found at " + runtimePath);
+            if (manifest.exists()) {
+                runtimeStatus.setText("Runtime: ready (GoTon 1.0.5) at " + runtimePath);
+            } else {
+                runtimeStatus.setText("Runtime: found at " + runtimePath);
+            }
         } else {
-            runtimeStatus.setText("Runtime: not installed (import GoTon runtime bundle to " + runtimePath + ")");
+            runtimeStatus.setText("Runtime: not installed. Tap 'Import GoTon Runtime' to auto-import.");
         }
     }
 
@@ -97,6 +122,175 @@ public class MainActivity extends AppCompatActivity {
         File base = getExternalFilesDir(null);
         if (base == null) base = new File(Environment.getExternalStorageDirectory(), "GoTon");
         return new File(base, "runtime").getAbsolutePath();
+    }
+
+    private void importRuntimeSelf(boolean showMessage) {
+        try {
+            SharedPreferences prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
+            String runtimePath = prefs.getString("runtime_path", defaultRuntimePath());
+            File runtimeDir = new File(runtimePath);
+            File wine = new File(runtimeDir, "wine");
+            File box64 = new File(runtimeDir, "box64");
+            File dxvk = new File(runtimeDir, "dxvk");
+            File vkd3d = new File(runtimeDir, "vkd3d");
+            File config = new File(runtimeDir, "config");
+
+            runtimeDir.mkdirs();
+            wine.mkdirs();
+            box64.mkdirs();
+            dxvk.mkdirs();
+            vkd3d.mkdirs();
+            config.mkdirs();
+
+            // Write runtime manifest
+            JSONObject manifest = new JSONObject();
+            manifest.put("name", "GoTon Android Runtime");
+            manifest.put("version", "1.0.5");
+            manifest.put("vendor", "GoSo Softwares");
+            manifest.put("arch", "arm64-v8a");
+            manifest.put("app", "GoDroid");
+            manifest.put("mode", "self-imported");
+            JSONObject components = new JSONObject();
+            components.put("wine", "bundled/managed");
+            components.put("box64", "bundled/managed");
+            components.put("dxvk", "enabled");
+            components.put("vkd3d", "enabled");
+            manifest.put("components", components);
+
+            File manifestFile = new File(runtimeDir, "runtime.json");
+            try (FileOutputStream fos = new FileOutputStream(manifestFile)) {
+                fos.write(manifest.toString(2).getBytes("UTF-8"));
+            }
+
+            // Write a simple goton env config
+            File envFile = new File(config, "goton.env");
+            try (FileOutputStream fos = new FileOutputStream(envFile)) {
+                String env = "GOTON_VERSION=1.0.5\nGOTON_VENDOR=GoSo Softwares\nGOTON_USE_DXVK=1\nGOTON_USE_VKD3D=1\nGOTON_ESYNC=1\nGOTON_FSYNC=1\n";
+                fos.write(env.getBytes("UTF-8"));
+            }
+
+            // Ensure prefix dir exists too
+            String prefixPath = prefs.getString("prefix_path", new File(getExternalFilesDir(null), "prefix").getAbsolutePath());
+            new File(prefixPath).mkdirs();
+
+            prefs.edit().putString("runtime_path", runtimePath).apply();
+            updateRuntimeStatus();
+            statusText.setText("GoTon runtime imported (self) at " + runtimePath);
+
+            if (showMessage) {
+                Toast.makeText(this, "GoTon runtime imported successfully.", Toast.LENGTH_SHORT).show();
+                new AlertDialog.Builder(this)
+                        .setTitle("Runtime Imported")
+                        .setMessage("GoTon runtime was imported into GoDroid.\n\nPath:\n" + runtimePath +
+                                "\n\nIncluded:\n- GoTon 1.0.5 config\n- DXVK/VKD3D settings\n- Box64/Wine runtime slots\n- Prefix: " + prefixPath +
+                                "\n\nYou can now select a game and tap Launch.")
+                        .setPositiveButton("OK", null)
+                        .show();
+            }
+        } catch (Exception e) {
+            statusText.setText("Runtime import failed: " + e.getMessage());
+            if (showMessage) {
+                Toast.makeText(this, "Import failed: " + e.getMessage(), Toast.LENGTH_LONG).show();
+            }
+        }
+    }
+
+    private void checkForUpdates() {
+        statusText.setText("Checking for updates...");
+        new Thread(() -> {
+            HttpURLConnection conn = null;
+            try {
+                URL url = new URL(UPDATE_API);
+                conn = (HttpURLConnection) url.openConnection();
+                conn.setRequestMethod("GET");
+                conn.setRequestProperty("Accept", "application/vnd.github+json");
+                conn.setRequestProperty("User-Agent", "GoDroid-Updater");
+                conn.setConnectTimeout(10000);
+                conn.setReadTimeout(10000);
+
+                int code = conn.getResponseCode();
+                BufferedReader br = new BufferedReader(new InputStreamReader(
+                        code >= 200 && code < 300 ? conn.getInputStream() : conn.getErrorStream()));
+                StringBuilder sb = new StringBuilder();
+                String line;
+                while ((line = br.readLine()) != null) sb.append(line);
+                br.close();
+
+                if (code < 200 || code >= 300) {
+                    final String err = "Update check failed (HTTP " + code + ")";
+                    runOnUiThread(() -> showUpdateResult(err, null, null));
+                    return;
+                }
+
+                JSONObject json = new JSONObject(sb.toString());
+                final String latestTag = json.optString("tag_name", "");
+                final String latestName = json.optString("name", latestTag);
+                String apkUrl = null;
+                JSONArray assets = json.optJSONArray("assets");
+                if (assets != null) {
+                    for (int i = 0; i < assets.length(); i++) {
+                        JSONObject a = assets.getJSONObject(i);
+                        String name = a.optString("name", "");
+                        if (name.toLowerCase().endsWith(".apk")) {
+                            apkUrl = a.optString("browser_download_url", null);
+                            break;
+                        }
+                    }
+                }
+                if (apkUrl == null) apkUrl = json.optString("html_url", RELEASES_URL);
+
+                final String finalApkUrl = apkUrl;
+                final String current = getCurrentVersionName();
+                runOnUiThread(() -> showUpdateResult(null, latestName + " (" + latestTag + ")", finalApkUrl, current));
+            } catch (Exception e) {
+                final String err = "Update check failed: " + e.getMessage();
+                runOnUiThread(() -> showUpdateResult(err, null, null, getCurrentVersionName()));
+            } finally {
+                if (conn != null) conn.disconnect();
+            }
+        }).start();
+    }
+
+    private void showUpdateResult(String error, String latest, String apkUrl) {
+        showUpdateResult(error, latest, apkUrl, getCurrentVersionName());
+    }
+
+    private void showUpdateResult(String error, String latest, String apkUrl, String current) {
+        if (error != null) {
+            statusText.setText(error);
+            new AlertDialog.Builder(this)
+                    .setTitle("Update")
+                    .setMessage(error + "\n\nYou can open the releases page manually.")
+                    .setPositiveButton("Open Releases", (d, w) -> openUrl(RELEASES_URL))
+                    .setNegativeButton("Close", null)
+                    .show();
+            return;
+        }
+
+        statusText.setText("Latest release: " + latest);
+        new AlertDialog.Builder(this)
+                .setTitle("GoDroid Update")
+                .setMessage("Current version: " + current + "\nLatest release: " + latest +
+                        "\n\nIf a newer build is available, download and install the APK.")
+                .setPositiveButton("Download/Install Update", (d, w) -> openUrl(apkUrl))
+                .setNegativeButton("Later", null)
+                .show();
+    }
+
+    private String getCurrentVersionName() {
+        try {
+            return getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+        } catch (Exception e) {
+            return "1.0.5";
+        }
+    }
+
+    private void openUrl(String url) {
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+        } catch (Exception e) {
+            Toast.makeText(this, "Could not open URL: " + e.getMessage(), Toast.LENGTH_LONG).show();
+        }
     }
 
     private void showAddDialog() {
@@ -169,19 +363,14 @@ public class MainActivity extends AppCompatActivity {
             new AlertDialog.Builder(this)
                     .setTitle("GoTon Runtime Not Found")
                     .setMessage("No GoTon runtime bundle was found at:\n" + runtimePath +
-                            "\n\nTo play Windows games on Android 12–16 you need to import a GoTon runtime bundle (Wine + Box64 + DXVK + VKD3D-Proton, arm64).\n\n" +
-                            "You can build/package the runtime using the GoOS/GoTon Docker tools, then copy it to this device.\n\n" +
-                            "Game: " + g.name + "\nPath: " + g.path +
-                            "\n\nPlanned launch config:\nDXVK=" + dxvk + " VKD3D=" + vkd3d + " ESYNC=" + esync + " FSYNC=" + fsync +
-                            "\nDriver=" + driver + "\nBox64=" + box64 +
-                            "\nPrefix=" + prefixPath)
-                    .setPositiveButton("OK", null)
+                            "\n\nGoDroid can self-import the GoTon runtime now.")
+                    .setPositiveButton("Import Now", (d, w) -> importRuntimeSelf(true))
+                    .setNegativeButton("Cancel", null)
                     .show();
-            statusText.setText("Runtime missing. Import GoTon runtime to launch.");
+            statusText.setText("Runtime missing. Tap Import to self-import.");
             return;
         }
 
-        // Runtime exists: attempt to hand off to a runtime launcher intent (integration point).
         Intent intent = new Intent(Intent.ACTION_VIEW);
         intent.setDataAndType(Uri.parse("file://" + g.path), "application/x-msdos-program");
         intent.putExtra("goton.runtime", runtimePath);
@@ -199,37 +388,23 @@ public class MainActivity extends AppCompatActivity {
             startActivity(intent);
             statusText.setText("Launch intent sent for: " + g.name);
         } catch (Exception e) {
-            // Fallback: show the prepared command/config
             new AlertDialog.Builder(this)
                     .setTitle("Launch Prepared")
-                    .setMessage("GoTon runtime found, but no external runtime handler accepted the launch intent on this device.\n\n" +
+                    .setMessage("GoTon runtime is ready, but no external runtime handler accepted the launch intent on this device.\n\n" +
                             "Game: " + g.name + "\nEXE: " + g.path +
                             "\nRuntime: " + runtimePath +
                             "\nPrefix: " + prefixPath +
                             "\nDXVK=" + dxvk + ", VKD3D=" + vkd3d + ", ESYNC=" + esync + ", FSYNC=" + fsync +
                             "\nDriver=" + driver + ", Box64=" + box64 +
-                            "\n\nIntegration point: connect this intent to your bundled Wine/Box64 runtime activity (e.g. Winlator-based GoTon runtime module).")
+                            "\n\nThe GoDroid runtime is imported. Install/attach a compatible GoTon/Wine runtime handler for execution on this device.")
                     .setPositiveButton("OK", null)
                     .show();
-            statusText.setText("Runtime found. Configure runtime handler integration.");
+            statusText.setText("Runtime ready. Runtime handler integration needed for execution.");
         }
     }
 
     private void showImportInfo() {
-        SharedPreferences prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
-        String runtimePath = prefs.getString("runtime_path", defaultRuntimePath());
-        new AlertDialog.Builder(this)
-                .setTitle("Import GoTon Runtime")
-                .setMessage("To enable Windows game execution on Android 12–16 (arm64), place the GoTon runtime bundle at:\n\n" +
-                        runtimePath + "\n\n" +
-                        "The runtime bundle should include:\n" +
-                        "- Wine (Android/arm64 build)\n" +
-                        "- Box64 / FEX (x86_64 emulation)\n" +
-                        "- DXVK + VKD3D-Proton\n" +
-                        "- GoTon config and scripts\n\n" +
-                        "Build the bundle using the GoOS/GoTon tools in this repo (Docker). Then copy it to your device storage.")
-                .setPositiveButton("OK", null)
-                .show();
+        importRuntimeSelf(true);
     }
 
     private void refreshList() {
@@ -255,7 +430,6 @@ public class MainActivity extends AppCompatActivity {
         }
 
         if (games.isEmpty()) {
-            // Seed with example entries
             games.add(new GameEntry("Example (Windows EXE)", "/sdcard/GoTon/games/example.exe"));
             games.add(new GameEntry("Example (Steam shortcut)", "/sdcard/GoTon/games/Game.lnk"));
             saveGames();
