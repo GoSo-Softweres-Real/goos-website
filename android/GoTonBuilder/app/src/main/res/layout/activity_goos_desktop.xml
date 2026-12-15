@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="#0F1A16">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:padding="16dp"
+        android:background="#162622">
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="GoOS"
+            android:textColor="#00C878"
+            android:textSize="28sp"
+            android:textStyle="bold" />
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="  Linux Lite + GoOS Features"
+            android:textColor="#E7F5EE"
+            android:textSize="16sp"
+            android:layout_gravity="center_vertical" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/desktopStatus"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="GoOS Desktop (Linux Lite base) — ready"
+        android:textColor="#9BB5A8"
+        android:padding="12dp" />
+
+    <GridLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:columnCount="3"
+        android:padding="16dp">
+
+        <Button android:id="@+id/deskGames" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_columnWeight="1" android:text="Games" android:layout_margin="6dp"/>
+        <Button android:id="@+id/deskGoTon" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_columnWeight="1" android:text="GoTon" android:layout_margin="6dp"/>
+        <Button android:id="@+id/deskFiles" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_columnWeight="1" android:text="Files" android:layout_margin="6dp"/>
+        <Button android:id="@+id/deskTerminal" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_columnWeight="1" android:text="Terminal" android:layout_margin="6dp"/>
+        <Button android:id="@+id/deskSettings" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_columnWeight="1" android:text="Settings" android:layout_margin="6dp"/>
+        <Button android:id="@+id/deskUpdate" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_columnWeight="1" android:text="Update" android:layout_margin="6dp"/>
+    </GridLayout>
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="GoOS Features: Gamescope mode • GoTon 1.0.9 • MangoHUD • GameMode • DXVK/VKD3D • Portable profiles • Snapdragon/ROG Phone 6 support"
+        android:textColor="#9BB5A8"
+        android:padding="16dp" />
+
+    <Button
+        android:id="@+id/deskBack"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Back"
+        android:layout_margin="16dp" />
+</LinearLayout>

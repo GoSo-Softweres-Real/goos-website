@@ -58,6 +58,12 @@
             android:exported="false"
             android:label="About GoTon" />
 
+        <activity
+            android:name=".GoOSDesktopActivity"
+            android:exported="false"
+            android:label="GoOS Desktop"
+            android:screenOrientation="sensorLandscape" />
+
     </application>
 
 </manifest>

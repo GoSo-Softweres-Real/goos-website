@@ -291,8 +291,8 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void openGoOS() {
-        // Open GoOS portal/site
-        openUrl("https://goso-softweres-real.github.io/goos-website/");
+        // Open GoOS Desktop (Linux Lite base + GoOS features)
+        startActivity(new Intent(this, GoOSDesktopActivity.class));
     }
 
     private void openUrl(String url) {
@@ -487,7 +487,7 @@ public class MainActivity extends AppCompatActivity {
     private void refreshList() {
         display.clear();
         for (GameEntry g : games) {
-            display.add(g.name + "  ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â  " + g.path);
+            display.add(g.name + "  ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â  " + g.path);
         }
         adapter.notifyDataSetChanged();
     }
