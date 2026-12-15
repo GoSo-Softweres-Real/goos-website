@@ -1,0 +1,34 @@
+FROM eclipse-temurin:17-jdk-jammy
+
+ENV ANDROID_SDK_ROOT=/opt/android-sdk
+ENV ANDROID_HOME=/opt/android-sdk
+ENV PATH="$PATH:$ANDROID_SDK_ROOT/cmdline-tools/latest/bin:$ANDROID_SDK_ROOT/platform-tools:$ANDROID_SDK_ROOT/build-tools/35.0.0"
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    unzip wget curl git bash ca-certificates && \
+    rm -rf /var/lib/apt/lists/*
+
+# Android command line tools
+RUN mkdir -p "$ANDROID_SDK_ROOT/cmdline-tools" && \
+    cd /tmp && \
+    wget -q https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -O cmdtools.zip && \
+    unzip -q cmdtools.zip -d "$ANDROID_SDK_ROOT/cmdline-tools" && \
+    mv "$ANDROID_SDK_ROOT/cmdline-tools/cmdline-tools" "$ANDROID_SDK_ROOT/cmdline-tools/latest" && \
+    rm cmdtools.zip
+
+RUN yes | sdkmanager --licenses >/dev/null || true
+RUN sdkmanager --install \
+    "platform-tools" \
+    "platforms;android-35" \
+    "build-tools;35.0.0"
+
+# Gradle
+RUN wget -q https://services.gradle.org/distributions/gradle-8.7-bin.zip -O /tmp/gradle.zip && \
+    mkdir -p /opt/gradle && unzip -q /tmp/gradle.zip -d /opt/gradle && rm /tmp/gradle.zip
+ENV PATH="$PATH:/opt/gradle/gradle-8.7/bin"
+
+WORKDIR /app
+COPY . /app
+
+# Build debug APK by default
+CMD ["gradle", "assembleDebug"]

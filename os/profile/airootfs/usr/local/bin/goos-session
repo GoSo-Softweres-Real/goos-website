@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# GoOS default gaming session launcher (gamescope + Steam Big Picture)
+set -euo pipefail
+
+export XDG_SESSION_TYPE=wayland
+export SDL_VIDEODRIVER=wayland
+export QT_QPA_PLATFORM=wayland
+
+# Gamescope session: launch Steam in big picture mode
+if command -v gamescope >/dev/null 2>&1; then
+  exec gamescope -f -e -- steam -gamepadui
+fi
+
+# Fallback to Steam directly
+if command -v steam >/dev/null 2>&1; then
+  exec steam -gamepadui
+fi
+
+# Fallback to plasma
+exec startplasma-wayland

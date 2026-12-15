@@ -1,0 +1,6 @@
+"manifest"
+{
+  "version" "2"
+  "commandline" "/goton run"
+  "commandline_waitforexitandrun" "/goton waitforexitandrun"
+}

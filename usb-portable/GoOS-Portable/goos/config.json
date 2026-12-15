@@ -1,0 +1,26 @@
+{
+  "version": "1.0.0",
+  "name": "GoOS Portable",
+  "vendor": "GoSo Softwares",
+  "goton": {
+    "version": "1.0.5",
+    "path": "",
+    "use_dxvk": true,
+    "use_vkd3d": true,
+    "esync": true,
+    "fsync": true,
+    "gamescope": false,
+    "mangohud": false,
+    "prefix": ""
+  },
+  "runner": {
+    "default": "auto",
+    "steam_path": "",
+    "wine_path": "",
+    "custom_command": ""
+  },
+  "ui": {
+    "theme": "dark",
+    "show_sidebar": true
+  }
+}

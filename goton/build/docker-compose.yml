@@ -1,0 +1,10 @@
+services:
+  goton-builder:
+    build:
+      context: ..
+      dockerfile: build/Dockerfile
+    image: goso/goton-builder:1.0.5
+    working_dir: /work
+    volumes:
+      - ..:/work
+    command: ["bash", "/work/tools/make-dist.sh", "/work/dist"]

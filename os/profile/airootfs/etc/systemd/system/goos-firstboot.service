@@ -1,0 +1,13 @@
+[Unit]
+Description=GoOS First Boot Setup
+After=network-online.target
+Wants=network-online.target
+ConditionPathExists=!/var/lib/goos/.firstboot-done
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/goos-firstboot
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

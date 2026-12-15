@@ -1,0 +1,30 @@
+name: Build GoOS ISO
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-iso:
+    runs-on: ubuntu-latest
+    container:
+      image: archlinux:latest
+      options: --privileged
+    steps:
+      - name: Install dependencies
+        run: |
+          pacman -Syu --noconfirm
+          pacman -S --noconfirm archiso git grub dosfstools mtools squashfs-tools erofs-utils xorriso
+
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build ISO
+        run: |
+          mkdir -p os/out os/work
+          mkarchiso -v -w os/work -o os/out os/profile
+
+      - name: Upload ISO artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: GoOS-iso
+          path: os/out/*.iso

@@ -1,0 +1,13 @@
+"compatibilitytools"
+{
+  "compat_tools"
+  {
+    "GoTon-1.0.5"
+    {
+      "install_path" "."
+      "display_name" "GoTon 1.0.5 (GoSo Softwares)"
+      "from_oslist"  "windows"
+      "to_oslist"    "linux"
+    }
+  }
+}

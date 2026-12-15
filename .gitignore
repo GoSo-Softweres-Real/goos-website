@@ -1,0 +1,21 @@
+# Build outputs
+os/out/
+os/work/
+goton/dist/
+goton/build/cache/
+
+# Android
+android/GoTonBuilder/.gradle/
+android/GoTonBuilder/build/
+android/GoTonBuilder/app/build/
+android/GoTonBuilder/local.properties
+android/GoTonBuilder/.idea/
+*.iml
+
+# Portable USB runtime data (keep defaults, ignore user data on actual USB)
+usb-portable/GoOS-Portable/data/logs/
+usb-portable/GoOS-Portable/data/*.log
+
+# OS junk
+.DS_Store
+Thumbs.db

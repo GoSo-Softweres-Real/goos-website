@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/goos_bg">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="GoTon Settings"
+            android:textColor="@color/goos_accent"
+            android:textSize="28sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="GoSo Softwares • GoTon 1.0.5 (Proton-style runtime)"
+            android:textColor="@color/goos_muted"
+            android:layout_marginBottom="16dp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Runtime path (on device)"
+            android:textColor="@color/goos_text" />
+        <EditText
+            android:id="@+id/editRuntimePath"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="/sdcard/GoTon/runtime"
+            android:textColor="@color/goos_text"
+            android:textColorHint="@color/goos_muted"
+            android:backgroundTint="@color/goos_accent" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Wine/Box64 prefix path"
+            android:textColor="@color/goos_text"
+            android:layout_marginTop="8dp" />
+        <EditText
+            android:id="@+id/editPrefixPath"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="/sdcard/GoTon/prefix"
+            android:textColor="@color/goos_text"
+            android:textColorHint="@color/goos_muted"
+            android:backgroundTint="@color/goos_accent" />
+
+        <CheckBox
+            android:id="@+id/checkDxvk"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Enable DXVK (D3D9/10/11)"
+            android:textColor="@color/goos_text"
+            android:checked="true"
+            android:layout_marginTop="12dp" />
+
+        <CheckBox
+            android:id="@+id/checkVkd3d"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Enable VKD3D-Proton (D3D12)"
+            android:textColor="@color/goos_text"
+            android:checked="true" />
+
+        <CheckBox
+            android:id="@+id/checkEsync"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Enable Esync"
+            android:textColor="@color/goos_text"
+            android:checked="true" />
+
+        <CheckBox
+            android:id="@+id/checkFsync"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Enable Fsync"
+            android:textColor="@color/goos_text"
+            android:checked="true" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="GPU Driver"
+            android:textColor="@color/goos_text"
+            android:layout_marginTop="12dp" />
+        <Spinner
+            android:id="@+id/spinnerDriver"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Box64 preset"
+            android:textColor="@color/goos_text"
+            android:layout_marginTop="8dp" />
+        <Spinner
+            android:id="@+id/spinnerBox64"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginTop="20dp">
+
+            <Button
+                android:id="@+id/btnSaveSettings"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Save" />
+
+            <Button
+                android:id="@+id/btnBackSettings"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Back"
+                android:layout_marginStart="8dp"
+                android:layout_marginLeft="8dp" />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

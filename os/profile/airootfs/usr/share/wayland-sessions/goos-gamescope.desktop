@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=GoOS Gaming Mode
+Comment=GoOS gamescope session (Steam Big Picture)
+Exec=/usr/local/bin/goos-session
+Type=Application
+DesktopNames=gamescope

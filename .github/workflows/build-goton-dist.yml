@@ -1,0 +1,33 @@
+name: Build GoTon Dist
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'goton/**'
+      - '.github/workflows/build-goton-dist.yml'
+
+jobs:
+  build-goton:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Assemble GoTon dist
+        run: |
+          chmod +x goton/tools/make-dist.sh goton/build/build.sh
+          bash goton/tools/make-dist.sh goton/dist
+
+      - name: Package dist
+        run: |
+          cd goton
+          tar -czf GoTon-1.0.5-linux-dist.tar.gz -C dist .
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: GoTon-1.0.5-linux-dist
+          path: |
+            goton/GoTon-1.0.5-linux-dist.tar.gz
+            goton/dist/**

@@ -1,0 +1,255 @@
+#!/usr/bin/env bash
+# GoTon 1.0.5 - Windows game compatibility launcher by GoSo Softwares
+# Proton-style launcher for Wine + DXVK + VKD3D-Proton
+set -euo pipefail
+
+GOTON_VERSION="1.0.5"
+GOTON_NAME="GoTon"
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+DIST_DIR="$SCRIPT_DIR"
+
+# Allow running from src/ during development
+if [[ ! -d "$DIST_DIR/lib64/wine" && -d "$SCRIPT_DIR/../dist/lib64/wine" ]]; then
+  DIST_DIR="$(cd "$SCRIPT_DIR/../dist" && pwd)"
+fi
+
+# Load defaults
+if [[ -f "$SCRIPT_DIR/goton-env.sh" ]]; then
+  # shellcheck source=/dev/null
+  source "$SCRIPT_DIR/goton-env.sh"
+fi
+
+# User config
+GOTON_CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/goton"
+GOTON_DATA_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/goton"
+GOTON_PREFIX="${GOTON_PREFIX:-$GOTON_DATA_DIR/pfx-default}"
+GOTON_LOG="${GOTON_LOG:-0}"
+GOTON_LOG_DIR="${GOTON_LOG_DIR:-$GOTON_DATA_DIR/logs}"
+GOTON_USE_DXVK="${GOTON_USE_DXVK:-1}"
+GOTON_USE_VKD3D="${GOTON_USE_VKD3D:-1}"
+GOTON_ESYNC="${GOTON_ESYNC:-1}"
+GOTON_FSYNC="${GOTON_FSYNC:-1}"
+GOTON_GAMESCOPE="${GOTON_GAMESCOPE:-0}"
+GOTON_MANGOHUD="${GOTON_MANGOHUD:-0}"
+GOTON_WINEDLLOVERRIDES="${GOTON_WINEDLLOVERRIDES:-}"
+
+log() {
+  local msg="[$GOTON_NAME $GOTON_VERSION] $*"
+  if [[ "$GOTON_LOG" == "1" ]]; then
+    mkdir -p "$GOTON_LOG_DIR"
+    echo "$msg" | tee -a "$GOTON_LOG_DIR/goton.log" >&2
+  else
+    echo "$msg" >&2
+  fi
+}
+
+die() { log "ERROR: $*"; exit 1; }
+
+usage() {
+  cat <<EOF
+$GOTON_NAME $GOTON_VERSION - GoSo Softwares
+
+Usage:
+  goton run <exe> [args...]        Run a Windows program
+  goton waitforexitandrun <exe>    Run and wait for exit (Steam compat)
+  goton wineboot                   Initialize/update prefix
+  goton winecfg                    Open winecfg
+  goton regedit                    Open regedit
+  goton cmd                        Open cmd
+  goton version                    Print version
+  goton help                       Show this help
+
+Environment:
+  GOTON_PREFIX      Wine prefix (default: $GOTON_DATA_DIR/pfx-default)
+  GOTON_LOG=1       Enable logging
+  GOTON_USE_DXVK=0  Disable DXVK
+  GOTON_USE_VKD3D=0 Disable VKD3D-Proton
+  GOTON_ESYNC=0     Disable esync
+  GOTON_FSYNC=0     Disable fsync
+  GOTON_GAMESCOPE=1 Wrap with gamescope
+  GOTON_MANGOHUD=1  Wrap with mangohud
+EOF
+}
+
+find_wine() {
+  # Prefer bundled wine
+  local candidates=(
+    "$DIST_DIR/bin/wine"
+    "$DIST_DIR/lib64/wine/bin/wine"
+    "$DIST_DIR/lib/wine/bin/wine"
+    "$DIST_DIR/files/bin/wine"
+  )
+  for c in "${candidates[@]}"; do
+    if [[ -x "$c" ]]; then echo "$c"; return 0; fi
+  done
+  # Fallback to system wine
+  if command -v wine >/dev/null 2>&1; then command -v wine; return 0; fi
+  return 1
+}
+
+find_wineserver() {
+  local wine_bin="$1"
+  local base
+  base="$(dirname "$wine_bin")"
+  if [[ -x "$base/wineserver" ]]; then echo "$base/wineserver"; return 0; fi
+  if command -v wineserver >/dev/null 2>&1; then command -v wineserver; return 0; fi
+  return 1
+}
+
+setup_prefix() {
+  local wine_bin="$1"
+  export WINEPREFIX="$GOTON_PREFIX"
+  mkdir -p "$WINEPREFIX"
+
+  local stamp="$WINEPREFIX/.goton-version"
+  if [[ -f "$stamp" ]] && grep -qx "$GOTON_VERSION" "$stamp" 2>/dev/null; then
+    return 0
+  fi
+
+  log "Initializing prefix: $WINEPREFIX"
+  "$wine_bin" wineboot -u >/dev/null 2>&1 || "$wine_bin" wineboot >/dev/null 2>&1 || true
+  echo "$GOTON_VERSION" > "$stamp"
+  log "Prefix ready."
+}
+
+install_dxvk() {
+  local wine_bin="$1"
+  [[ "$GOTON_USE_DXVK" == "1" ]] || return 0
+  local dxvk_dir="$DIST_DIR/share/dxvk"
+  [[ -d "$dxvk_dir" ]] || return 0
+  log "Installing DXVK from $dxvk_dir"
+  # DXVK ships setup scripts in some builds; otherwise copy DLLs
+  if [[ -x "$dxvk_dir/setup_dxvk.sh" ]]; then
+    WINEPREFIX="$GOTON_PREFIX" "$dxvk_dir/setup_dxvk.sh" install --symlink >/dev/null 2>&1 || true
+  else
+    copy_dlls "$dxvk_dir/x64" "$WINEPREFIX/drive_c/windows/system32"
+    copy_dlls "$dxvk_dir/x32" "$WINEPREFIX/drive_c/windows/syswow64"
+  fi
+}
+
+install_vkd3d() {
+  local wine_bin="$1"
+  [[ "$GOTON_USE_VKD3D" == "1" ]] || return 0
+  local vkd3d_dir="$DIST_DIR/share/vkd3d-proton"
+  [[ -d "$vkd3d_dir" ]] || return 0
+  log "Installing VKD3D-Proton from $vkd3d_dir"
+  if [[ -x "$vkd3d_dir/setup_vkd3d_proton.sh" ]]; then
+    WINEPREFIX="$GOTON_PREFIX" "$vkd3d_dir/setup_vkd3d_proton.sh" install --symlink >/dev/null 2>&1 || true
+  else
+    copy_dlls "$vkd3d_dir/x64" "$WINEPREFIX/drive_c/windows/system32"
+    copy_dlls "$vkd3d_dir/x86" "$WINEPREFIX/drive_c/windows/syswow64"
+  fi
+}
+
+copy_dlls() {
+  local src="$1" dst="$2"
+  [[ -d "$src" ]] || return 0
+  mkdir -p "$dst"
+  for dll in "$src"/*.dll; do
+    [[ -f "$dll" ]] || continue
+    ln -sf "$dll" "$dst/$(basename "$dll")" 2>/dev/null || cp -f "$dll" "$dst/"
+  done
+}
+
+build_env() {
+  export WINEPREFIX="$GOTON_PREFIX"
+  export WINEDEBUG="${WINEDEBUG:--all}"
+  export GOTON_VERSION
+
+  if [[ "$GOTON_ESYNC" == "1" ]]; then export WINEESYNC=1; fi
+  if [[ "$GOTON_FSYNC" == "1" ]]; then export WINEFSYNC=1; fi
+
+  # DXVK/VKD3D dll overrides (native)
+  local overrides="d3d9,d3d10core,d3d11,dxgi=n"
+  if [[ "$GOTON_USE_DXVK" != "1" ]]; then overrides=""; fi
+  local vkd3d_overrides="d3d12,d3d12core=n"
+  if [[ "$GOTON_USE_VKD3D" != "1" ]]; then vkd3d_overrides=""; fi
+
+  local combined="$overrides"
+  if [[ -n "$vkd3d_overrides" ]]; then
+    combined="${combined:+$combined;}$vkd3d_overrides"
+  fi
+  if [[ -n "$GOTON_WINEDLLOVERRIDES" ]]; then
+    combined="${combined:+$combined;}$GOTON_WINEDLLOVERRIDES"
+  fi
+  if [[ -n "$combined" ]]; then
+    export WINEDLLOVERRIDES="${combined}${WINEDLLOVERRIDES:+;$WINEDLLOVERRIDES}"
+  fi
+
+  # Helpful defaults
+  export DXVK_LOG_LEVEL="${DXVK_LOG_LEVEL:-none}"
+  export VKD3D_SHADER_DEBUG="${VKD3D_SHADER_DEBUG:-none}"
+  export STEAM_COMPAT_CLIENT_INSTALL_PATH="${STEAM_COMPAT_CLIENT_INSTALL_PATH:-$HOME/.steam/steam}"
+}
+
+wrap_command() {
+  local -a cmd=("$@")
+  if [[ "$GOTON_MANGOHUD" == "1" ]] && command -v mangohud >/dev/null 2>&1; then
+    cmd=(mangohud "${cmd[@]}")
+  fi
+  if [[ "$GOTON_GAMESCOPE" == "1" ]] && command -v gamescope >/dev/null 2>&1; then
+    cmd=(gamescope -f -- "${cmd[@]}")
+  fi
+  printf '%s\n' "${cmd[@]}"
+}
+
+run_cmd() {
+  local wine_bin="$1"; shift
+  build_env
+  setup_prefix "$wine_bin"
+  install_dxvk "$wine_bin"
+  install_vkd3d "$wine_bin"
+
+  local -a cmd=("$wine_bin" "$@")
+
+  # Apply wrappers
+  if [[ "$GOTON_MANGOHUD" == "1" ]] && command -v mangohud >/dev/null 2>&1; then
+    cmd=(mangohud "${cmd[@]}")
+  fi
+  if [[ "$GOTON_GAMESCOPE" == "1" ]] && command -v gamescope >/dev/null 2>&1; then
+    cmd=(gamescope -f -- "${cmd[@]}")
+  fi
+
+  log "Running: ${cmd[*]}"
+  if [[ "$GOTON_LOG" == "1" ]]; then
+    mkdir -p "$GOTON_LOG_DIR"
+    "${cmd[@]}" 2>&1 | tee -a "$GOTON_LOG_DIR/goton-run.log"
+    return ${PIPESTATUS[0]}
+  else
+    exec "${cmd[@]}"
+  fi
+}
+
+main() {
+  local verb="${1:-help}"
+  shift || true
+
+  case "$verb" in
+    help|-h|--help)
+      usage
+      ;;
+    version|--version)
+      echo "$GOTON_NAME $GOTON_VERSION (GoSo Softwares)"
+      ;;
+    run|waitforexitandrun)
+      local wine_bin
+      wine_bin="$(find_wine)" || die "Wine not found. Install system wine or build GoTon dist with bundled Wine."
+      if [[ $# -lt 1 ]]; then die "No program specified. Usage: goton run <exe> [args...]"; fi
+      run_cmd "$wine_bin" "$@"
+      ;;
+    wineboot|winecfg|regedit|cmd|control|services|msiexec)
+      local wine_bin
+      wine_bin="$(find_wine)" || die "Wine not found."
+      run_cmd "$wine_bin" "$verb" "$@"
+      ;;
+    *)
+      # Steam sometimes passes the exe directly; be forgiving
+      local wine_bin
+      wine_bin="$(find_wine)" || die "Wine not found."
+      run_cmd "$wine_bin" "$verb" "$@"
+      ;;
+  esac
+}
+
+main "$@"

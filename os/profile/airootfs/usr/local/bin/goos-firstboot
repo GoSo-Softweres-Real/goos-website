@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# GoOS first boot setup
+set -euo pipefail
+
+MARKER="/var/lib/goos/.firstboot-done"
+if [[ -f "$MARKER" ]]; then exit 0; fi
+
+echo "[GoOS] Running first boot setup..."
+mkdir -p /var/lib/goos
+
+# Enable core services
+systemctl enable NetworkManager.service || true
+systemctl enable bluetooth.service || true
+systemctl enable sddm.service || true
+systemctl enable systemd-timesyncd.service || true
+
+# Enable gamemode for user
+if id goos >/dev/null 2>&1; then
+  usermod -aG gamemode,input,video,audio goos || true
+fi
+
+# Flatpak flathub (if network available)
+if command -v flatpak >/dev/null 2>&1; then
+  flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo || true
+fi
+
+touch "$MARKER"
+echo "[GoOS] First boot setup complete."
