@@ -35,7 +35,7 @@
             android:id="@+id/versionText"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Version 1.0.8"
+            android:text="Version 1.0.9"
             android:textColor="@color/goos_text"
             android:textSize="14sp" />
 
@@ -54,6 +54,13 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/btn_import_runtime"
+            android:layout_marginBottom="8dp" />
+
+        <Button
+            android:id="@+id/btnOpenGoOS"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Open GoOS"
             android:layout_marginBottom="8dp" />
 
         <Button
@@ -84,7 +91,7 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Android 12ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“16 ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢ arm64\nPortable runtime manager"
+            android:text="Android 12ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã¢â‚¬Å“16 ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ arm64\nPortable runtime manager"
             android:textColor="@color/goos_muted"
             android:textSize="11sp" />
     </LinearLayout>

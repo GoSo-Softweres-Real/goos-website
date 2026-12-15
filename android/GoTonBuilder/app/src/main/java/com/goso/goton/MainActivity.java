@@ -73,6 +73,7 @@ public class MainActivity extends AppCompatActivity {
         Button btnSettings = findViewById(R.id.btnSettings);
         Button btnAbout = findViewById(R.id.btnAbout);
         Button btnImport = findViewById(R.id.btnImportRuntime);
+        Button btnOpenGoOS = findViewById(R.id.btnOpenGoOS);
         Button btnUpdate = findViewById(R.id.btnUpdate);
 
         btnAdd.setOnClickListener(v -> showAddDialog());
@@ -81,6 +82,7 @@ public class MainActivity extends AppCompatActivity {
         btnSettings.setOnClickListener(v -> startActivity(new Intent(this, SettingsActivity.class)));
         btnAbout.setOnClickListener(v -> startActivity(new Intent(this, AboutActivity.class)));
         btnImport.setOnClickListener(v -> importRuntimeSelf(true));
+        if (btnOpenGoOS != null) btnOpenGoOS.setOnClickListener(v -> openGoOS());
         if (btnUpdate != null) btnUpdate.setOnClickListener(v -> checkForUpdates());
 
         loadGames();
@@ -288,6 +290,11 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    private void openGoOS() {
+        // Open GoOS portal/site
+        openUrl("https://goso-softweres-real.github.io/goos-website/");
+    }
+
     private void openUrl(String url) {
         try {
             startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
@@ -480,7 +487,7 @@ public class MainActivity extends AppCompatActivity {
     private void refreshList() {
         display.clear();
         for (GameEntry g : games) {
-            display.add(g.name + "  Ã¢â‚¬â€  " + g.path);
+            display.add(g.name + "  ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â  " + g.path);
         }
         adapter.notifyDataSetChanged();
     }
