@@ -35,7 +35,7 @@
             android:id="@+id/versionText"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Version 1.0.7"
+            android:text="Version 1.0.8"
             android:textColor="@color/goos_text"
             android:textSize="14sp" />
 
@@ -84,7 +84,7 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Android 12Ã¢â‚¬â€œ16 Ã¢â‚¬Â¢ arm64\nPortable runtime manager"
+            android:text="Android 12ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“16 ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢ arm64\nPortable runtime manager"
             android:textColor="@color/goos_muted"
             android:textSize="11sp" />
     </LinearLayout>
