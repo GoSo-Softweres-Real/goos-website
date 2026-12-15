@@ -1,4 +1,4 @@
-﻿package com.goso.goton;
+package com.goso.goton;
 
 import android.os.Bundle;
 import android.widget.Button;
