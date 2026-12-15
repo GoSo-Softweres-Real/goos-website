@@ -1,8 +1,11 @@
 package com.goso.goton;
 
 import android.app.AlertDialog;
+import android.app.DownloadManager;
+import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Environment;
@@ -384,23 +387,90 @@ public class MainActivity extends AppCompatActivity {
         intent.putExtra("goton.game", g.path);
         intent.putExtra("goton.name", g.name);
 
-        try {
-            startActivity(intent);
-            statusText.setText("Launch intent sent for: " + g.name);
-        } catch (Exception e) {
-            new AlertDialog.Builder(this)
-                    .setTitle("Launch Prepared")
-                    .setMessage("GoTon runtime is ready, but no external runtime handler accepted the launch intent on this device.\n\n" +
-                            "Game: " + g.name + "\nEXE: " + g.path +
-                            "\nRuntime: " + runtimePath +
-                            "\nPrefix: " + prefixPath +
-                            "\nDXVK=" + dxvk + ", VKD3D=" + vkd3d + ", ESYNC=" + esync + ", FSYNC=" + fsync +
-                            "\nDriver=" + driver + ", Box64=" + box64 +
-                            "\n\nThe GoDroid runtime is imported. Install/attach a compatible GoTon/Wine runtime handler for execution on this device.")
-                    .setPositiveButton("OK", null)
-                    .show();
-            statusText.setText("Runtime ready. Runtime handler integration needed for execution.");
+        boolean launched = tryLaunchWithHandlers(intent, g, runtimePath, prefixPath);
+        if (launched) {
+            statusText.setText("Launch sent for: " + g.name);
+            return;
         }
+
+        // Auto-setup: download/install GoTon runtime handler APK if missing
+        statusText.setText("No runtime handler found. Auto-installing GoTon handler...");
+        autoInstallRuntimeHandler(g, runtimePath, prefixPath, dxvk, vkd3d, esync, fsync, driver, box64);
+    }
+
+    private boolean tryLaunchWithHandlers(Intent baseIntent, GameEntry g, String runtimePath, String prefixPath) {
+        // Try direct intent first
+        try {
+            startActivity(baseIntent);
+            return true;
+        } catch (Exception ignored) { }
+
+        // Try known runtime handler packages/intents
+        String[] packages = new String[] {
+                "com.winlator",
+                "com.eltechs.ed",
+                "com.termux.x11",
+                "com.goso.goton.handler"
+        };
+        for (String pkg : packages) {
+            try {
+                Intent i = new Intent(baseIntent);
+                i.setPackage(pkg);
+                startActivity(i);
+                return true;
+            } catch (Exception ignored) { }
+        }
+
+        // Try generic VIEW without forcing mime
+        try {
+            Intent i = new Intent(Intent.ACTION_VIEW);
+            i.setData(Uri.parse("file://" + g.path));
+            i.putExtras(baseIntent);
+            startActivity(i);
+            return true;
+        } catch (Exception ignored) { }
+
+        return false;
+    }
+
+    private void autoInstallRuntimeHandler(GameEntry g, String runtimePath, String prefixPath,
+                                           boolean dxvk, boolean vkd3d, boolean esync, boolean fsync,
+                                           String driver, String box64) {
+        final String apkUrl = "https://github.com/GoSo-Softweres-Real/goos-website/releases/download/v1.0.0/GoDroid.apk";
+        final String releasesUrl = RELEASES_URL;
+
+        // Auto-download immediately
+        try {
+            DownloadManager dm = (DownloadManager) getSystemService(Context.DOWNLOAD_SERVICE);
+            DownloadManager.Request req = new DownloadManager.Request(Uri.parse(apkUrl));
+            req.setTitle("GoDroid Runtime Handler");
+            req.setDescription("Downloading GoDroid/GoTon handler APK");
+            req.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+            req.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, "GoDroid-Handler.apk");
+            req.setMimeType("application/vnd.android.package-archive");
+            if (dm != null) {
+                dm.enqueue(req);
+                Toast.makeText(this, "Auto-downloading GoDroid runtime handler...", Toast.LENGTH_LONG).show();
+                statusText.setText("Auto-downloading GoDroid handler APK. Install it, then tap Launch again.");
+            } else {
+                openUrl(apkUrl);
+            }
+        } catch (Exception e) {
+            Toast.makeText(this, "Auto download failed, opening releases page.", Toast.LENGTH_LONG).show();
+            openUrl(releasesUrl);
+        }
+
+        new AlertDialog.Builder(this)
+                .setTitle("Auto-setup GoTon Runtime Handler")
+                .setMessage("No compatible runtime handler was found on this device.\n\n" +
+                        "GoDroid started downloading the GoDroid/GoTon handler package automatically.\n\n" +
+                        "After install, open GoDroid and tap Launch again.\n\n" +
+                        "Game: " + g.name + "\nEXE: " + g.path +
+                        "\nRuntime: " + runtimePath + "\nPrefix: " + prefixPath +
+                        "\nDXVK=" + dxvk + " VKD3D=" + vkd3d + " ESYNC=" + esync + " FSYNC=" + fsync +
+                        "\nDriver=" + driver + " Box64=" + box64)
+                .setPositiveButton("OK", null)
+                .show();
     }
 
     private void showImportInfo() {
@@ -410,7 +480,7 @@ public class MainActivity extends AppCompatActivity {
     private void refreshList() {
         display.clear();
         for (GameEntry g : games) {
-            display.add(g.name + "  —  " + g.path);
+            display.add(g.name + "  Ã¢â‚¬â€  " + g.path);
         }
         adapter.notifyDataSetChanged();
     }
@@ -459,3 +529,6 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 }
+
+
+
