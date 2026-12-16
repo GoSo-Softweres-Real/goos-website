@@ -89,12 +89,25 @@ public class MainActivity extends AppCompatActivity {
         refreshList();
         ensureRuntimeImported();
         updateRuntimeStatus();
+
+        if (getIntent() != null && getIntent().getBooleanExtra("close_goos", false)) {
+            finishAffinity();
+        }
     }
 
     @Override
     protected void onResume() {
         super.onResume();
         updateRuntimeStatus();
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        if (intent != null && intent.getBooleanExtra("close_goos", false)) {
+            Toast.makeText(this, "GoOS USB removed. Closing GoOS.", Toast.LENGTH_SHORT).show();
+            finishAffinity();
+        }
     }
 
     private void ensureRuntimeImported() {
@@ -487,7 +500,7 @@ public class MainActivity extends AppCompatActivity {
     private void refreshList() {
         display.clear();
         for (GameEntry g : games) {
-            display.add(g.name + "  ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â  " + g.path);
+            display.add(g.name + "  ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â  " + g.path);
         }
         adapter.notifyDataSetChanged();
     }
