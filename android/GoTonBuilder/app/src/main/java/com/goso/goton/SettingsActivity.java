@@ -40,7 +40,7 @@ public class SettingsActivity extends AppCompatActivity {
         spinnerDriver = findViewById(R.id.spinnerDriver);
         spinnerBox64 = findViewById(R.id.spinnerBox64);
 
-        String[] drivers = new String[]{"System (Turnip/Zink)", "Turnip (Adreno)", "Zink + Vulkan", "SwiftShader (CPU)"};
+        String[] drivers = new String[]{"Turnip (Adreno/Snapdragon)", "System (Turnip/Zink)", "Zink + Vulkan", "VirGL", "SwiftShader (CPU)"};
         String[] box64Presets = new String[]{"Performance", "Compatibility", "Balanced", "Debug"};
 
         spinnerDriver.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, drivers));
@@ -74,7 +74,7 @@ public class SettingsActivity extends AppCompatActivity {
         checkVkd3d.setChecked(prefs.getBoolean("vkd3d", true));
         checkEsync.setChecked(prefs.getBoolean("esync", true));
         checkFsync.setChecked(prefs.getBoolean("fsync", true));
-        setSpinnerValue(spinnerDriver, prefs.getString("driver", "System (Turnip/Zink)"));
+        setSpinnerValue(spinnerDriver, prefs.getString("driver", "Turnip (Adreno/Snapdragon)"));
         setSpinnerValue(spinnerBox64, prefs.getString("box64", "Performance"));
     }
 

@@ -21,7 +21,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="  Linux Lite + GoOS Features"
+            android:text="  Linux Desktop + GoOS Gaming Mode"
             android:textColor="#E7F5EE"
             android:textSize="16sp"
             android:layout_gravity="center_vertical" />
@@ -31,7 +31,7 @@
         android:id="@+id/desktopStatus"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="GoOS Desktop (Linux Lite base) — ready"
+        android:text="GoOS Desktop (Linux Lite base) â€” ready"
         android:textColor="#9BB5A8"
         android:padding="12dp" />
 
@@ -41,7 +41,7 @@
         android:columnCount="3"
         android:padding="16dp">
 
-        <Button android:id="@+id/deskGames" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_columnWeight="1" android:text="Games" android:layout_margin="6dp"/>
+        <Button android:id="@+id/deskGames" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_columnWeight="1" android:text="Gaming Mode" android:layout_margin="6dp"/>
         <Button android:id="@+id/deskGoTon" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_columnWeight="1" android:text="GoTon" android:layout_margin="6dp"/>
         <Button android:id="@+id/deskFiles" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_columnWeight="1" android:text="Files" android:layout_margin="6dp"/>
         <Button android:id="@+id/deskTerminal" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_columnWeight="1" android:text="Terminal" android:layout_margin="6dp"/>
@@ -52,7 +52,7 @@
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="GoOS Features: Gamescope mode • GoTon 1.0.9 • MangoHUD • GameMode • DXVK/VKD3D • Portable profiles • Snapdragon/ROG Phone 6 support"
+        android:text="GoOS Features: Gamescope mode â€¢ GoTon 1.0.9 â€¢ MangoHUD â€¢ GameMode â€¢ DXVK/VKD3D â€¢ Portable profiles â€¢ Snapdragon/ROG Phone 6 support"
         android:textColor="#9BB5A8"
         android:padding="16dp" />
 

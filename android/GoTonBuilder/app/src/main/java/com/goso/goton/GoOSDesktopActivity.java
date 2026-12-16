@@ -17,7 +17,7 @@ public class GoOSDesktopActivity extends AppCompatActivity {
         setContentView(R.layout.activity_goos_desktop);
 
         TextView status = findViewById(R.id.desktopStatus);
-        status.setText("GoOS Desktop (Linux Lite base) — GoOS features enabled");
+        status.setText("GoOS Desktop (Linux Lite base) â€” GoOS features enabled");
 
         Button games = findViewById(R.id.deskGames);
         Button goton = findViewById(R.id.deskGoTon);
