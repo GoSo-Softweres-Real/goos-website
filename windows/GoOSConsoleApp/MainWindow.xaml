@@ -2,74 +2,135 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="GoOS Gaming Console" Width="1600" Height="900"
-        WindowState="Maximized" WindowStyle="None" Background="#0F1419"
-        KeyDown="Window_KeyDown">
-  <Grid Margin="24">
+        WindowState="Maximized" WindowStyle="None" ResizeMode="NoResize"
+        Background="#0B0B0B" KeyDown="Window_KeyDown">
+  <Window.Resources>
+    <Style x:Key="TabButton" TargetType="Button">
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="Foreground" Value="#B8B8B8"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="FontSize" Value="20"/>
+      <Setter Property="Padding" Value="4,6"/>
+      <Setter Property="Margin" Value="0,0,34,0"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border Background="Transparent" Padding="{TemplateBinding Padding}">
+              <ContentPresenter TextElement.Foreground="{TemplateBinding Foreground}"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Foreground" Value="#FFFFFF"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="MenuButton" TargetType="Button">
+      <Setter Property="Background" Value="#1E1E1E"/>
+      <Setter Property="Foreground" Value="#F2F2F2"/>
+      <Setter Property="BorderBrush" Value="#3A3A3A"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="Padding" Value="18,12"/>
+      <Setter Property="Margin" Value="0,0,0,10"/>
+      <Setter Property="FontSize" Value="18"/>
+      <Setter Property="HorizontalContentAlignment" Value="Left"/>
+      <Setter Property="Cursor" Value="Hand"/>
+    </Style>
+  </Window.Resources>
+
+  <Grid>
     <Grid.RowDefinitions>
-      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="76"/>
+      <RowDefinition Height="58"/>
       <RowDefinition Height="*"/>
-      <RowDefinition Height="Auto"/>
     </Grid.RowDefinitions>
-    <Grid.ColumnDefinitions>
-      <ColumnDefinition Width="260"/>
-      <ColumnDefinition Width="*"/>
-    </Grid.ColumnDefinitions>
 
-    <DockPanel Grid.Row="0" Grid.ColumnSpan="3" Margin="0,0,0,16">
-      <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
-        <TextBlock Text="GoOS" FontSize="40" FontWeight="Bold" Foreground="#6CCB5F"/>
-        <TextBlock Text="  Game Mode" FontSize="20" Foreground="#A8B3BD" VerticalAlignment="Bottom" Margin="0,0,0,8"/>
+    <!-- top bar -->
+    <Grid Grid.Row="0" Margin="24,14,24,0">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*"/>
+        <ColumnDefinition Width="Auto"/>
+        <ColumnDefinition Width="*"/>
+      </Grid.ColumnDefinitions>
+      <Border Grid.Column="0" HorizontalAlignment="Left" VerticalAlignment="Center" Width="46" Height="46"
+              Background="#107C10" CornerRadius="4" Cursor="Hand" MouseLeftButtonDown="UserTile_Click">
+        <TextBlock x:Name="UserTileText" Text="GS" Foreground="#FFFFFF" FontSize="16" FontWeight="Bold"
+                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+      </Border>
+      <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+        <Border Width="44" Height="44" CornerRadius="22" Background="#FFFFFF" Margin="0,0,10,0">
+          <TextBlock Text="X" FontSize="26" FontWeight="Bold" Foreground="#0B0B0B" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        </Border>
+        <TextBlock Text="GoOS" FontSize="26" FontWeight="SemiBold" Foreground="#FFFFFF" VerticalAlignment="Center"/>
       </StackPanel>
-      <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" HorizontalAlignment="Right">
-        <TextBlock x:Name="NetStatus" Text="Online" Foreground="#6CCB5F" Margin="0,0,16,0" VerticalAlignment="Center"/>
-        <TextBlock x:Name="ClockText" Text="" Foreground="#F2F2F2" FontSize="16" VerticalAlignment="Center"/>
+      <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+        <TextBlock x:Name="NetStatus" Text="Online" Foreground="#6CCB5F" Margin="0,0,16,0" VerticalAlignment="Center" FontSize="14"/>
+        <TextBlock x:Name="ClockText" Text="" Foreground="#F2F2F2" FontSize="15" VerticalAlignment="Center"/>
       </StackPanel>
-    </DockPanel>
+    </Grid>
 
-    <StackPanel Grid.Row="1" Grid.Column="0" Margin="0,0,18,0">
-      <TextBlock Text="MENU" Foreground="#6CCB5F" FontWeight="Bold" Margin="4,0,0,10"/>
-      <Button Content="Home" Click="Home_Click"/>
-      <Button Content="Library" Click="Library_Click"/>
-      <Button Content="Preinstalled Games" Click="Preinstalled_Click"/>
-      <Button Content="Friends" Click="Friends_Click"/>
-      <Button Content="Chat" Click="Chat_Click"/>
-      <Button Content="Store" Click="Store_Click"/>
-      <Button Content="GoSo Account" Click="Account_Click"/>
-      <Button Content="Settings" Click="Settings_Click"/>
-      <Button Content="Tracker / Map" Click="Tracker_Click"/>
-      <Button Content="Exit to Desktop" Click="Exit_Click"/>
+    <!-- Xbox style tabs -->
+    <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="28,8,24,0" VerticalAlignment="Bottom">
+      <Button Style="{StaticResource TabButton}" Content="Pins" Tag="pins" Click="Nav_Click"/>
+      <Button Style="{StaticResource TabButton}" Content="Home" Tag="home" Click="Nav_Click"/>
+      <Button Style="{StaticResource TabButton}" Content="Games" Tag="games" Click="Nav_Click"/>
+      <Button Style="{StaticResource TabButton}" Content="Store" Tag="store" Click="Nav_Click"/>
+      <Button Style="{StaticResource TabButton}" Content="Apps" Tag="apps" Click="Nav_Click"/>
+      <Button Style="{StaticResource TabButton}" Content="Music" Tag="music" Click="Nav_Click"/>
+      <Button Style="{StaticResource TabButton}" Content="Settings" Tag="settings" Click="Nav_Click"/>
     </StackPanel>
 
-    <Border Grid.Row="1" Grid.Column="1" Background="#171D24" CornerRadius="14" Padding="20">
+    <!-- main area -->
+    <Grid Grid.Row="2">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="*"/>
+      </Grid.RowDefinitions>
+      <StackPanel Grid.Row="0" Margin="32,10,24,4">
+        <TextBlock x:Name="PageTitle" Text="Home" FontSize="26" FontWeight="SemiBold" Foreground="#F2F2F2"/>
+        <TextBlock x:Name="PageSubtitle" Text="" FontSize="13" Foreground="#8C8C8C" Margin="0,2,0,0"/>
+      </StackPanel>
+      <Grid Grid.Row="1">
+        <ScrollViewer x:Name="ContentScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+          <StackPanel x:Name="ContentPanel" Margin="32,12,32,24"/>
+        </ScrollViewer>
+        <Border x:Name="FrameHost" Background="#0B0B0B" Visibility="Collapsed" Margin="24,0,24,16">
+          <Grid>
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto"/>
+              <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+            <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,8">
+              <Button x:Name="BackToDashboardBtn" Content="Back to Dashboard" Click="BackToDashboard_Click" Margin="0,0,10,0"/>
+              <Button x:Name="PopOutBtn" Content="Pop Out" Click="PopOut_Click" Margin="0,0,10,0"/>
+              <TextBlock x:Name="FrameTitle" Foreground="#A8B3BD" VerticalAlignment="Center"/>
+            </StackPanel>
+            <WebBrowser x:Name="EmbeddedBrowser" Grid.Row="1"/>
+          </Grid>
+        </Border>
+      </Grid>
+    </Grid>
+
+    <!-- Esc Guide menu overlay -->
+    <Border x:Name="GuideOverlay" Grid.Row="0" Grid.RowSpan="3" Background="#EE000000" Visibility="Collapsed" Panel.ZIndex="50">
       <Grid>
-        <Grid.RowDefinitions>
-          <RowDefinition Height="Auto"/>
-          <RowDefinition Height="Auto"/>
-          <RowDefinition Height="*"/>
-        </Grid.RowDefinitions>
-        <StackPanel Grid.Row="0" Margin="0,0,0,8">
-          <TextBlock x:Name="PageTitle" Text="Home" FontSize="30" FontWeight="Bold" Foreground="#F2F2F2"/>
-          <TextBlock x:Name="PageSubtitle" Text="Xbox-style + Steam Deck-style dashboard by GoSo Softwares" FontSize="13" Foreground="#A8B3BD" Margin="0,4,0,0"/>
-        </StackPanel>
-        <DockPanel Grid.Row="1" Margin="0,0,0,8">
-          <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
-            <Button x:Name="BackToDashboardBtn" Content="Back to Dashboard" Click="BackToDashboard_Click" Visibility="Collapsed" Margin="0,0,8,0"/>
-            <Button x:Name="PopOutBtn" Content="Pop Out" Click="PopOut_Click" Visibility="Collapsed" Margin="0,0,8,0"/>
-            <TextBlock x:Name="FrameTitle" Text="" Foreground="#A8B3BD" VerticalAlignment="Center"/>
+        <Border Width="560" Background="#141414" CornerRadius="8" Padding="26" HorizontalAlignment="Center" VerticalAlignment="Center" BorderBrush="#333333" BorderThickness="1">
+          <StackPanel>
+            <TextBlock Text="GoOS Guide" FontSize="30" FontWeight="Bold" Foreground="#FFFFFF"/>
+            <TextBlock Text="Windows on desktop" Foreground="#9A9A9A" FontSize="15" Margin="0,4,0,12"/>
+            <ListBox x:Name="WindowList" Height="210" Background="#0B0B0B" Foreground="#F2F2F2" BorderBrush="#333333"
+                     FontSize="15" Padding="6" MouseDoubleClick="WindowList_MouseDoubleClick"/>
+            <Button Style="{StaticResource MenuButton}" Content="Switch to Selected Window" Click="SwitchWindow_Click" Margin="0,12,0,10" Background="#107C10"/>
+            <Button Style="{StaticResource MenuButton}" Content="Back to Dashboard / Close Guide (Esc)" Click="GuideClose_Click"/>
+            <Button Style="{StaticResource MenuButton}" Content="Shut Down PC" Click="Shutdown_Click" Background="#7A1F1F"/>
+            <Button Style="{StaticResource MenuButton}" Content="Restart PC" Click="Restart_Click" Background="#7A4A1F"/>
+            <Button Style="{StaticResource MenuButton}" Content="Exit to Desktop" Click="ExitDesktop_Click"/>
           </StackPanel>
-        </DockPanel>
-        <Grid Grid.Row="2">
-          <ScrollViewer x:Name="ContentScroll" VerticalScrollBarVisibility="Auto">
-            <StackPanel x:Name="ContentPanel"/>
-          </ScrollViewer>
-          <Border x:Name="FrameHost" Background="#0B1115" CornerRadius="10" Visibility="Collapsed">
-            <WebBrowser x:Name="EmbeddedBrowser"/>
-          </Border>
-        </Grid>
+        </Border>
       </Grid>
     </Border>
-
-    <TextBlock Grid.Row="2" Grid.ColumnSpan="3" Margin="0,12,0,0" Foreground="#A8B3BD"
-               Text="Esc: Exit   Games/Tracker open in iframe   Auto plug-in opens GoOS   Auto plug-out closes GoOS   Just Play. Play Anywhere."/>
   </Grid>
 </Window>
