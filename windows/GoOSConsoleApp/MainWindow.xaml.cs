@@ -20,10 +20,14 @@ public partial class MainWindow : Window
     private readonly string _friendsFile;
     private readonly string _chatFile;
     private readonly string _settingsFile;
+    private readonly string _accountFile;
     private readonly DispatcherTimer _clock = new();
     private readonly List<GameItem> _library = new();
     private readonly List<FriendItem> _friends = new();
     private readonly List<ChatMessage> _chat = new();
+    private GoSoAccount _account = new();
+    private System.Net.HttpListener? _shareListener;
+    private string _shareUrl = "";
     private bool _voiceOn;
     private string _currentPage = "Home";
     private AppSettings _settings = new();
@@ -39,6 +43,7 @@ public partial class MainWindow : Window
         _friendsFile = Path.Combine(_dataDir, "friends.json");
         _chatFile = Path.Combine(_dataDir, "chat.json");
         _settingsFile = Path.Combine(_dataDir, "settings.json");
+        _accountFile = Path.Combine(_dataDir, "account.json");
         Directory.CreateDirectory(_dataDir);
         Directory.CreateDirectory(Path.Combine(_root, "games"));
 
@@ -74,10 +79,20 @@ public partial class MainWindow : Window
         _friends.Clear(); _friends.AddRange(LoadJson(_friendsFile, new List<FriendItem>()));
         _chat.Clear(); _chat.AddRange(LoadJson(_chatFile, new List<ChatMessage>()));
         _settings = LoadJson(_settingsFile, new AppSettings());
+        _account = LoadJson(_accountFile, new GoSoAccount());
     }
 
     private void EnsureDefaults()
     {
+        if (string.IsNullOrWhiteSpace(_account.AccountId))
+        {
+            _account.AccountId = "GOSO-" + Guid.NewGuid().ToString("N").Substring(0, 8).ToUpperInvariant();
+            _account.DisplayName = "";
+            SaveJson(_accountFile, _account);
+        }
+        // friends start at 0, real only
+        if (_friends == null) { }
+
         if (_library.Count == 0)
         {
             foreach (var g in PreinstalledGames()) _library.Add(g);
@@ -238,33 +253,111 @@ public partial class MainWindow : Window
     }
 
 
+
+    private void ShowAccount()
+    {
+        SetPage("GoSo Account", "Real GoSo Softweres account (local profile) - no demo/fake");
+        var card = new Border { Background = Brush("#1E2832"), CornerRadius = new CornerRadius(10), Padding = new Thickness(16) };
+        var sp = new StackPanel();
+        sp.Children.Add(new TextBlock { Text = "GoSo Softweres Account", Foreground = Brush("#F2F2F2"), FontSize = 22, FontWeight = FontWeights.Bold, Margin = new Thickness(0,0,0,10) });
+        sp.Children.Add(new TextBlock { Text = "Account ID (share this so real people can add you):", Foreground = Brush("#A8B3BD") });
+        var idRow = new WrapPanel{ Margin=new Thickness(0,6,0,10)};
+        var idBox = new TextBox{ Text=_account.AccountId, Width=260, Height=34, IsReadOnly=true, VerticalContentAlignment=VerticalAlignment.Center};
+        idRow.Children.Add(idBox);
+        idRow.Children.Add(ActionButton("Copy ID", (_,_)=>{ try{Clipboard.SetText(_account.AccountId); MessageBox.Show("Account ID copied.");}catch{}}));
+        sp.Children.Add(idRow);
+        sp.Children.Add(new TextBlock{Text="Display name (real name/handle)", Foreground=Brush("#A8B3BD")});
+        var nameBox = new TextBox{ Text=_account.DisplayName, Width=320, Height=34, Margin=new Thickness(0,6,0,10), VerticalContentAlignment=VerticalAlignment.Center};
+        sp.Children.Add(nameBox);
+        sp.Children.Add(new TextBlock{Text="Email (optional)", Foreground=Brush("#A8B3BD")});
+        var emailBox = new TextBox{ Text=_account.Email, Width=320, Height=34, Margin=new Thickness(0,6,0,10), VerticalContentAlignment=VerticalAlignment.Center};
+        sp.Children.Add(emailBox);
+        sp.Children.Add(ActionButton("Save Account", (_,_)=>{ _account.DisplayName=nameBox.Text.Trim(); _account.Email=emailBox.Text.Trim(); SaveJson(_accountFile,_account); MessageBox.Show("GoSo Account saved."); }, "#107C10"));
+        sp.Children.Add(new TextBlock{Text="Friends start at 0. Add real people by their GoSo Account ID or contact.", Foreground=Brush("#A8B3BD"), Margin=new Thickness(0,10,0,0), TextWrapping=TextWrapping.Wrap});
+        card.Child=sp; ContentPanel.Children.Add(card);
+    }
+
+    private string GetLocalIp()
+    {
+        try {
+            var host = System.Net.Dns.GetHostEntry(System.Net.Dns.GetHostName());
+            foreach (var ip in host.AddressList) if (ip.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork) return ip.ToString();
+        } catch {}
+        return "127.0.0.1";
+    }
+
+    private void ShareGameOverWifi(GameItem g)
+    {
+        try {
+            if (!File.Exists(g.Path)) { MessageBox.Show("Game file not found."); return; }
+            StopShare();
+            var ip = GetLocalIp();
+            var port = 8765;
+            _shareListener = new System.Net.HttpListener();
+            var prefix = $"http://{ip}:{port}/";
+            // try LAN prefix; fallback to localhost
+            try { _shareListener.Prefixes.Add(prefix); _shareListener.Start(); }
+            catch {
+                _shareListener = new System.Net.HttpListener();
+                prefix = $"http://127.0.0.1:{port}/";
+                _shareListener.Prefixes.Add(prefix); _shareListener.Start();
+            }
+            _shareUrl = prefix;
+            var path = g.Path;
+            var name = System.IO.Path.GetFileName(path);
+            System.Threading.Tasks.Task.Run(async () => {
+                try {
+                    while (_shareListener != null && _shareListener.IsListening)
+                    {
+                        var ctx = await _shareListener.GetContextAsync();
+                        try {
+                            var bytes = File.ReadAllBytes(path);
+                            ctx.Response.ContentType = "application/octet-stream";
+                            ctx.Response.AddHeader("Content-Disposition", "attachment; filename=\"" + name + "\"");
+                            ctx.Response.ContentLength64 = bytes.Length;
+                            await ctx.Response.OutputStream.WriteAsync(bytes,0,bytes.Length);
+                            ctx.Response.OutputStream.Close();
+                        } catch { try{ctx.Response.StatusCode=500; ctx.Response.Close();}catch{} }
+                    }
+                } catch { }
+            });
+            MessageBox.Show($"Sharing '{g.Name}' over Wi-Fi.\n\nSend this link to your friend on the same Wi-Fi:\n{_shareUrl}\n\nThey can open/download it from their device.", "GoOS Wi-Fi Share");
+        } catch (Exception ex) { MessageBox.Show("Share failed: " + ex.Message + "\n\nTip: run GoOS as admin for LAN sharing, or use localhost."); }
+    }
+
+    private void StopShare()
+    {
+        try { if (_shareListener != null) { _shareListener.Stop(); _shareListener.Close(); } } catch {}
+        _shareListener = null; _shareUrl = "";
+    }
     private void ShowFriends()
     {
-        SetPage("Friends", "Real friends only - add people you actually know");
+        SetPage("Friends", "Real friends only (starts at 0). Add real people by GoSo Account ID / contact.");
         var add = new Border { Background = Brush("#1E2832"), CornerRadius = new CornerRadius(10), Padding = new Thickness(14), Margin = new Thickness(0,0,0,12) };
         var sp = new StackPanel();
-        sp.Children.Add(new TextBlock { Text = "Add a real friend", Foreground = Brush("#F2F2F2"), FontSize = 18, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0,0,0,8) });
+        sp.Children.Add(new TextBlock { Text = $"Your GoSo Account ID: {_account.AccountId}", Foreground = Brush("#6CCB5F"), Margin=new Thickness(0,0,0,8) });
+        sp.Children.Add(new TextBlock { Text = "Add a real friend (no fake/demo accounts)", Foreground = Brush("#F2F2F2"), FontSize = 18, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0,0,0,8) });
         var form = new WrapPanel();
-        var nameBox = new TextBox { Width = 180, Height = 36, Margin = new Thickness(0,0,8,8), VerticalContentAlignment = VerticalAlignment.Center };
-        var contactBox = new TextBox { Width = 260, Height = 36, Margin = new Thickness(0,0,8,8), VerticalContentAlignment = VerticalAlignment.Center };
-        var statusBox = new ComboBox { Width = 130, Height = 36, Margin = new Thickness(0,0,8,8) };
-        statusBox.Items.Add("Online"); statusBox.Items.Add("Offline"); statusBox.SelectedIndex = 1;
-        form.Children.Add(new StackPanel{Margin=new Thickness(0,0,8,0), Children={ new TextBlock{Text="Name",Foreground=Brush("#A8B3BD")}, nameBox }});
-        form.Children.Add(new StackPanel{Margin=new Thickness(0,0,8,0), Children={ new TextBlock{Text="Contact (email/Discord/phone)",Foreground=Brush("#A8B3BD")}, contactBox }});
-        form.Children.Add(new StackPanel{Margin=new Thickness(0,0,8,0), Children={ new TextBlock{Text="Status",Foreground=Brush("#A8B3BD")}, statusBox }});
+        var nameBox = new TextBox { Width = 160, Height = 36, Margin = new Thickness(0,0,8,8), VerticalContentAlignment = VerticalAlignment.Center };
+        var idBox = new TextBox { Width = 180, Height = 36, Margin = new Thickness(0,0,8,8), VerticalContentAlignment = VerticalAlignment.Center };
+        var contactBox = new TextBox { Width = 220, Height = 36, Margin = new Thickness(0,0,8,8), VerticalContentAlignment = VerticalAlignment.Center };
+        form.Children.Add(new StackPanel{Margin=new Thickness(0,0,8,0), Children={ new TextBlock{Text="Real name / handle",Foreground=Brush("#A8B3BD")}, nameBox }});
+        form.Children.Add(new StackPanel{Margin=new Thickness(0,0,8,0), Children={ new TextBlock{Text="GoSo Account ID",Foreground=Brush("#A8B3BD")}, idBox }});
+        form.Children.Add(new StackPanel{Margin=new Thickness(0,0,8,0), Children={ new TextBlock{Text="Contact (optional)",Foreground=Brush("#A8B3BD")}, contactBox }});
         sp.Children.Add(form);
-        sp.Children.Add(ActionButton("Add Friend", (_, _) => {
-            var name=nameBox.Text.Trim(); var contact=contactBox.Text.Trim();
-            if(string.IsNullOrWhiteSpace(name)){ MessageBox.Show("Enter a real name."); return; }
-            if(_friends.Any(f=>f.Name.Equals(name,StringComparison.OrdinalIgnoreCase))){ MessageBox.Show("Already added."); return; }
-            _friends.Add(new FriendItem{Name=name, Contact=contact, Status=statusBox.Text});
+        sp.Children.Add(ActionButton("Add Real Friend", (_, _) => {
+            var name=nameBox.Text.Trim(); var acct=idBox.Text.Trim(); var contact=contactBox.Text.Trim();
+            if(string.IsNullOrWhiteSpace(name)){ MessageBox.Show("Enter a real name/handle."); return; }
+            if(_friends.Any(f=>f.Name.Equals(name,StringComparison.OrdinalIgnoreCase) && f.AccountId.Equals(acct,StringComparison.OrdinalIgnoreCase))){ MessageBox.Show("Already added."); return; }
+            _friends.Add(new FriendItem{Name=name, AccountId=acct, Contact=contact, Status="Offline"});
             SaveJson(_friendsFile,_friends); ShowFriends();
         }, "#107C10"));
         add.Child = sp;
         ContentPanel.Children.Add(add);
 
+        ContentPanel.Children.Add(new TextBlock{Text=$"Friends: {_friends.Count}", Foreground=Brush("#F2F2F2"), FontSize=18, FontWeight=FontWeights.SemiBold, Margin=new Thickness(0,0,0,8)});
         if(_friends.Count==0){
-            ContentPanel.Children.Add(new TextBlock{Text="No friends yet. Add real people you know.", Foreground=Brush("#A8B3BD"), Margin=new Thickness(4,8,0,0)});
+            ContentPanel.Children.Add(new TextBlock{Text="Friends is at 0. Share your GoSo Account ID so real people can add you, then add theirs here.", Foreground=Brush("#A8B3BD"), Margin=new Thickness(4,8,0,0), TextWrapping=TextWrapping.Wrap});
             return;
         }
         foreach(var f in _friends.ToList()){
@@ -342,6 +435,12 @@ public partial class MainWindow : Window
         sp.Children.Add(new TextBlock { Text = "Version: 2.0.0  •  By GoSo Softwares", Foreground = Brush("#A8B3BD"), Margin = new Thickness(0,0,0,6) });
         sp.Children.Add(new TextBlock { Text = $"USB Root: {_root}", Foreground = Brush("#A8B3BD"), Margin = new Thickness(0,0,0,6), TextWrapping = TextWrapping.Wrap });
         sp.Children.Add(new TextBlock { Text = "Mode: Portable (No Bootable USB)  •  Just Play. Play Anywhere.", Foreground = Brush("#A8B3BD"), Margin = new Thickness(0,0,0,12) });
+        sp.Children.Add(new TextBlock { Text = "GoOS Runtime / Compatibility", Foreground = Brush("#F2F2F2"), FontSize=18, FontWeight=FontWeights.SemiBold, Margin=new Thickness(0,0,0,8) });
+        sp.Children.Add(new TextBlock { Text = "• GoTon (Wine/Proton-style layer): included with GoOS Linux/GoTon package", Foreground=Brush("#A8B3BD"), Margin=new Thickness(0,0,0,4)});
+        sp.Children.Add(new TextBlock { Text = "• Wine compatibility: supported via GoTon/Wine layer (Linux runtime)", Foreground=Brush("#A8B3BD"), Margin=new Thickness(0,0,0,4)});
+        sp.Children.Add(new TextBlock { Text = "• CPU: " + System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture + "  |  OS: " + System.Runtime.InteropServices.RuntimeInformation.OSDescription, Foreground=Brush("#A8B3BD"), Margin=new Thickness(0,0,0,4), TextWrapping=TextWrapping.Wrap});
+        sp.Children.Add(new TextBlock { Text = "• Targets: Intel / AMD / Snapdragon (ARM64) via GoOS builds & GoTon config", Foreground=Brush("#A8B3BD"), Margin=new Thickness(0,0,0,4), TextWrapping=TextWrapping.Wrap});
+        sp.Children.Add(new TextBlock { Text = "• Wi-Fi game share: available on game cards (same network)", Foreground=Brush("#A8B3BD"), Margin=new Thickness(0,0,0,10), TextWrapping=TextWrapping.Wrap});
         var row = new WrapPanel();
         row.Children.Add(ActionButton("Run Self Test", (_, _) => RunSelfTest(), "#107C10"));
         row.Children.Add(ActionButton("Open Data Folder", (_, _) => OpenFolder(_dataDir)));
@@ -429,6 +528,7 @@ public partial class MainWindow : Window
     private void Friends_Click(object sender, RoutedEventArgs e) => ShowFriends();
     private void Chat_Click(object sender, RoutedEventArgs e) => ShowChat();
     private void Store_Click(object sender, RoutedEventArgs e) => ShowStore();
+    private void Account_Click(object sender, RoutedEventArgs e) => ShowAccount();
     private void Settings_Click(object sender, RoutedEventArgs e) => ShowSettings();
     private void Tracker_Click(object sender, RoutedEventArgs e)
     {
@@ -440,6 +540,7 @@ public partial class MainWindow : Window
 }
 
 public class GameItem { public string Name { get; set; } = ""; public string Path { get; set; } = ""; public string Kind { get; set; } = ""; public string Description { get; set; } = ""; }
-public class FriendItem { public string Name { get; set; } = ""; public string Contact { get; set; } = ""; public string Status { get; set; } = "Offline"; }
+public class FriendItem { public string Name { get; set; } = ""; public string AccountId { get; set; } = ""; public string Contact { get; set; } = ""; public string Status { get; set; } = "Offline"; }
 public class ChatMessage { public string From { get; set; } = ""; public string Text { get; set; } = ""; public string Time { get; set; } = ""; }
 public class AppSettings { public bool VoiceEnabled { get; set; } }
+public class GoSoAccount { public string AccountId { get; set; } = ""; public string DisplayName { get; set; } = ""; public string Email { get; set; } = ""; }

@@ -34,6 +34,7 @@
       <Button Content="Friends" Click="Friends_Click"/>
       <Button Content="Chat" Click="Chat_Click"/>
       <Button Content="Store" Click="Store_Click"/>
+      <Button Content="GoSo Account" Click="Account_Click"/>
       <Button Content="Settings" Click="Settings_Click"/>
       <Button Content="Tracker / Map" Click="Tracker_Click"/>
       <Button Content="Exit to Desktop" Click="Exit_Click"/>
