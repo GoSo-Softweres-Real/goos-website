@@ -93,7 +93,7 @@ public partial class MainWindow : Window
         StartControllerPolling();
         StartConnectivityWatch();
         UpdateInputStatus();
-        ShowHome();
+        ShowDesktop();
         try { var launchArgs = Environment.GetCommandLineArgs(); if (launchArgs.Length > 1 && File.Exists(launchArgs[1])) _launchFile = launchArgs[1]; } catch { }
         StartupAfterLoad();
         if (_settings.SetupComplete && _settings.AutoUpdateCheck) StartupUpdateCheck();
@@ -338,6 +338,7 @@ public partial class MainWindow : Window
 
     private void ApplyPageChrome(bool home)
     {
+        PageGlass.Visibility = Visibility.Visible;
         PageHeader.Visibility = home ? Visibility.Collapsed : Visibility.Visible;
         PageGlass.Background = home ? Brush("#D9EEF4FF") : Brush("#E60A1030");
         PageGlass.BorderBrush = home ? Brush("#99FFFFFF") : Brush("#40FFFFFF");
@@ -494,7 +495,7 @@ public partial class MainWindow : Window
         FrameTitle.Text = "";
     }
 
-    private void BackToDashboard_Click(object sender, RoutedEventArgs e) { HideFrame(); ShowHome(); }
+    private void BackToDashboard_Click(object sender, RoutedEventArgs e) { HideFrame(); ShowDesktop(); }
     private void PopOut_Click(object sender, RoutedEventArgs e)
     {
         try
@@ -514,10 +515,21 @@ public partial class MainWindow : Window
 
     private void Navigate(string tag)
     {
+        if (tag == "home")
+        {
+            ToggleStartMenu();
+            return;
+        }
+        // clicking other taskbar buttons toggles them closed if already open
+        var target = tag switch { "pins"=>"Pins", "games"=>"Games", "store"=>"Store", "apps"=>"Apps", "music"=>"Music", "settings"=>"Settings", _=>"" };
+        if (!string.IsNullOrEmpty(target) && _currentPage == target && PageGlass.Visibility == Visibility.Visible)
+        {
+            ShowDesktop();
+            return;
+        }
         switch (tag)
         {
             case "pins": ShowPins(); break;
-            case "home": ShowHome(); break;
             case "games": ShowGamesDashboard(); break;
             case "store": ShowStore(); break;
             case "apps": ShowApps(); break;
@@ -525,6 +537,31 @@ public partial class MainWindow : Window
             case "settings": ShowSettings(); break;
             default: ShowHome(); break;
         }
+    }
+
+    private void ToggleStartMenu()
+    {
+        if (_currentPage == "Home" && PageGlass.Visibility == Visibility.Visible)
+        {
+            ShowDesktop();
+            return;
+        }
+        ShowHome();
+    }
+
+    private void ShowDesktop()
+    {
+        _currentPage = "Desktop";
+        _activeTabKey = "";
+        PageTitle.Text = "";
+        PageSubtitle.Text = "";
+        ContentPanel.Children.Clear();
+        PageGlass.Visibility = Visibility.Collapsed;
+        PageHeader.Visibility = Visibility.Collapsed;
+        if (DesktopIconsPanel != null) DesktopIconsPanel.Visibility = Visibility.Visible;
+        if (TabStripHost != null) TabStripHost.Visibility = Visibility.Collapsed;
+        RefreshTabStrip();
+        ApplyResponsiveLayout();
     }
 
     private void CycleTab(int dir)
