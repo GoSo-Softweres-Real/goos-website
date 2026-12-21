@@ -7,6 +7,7 @@ using System.Runtime.InteropServices;
 using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
@@ -18,6 +19,7 @@ public partial class MainWindow : Window
     // ---- Win32 for window switching ----
     [DllImport("user32.dll")] private static extern bool SetForegroundWindow(IntPtr hWnd);
     [DllImport("user32.dll")] private static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
+    [DllImport("xinput1_4.dll", EntryPoint = "XInputGetState")] private static extern uint XInputGetState(uint dwUserIndex, out XINPUT_STATE pState);
 
     private readonly string _root;
     private readonly string _dataDir;
@@ -27,17 +29,30 @@ public partial class MainWindow : Window
     private readonly string _settingsFile;
     private readonly string _accountFile;
     private readonly DispatcherTimer _clock = new();
+    private readonly DispatcherTimer _controllerTimer = new();
     private readonly List<GameItem> _library = new();
     private readonly List<FriendItem> _friends = new();
     private readonly List<ChatMessage> _chat = new();
     private readonly List<IntPtr> _windowHandles = new();
     private GoSoAccount _account = new();
-    private bool _voiceOn;
     private string _currentPage = "Home";
     private string _currentFramePath = "";
     private TextBox? _chatBox;
     private System.Net.HttpListener? _shareListener;
     private string _shareUrl = "";
+    private readonly VoiceChatManager _voice = new();
+    private DispatcherTimer? _voicePageTimer;
+
+    // selection / input
+    private TextBox? _lastTextBox;
+    private bool _oskOpen;
+    private bool _oskShift;
+    private TextBox? _oskTarget;
+    private bool _suppressSearch;
+    private bool _noXInput;
+    private int _controllerIndex = -1;
+    private uint _controllerButtons;
+    private DateTime _controllerRepeatAt;
 
     public MainWindow()
     {
@@ -61,16 +76,56 @@ public partial class MainWindow : Window
         _clock.Start();
         ClockText.Text = DateTime.Now.ToString("ddd, MMM d  h:mm tt");
 
+        _lastTextBox = SearchBox;
+        StartControllerPolling();
+        UpdateInputStatus();
         ShowHome();
+    }
+
+    private void Window_Loaded(object sender, RoutedEventArgs e)
+    {
+        FocusFirstInPage();
+    }
+
+    protected override void OnClosed(EventArgs e)
+    {
+        try
+        {
+            _clock.Stop();
+            _controllerTimer.Stop();
+            _voicePageTimer?.Stop();
+            _voice.Dispose();
+            StopShare();
+        }
+        catch { }
+        base.OnClosed(e);
     }
 
     private void Window_KeyDown(object sender, KeyEventArgs e)
     {
         if (e.Key == Key.Escape)
         {
+            if (_oskOpen) { ToggleOsk(); e.Handled = true; return; }
+            if (Keyboard.FocusedElement == SearchBox && !string.IsNullOrEmpty(SearchBox.Text)) { SearchBox.Text = ""; e.Handled = true; return; }
             ToggleGuide();
             e.Handled = true;
         }
+    }
+
+    private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.F2) { ToggleOsk(); e.Handled = true; return; }
+        if (Keyboard.FocusedElement is TextBox) return;
+        if (GuideOverlay.Visibility == Visibility.Visible) return;
+        FocusNavigationDirection? dir = e.Key switch
+        {
+            Key.Left => FocusNavigationDirection.Left,
+            Key.Right => FocusNavigationDirection.Right,
+            Key.Up => FocusNavigationDirection.Up,
+            Key.Down => FocusNavigationDirection.Down,
+            _ => null
+        };
+        if (dir.HasValue) { NavigateFocus(dir.Value); e.Handled = true; }
     }
 
     // ================= persistence =================
@@ -137,8 +192,25 @@ public partial class MainWindow : Window
         var border = new Border
         {
             Width = w, Height = h, Background = Brush(bg), CornerRadius = new CornerRadius(0),
-            Margin = new Thickness(0, 0, 10, 10), Cursor = Cursors.Hand, Padding = new Thickness(16)
+            Margin = new Thickness(0, 0, 10, 10), Cursor = Cursors.Hand, Padding = new Thickness(16),
+            Focusable = true, FocusVisualStyle = null, Tag = onClick,
+            BorderBrush = Brushes.Transparent, BorderThickness = new Thickness(3)
         };
+        border.GotKeyboardFocus += (_, _) => { border.BorderBrush = Brushes.White; try { border.BringIntoView(); } catch { } };
+        border.LostKeyboardFocus += (_, _) => { border.BorderBrush = Brushes.Transparent; };
+        border.PreviewMouseLeftButtonDown += (_, _) => { border.Focus(); };
+        border.MouseLeftButtonUp += (_, _) => { try { onClick(); } catch (Exception ex) { MessageBox.Show(ex.Message); } };
+        border.KeyDown += (_, e) =>
+        {
+            if (e.Key == Key.Enter || e.Key == Key.Space)
+            {
+                e.Handled = true;
+                try { onClick(); } catch (Exception ex) { MessageBox.Show(ex.Message); }
+            }
+        };
+        border.MouseEnter += (_, _) => border.Opacity = 0.85;
+        border.MouseLeave += (_, _) => border.Opacity = 1.0;
+
         var grid = new Grid();
         grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
         grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
@@ -146,37 +218,43 @@ public partial class MainWindow : Window
         {
             grid.Children.Add(new TextBlock { Text = icon, Foreground = Brush("#FFFFFF"), FontSize = 34, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Left, Opacity = 0.95 });
         }
-        var titleBlock = new TextBlock { Text = title, Foreground = Brush("#FFFFFF"), FontSize = fontSize, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Bottom };
         var bottom = new StackPanel { VerticalAlignment = VerticalAlignment.Bottom };
-        bottom.Children.Add(titleBlock);
+        bottom.Children.Add(new TextBlock { Text = title, Foreground = Brush("#FFFFFF"), FontSize = fontSize, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap });
         if (!string.IsNullOrEmpty(subtitle))
-        {
             bottom.Children.Add(new TextBlock { Text = subtitle, Foreground = Brush("#D6F5D6"), FontSize = 12, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2, 0, 0) });
-        }
         Grid.SetRow(bottom, 1);
         grid.Children.Add(bottom);
         border.Child = grid;
-        border.MouseLeftButtonUp += (_, _) => { try { onClick(); } catch (Exception ex) { MessageBox.Show(ex.Message); } };
-        border.MouseEnter += (_, _) => border.Opacity = 0.85;
-        border.MouseLeave += (_, _) => border.Opacity = 1.0;
         return border;
     }
 
     private Button ActionButton(string text, RoutedEventHandler handler, string? bg = null)
     {
         var b = new Button { Content = text, Margin = new Thickness(0, 0, 10, 10), Padding = new Thickness(16, 10, 16, 10), MinWidth = 150 };
-        if (bg != null) b.Background = Brush(bg);
+        if (bg != null) { b.Background = Brush(bg); b.BorderBrush = Brush(bg); }
         b.Click += handler;
         return b;
     }
 
-    private void SetPage(string title, string subtitle)
+    private void WireTextBox(TextBox tb)
+    {
+        tb.GotKeyboardFocus += AnyTextBox_Focus;
+    }
+
+    private void AnyTextBox_Focus(object sender, KeyboardFocusChangedEventArgs e)
+    {
+        if (sender is TextBox tb) _lastTextBox = tb;
+    }
+
+    private void SetPage(string title, string subtitle, bool focusFirst = true)
     {
         HideFrame();
+        if (_voicePageTimer != null) { _voicePageTimer.Stop(); _voicePageTimer = null; }
         _currentPage = title;
         PageTitle.Text = title;
         PageSubtitle.Text = subtitle;
         ContentPanel.Children.Clear();
+        if (focusFirst) FocusFirstInPage();
     }
 
     private void AddSection(string title)
@@ -186,12 +264,66 @@ public partial class MainWindow : Window
 
     private WrapPanel TileGrid() => new() { Orientation = Orientation.Horizontal };
 
+    // ================= selection / focus =================
+    private void FocusFirstInPage()
+    {
+        Dispatcher.BeginInvoke(new Action(() =>
+        {
+            try { FindFirstFocusable(ContentPanel)?.Focus(); } catch { }
+        }), DispatcherPriority.Input);
+    }
+
+    private static FrameworkElement? FindFirstFocusable(DependencyObject root)
+    {
+        if (root is FrameworkElement fe && fe.Focusable && fe.IsEnabled && fe.Visibility == Visibility.Visible
+            && fe is not Panel && fe is not ScrollViewer && fe is not Border { Child: null })
+            return fe;
+        int n = VisualTreeHelper.GetChildrenCount(root);
+        for (int i = 0; i < n; i++)
+        {
+            var r = FindFirstFocusable(VisualTreeHelper.GetChild(root, i));
+            if (r != null) return r;
+        }
+        return null;
+    }
+
+    private void NavigateFocus(FocusNavigationDirection dir)
+    {
+        try
+        {
+            if (Keyboard.FocusedElement is not UIElement fe || fe == this) { FocusFirstInPage(); return; }
+            fe.MoveFocus(new TraversalRequest(dir));
+        }
+        catch { }
+    }
+
+    private void InvokeFocused()
+    {
+        try
+        {
+            var fe = Keyboard.FocusedElement as FrameworkElement;
+            if (fe is TextBox tb) { _lastTextBox = tb; _oskTarget = tb; ToggleOsk(); return; }
+            if (fe is ButtonBase btn) { btn.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent)); return; }
+            if (fe?.Tag is Action act) { act(); return; }
+        }
+        catch (Exception ex) { MessageBox.Show(ex.Message); }
+    }
+
+    private void ControllerBack()
+    {
+        if (_oskOpen) { ToggleOsk(); return; }
+        if (GuideOverlay.Visibility == Visibility.Visible) { GuideOverlay.Visibility = Visibility.Collapsed; return; }
+        if (FrameHost.Visibility == Visibility.Visible) { HideFrame(); ShowHome(); return; }
+        if (_currentPage == "Search" || Keyboard.FocusedElement == SearchBox) { SearchBox.Text = ""; ShowHome(false); return; }
+        if (_currentPage != "Home") ShowHome();
+    }
+
     // ================= iframe =================
     private void ShowFrame(string path, string title)
     {
         try
         {
-            if (string.IsNullOrWhiteSpace(path) || !File.Exists(path)) { MessageBox.Show($"Not found:\n{path}", "GoOS"); return; }
+            if (string.IsNullOrWhiteSpace(path) || !File.Exists(path)) { MessageBox.Show("Not found: " + path, "GoOS"); return; }
             _currentFramePath = path;
             PageTitle.Text = title;
             PageSubtitle.Text = "Running inside GoOS";
@@ -208,7 +340,7 @@ public partial class MainWindow : Window
 
     private void HideFrame()
     {
-        try { EmbeddedBrowser.Navigate("about:blank"); } catch { }
+        if (FrameHost.Visibility == Visibility.Visible) { try { EmbeddedBrowser.Navigate("about:blank"); } catch { } }
         _currentFramePath = "";
         FrameHost.Visibility = Visibility.Collapsed;
         EmbeddedBrowser.Visibility = Visibility.Collapsed;
@@ -227,11 +359,16 @@ public partial class MainWindow : Window
     private void Nav_Click(object sender, RoutedEventArgs e)
     {
         var tag = (sender as Button)?.Tag?.ToString() ?? "home";
+        Navigate(tag);
+    }
+
+    private void Navigate(string tag)
+    {
         switch (tag)
         {
             case "pins": ShowPins(); break;
             case "home": ShowHome(); break;
-            case "games": ShowLibrary(); break;
+            case "games": ShowGamesDashboard(); break;
             case "store": ShowStore(); break;
             case "apps": ShowApps(); break;
             case "music": ShowMusic(); break;
@@ -239,15 +376,26 @@ public partial class MainWindow : Window
             default: ShowHome(); break;
         }
     }
-    private void UserTile_Click(object sender, MouseButtonEventArgs e) => ShowAccount();
 
-    private void ShowHome()
+    private void CycleTab(int dir)
     {
-        SetPage("Home", "Xbox-style dashboard • GoSo Softwares • Just Play. Play Anywhere.");
+        var tags = new[] { "pins", "home", "games", "store", "apps", "music", "settings" };
+        int cur = _currentPage switch
+        {
+            "Pins" => 0, "Home" => 1, "Games" or "Library" => 2, "Store" => 3, "Apps" => 4, "Music" => 5, "Settings" => 6, _ => 1
+        };
+        var i = (cur + dir + tags.Length) % tags.Length;
+        Navigate(tags[i]);
+    }
+
+    private void UserTile_Click(object sender, RoutedEventArgs e) => ShowAccount();
+
+    private void ShowHome(bool focusFirst = true)
+    {
+        SetPage("Home", "Xbox-style dashboard - GoSo Softwares - Just Play. Play Anywhere.", focusFirst);
         var grid = TileGrid();
 
-        // featured tiles (like the big featured tiles row in Xbox dashboard)
-        grid.Children.Add(Tile("Neon Drift 3D", "FEATURED • PLAY NOW", "#1B5E20", () => LaunchGame(PreinstalledGames()[0]), 462, 220, "▶", 28));
+        grid.Children.Add(Tile("Neon Drift 3D", "FEATURED - PLAY NOW", "#1B5E20", () => LaunchGame(PreinstalledGames()[0]), 462, 220, "▶", 28));
         grid.Children.Add(Tile("Space Arena 3D", "Featured 3D game", "#0D3B66", () => LaunchGame(PreinstalledGames()[2]), 462, 220, "★", 28));
         ContentPanel.Children.Add(grid);
 
@@ -258,6 +406,7 @@ public partial class MainWindow : Window
         pins.Children.Add(Tile("Space Arena 3D", "3D Game", "#107C10", () => LaunchGame(PreinstalledGames()[2]), icon: "▶"));
         pins.Children.Add(Tile("Store", "Install more games", "#107C10", ShowStore, icon: "■"));
         pins.Children.Add(Tile("Tracker / Map", "Console location", "#107C10", () => Tracker_Click(this, new RoutedEventArgs()), icon: "◎"));
+        pins.Children.Add(Tile("Voice Chat", "LAN voice chat", "#107C10", ShowVoiceChat, icon: "♪"));
         pins.Children.Add(Tile("Settings", "Console settings", "#107C10", ShowSettings, icon: "⚙"));
         ContentPanel.Children.Add(pins);
     }
@@ -273,6 +422,7 @@ public partial class MainWindow : Window
         grid.Children.Add(Tile("Library", "All games and apps", "#107C10", ShowLibrary, icon: "☰"));
         grid.Children.Add(Tile("Tracker / Map", "Console location", "#107C10", () => Tracker_Click(this, new RoutedEventArgs()), icon: "◎"));
         grid.Children.Add(Tile("Chat", "Text chat", "#107C10", ShowChat, icon: "✉"));
+        grid.Children.Add(Tile("Voice Chat", "LAN voice chat", "#107C10", ShowVoiceChat, icon: "♪"));
         grid.Children.Add(Tile("GoSo Account", "Account ID", "#107C10", ShowAccount, icon: "●"));
         ContentPanel.Children.Add(grid);
     }
@@ -307,11 +457,11 @@ public partial class MainWindow : Window
         var border = new Border { Background = Brush("#1A1A1A"), CornerRadius = new CornerRadius(0), Padding = new Thickness(16), Margin = new Thickness(0, 0, 0, 8) };
         var sp = new StackPanel();
         sp.Children.Add(new TextBlock { Text = g.Name, FontSize = 20, FontWeight = FontWeights.SemiBold, Foreground = Brush("#F2F2F2") });
-        sp.Children.Add(new TextBlock { Text = $"{g.Kind} • {g.Description}", Foreground = Brush("#9A9A9A"), Margin = new Thickness(0, 4, 0, 10), TextWrapping = TextWrapping.Wrap });
+        sp.Children.Add(new TextBlock { Text = g.Kind + " - " + g.Description, Foreground = Brush("#9A9A9A"), Margin = new Thickness(0, 4, 0, 10), TextWrapping = TextWrapping.Wrap });
         var row = new WrapPanel();
         row.Children.Add(ActionButton("Play", (_, _) => LaunchGame(g), "#107C10"));
         row.Children.Add(ActionButton("Share over Wi-Fi", (_, _) => ShareGameOverWifi(g)));
-        row.Children.Add(ActionButton("Details", (_, _) => MessageBox.Show($"{g.Name}\n\n{g.Description}\n\nPath: {g.Path}", "GoOS")));
+        row.Children.Add(ActionButton("Details", (_, _) => MessageBox.Show(g.Name + "\n\n" + g.Description + "\n\nPath: " + g.Path, "GoOS")));
         if (g.Kind != "Preinstalled 3D")
             row.Children.Add(ActionButton("Remove", (_, _) => { _library.Remove(g); SaveJson(_libraryFile, _library); ShowLibrary(); }));
         sp.Children.Add(row);
@@ -326,6 +476,8 @@ public partial class MainWindow : Window
         grid.Children.Add(Tile("Tracker / Map", "Console location + status", "#107C10", () => Tracker_Click(this, new RoutedEventArgs()), icon: "◎"));
         grid.Children.Add(Tile("Store", "Get more games", "#107C10", ShowStore, icon: "■"));
         grid.Children.Add(Tile("Chat", "Text chat", "#107C10", ShowChat, icon: "✉"));
+        grid.Children.Add(Tile("Voice Chat", "LAN voice chat", "#107C10", ShowVoiceChat, icon: "♪"));
+        grid.Children.Add(Tile("On-Screen Keyboard", "Type with mouse/touch/controller", "#107C10", ToggleOsk, icon: "⌨"));
         grid.Children.Add(Tile("GoSo Account", "Your account ID", "#107C10", ShowAccount, icon: "●"));
         grid.Children.Add(Tile("Friends", "Real friends list", "#107C10", ShowFriends, icon: "☰"));
         grid.Children.Add(Tile("Settings", "Console settings", "#107C10", ShowSettings, icon: "⚙"));
@@ -334,12 +486,290 @@ public partial class MainWindow : Window
 
     private void ShowMusic()
     {
-        SetPage("Music", "Music & audio");
+        SetPage("Music", "Music and audio");
         var grid = TileGrid();
-        grid.Children.Add(Tile("Voice Chat", _voiceOn ? "ON - tap to turn off" : "OFF - tap to turn on", "#107C10", ToggleVoice, icon: "♪"));
+        grid.Children.Add(Tile("Voice Chat", _voice.IsRunning ? "ON - open voice chat" : "LAN voice chat - open", "#107C10", ShowVoiceChat, icon: "♪"));
         grid.Children.Add(Tile("Music Library", "No tracks installed", "#262626", () => MessageBox.Show("No music installed yet. Add MP3 files to the USB and play them from desktop.", "GoOS Music"), icon: "♪"));
         ContentPanel.Children.Add(grid);
     }
+
+    // ================= Search =================
+    private void SearchBox_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        if (SearchHint != null) SearchHint.Visibility = string.IsNullOrEmpty(SearchBox.Text) ? Visibility.Visible : Visibility.Collapsed;
+        if (_suppressSearch) return;
+        var q = SearchBox.Text.Trim();
+        if (q.Length == 0)
+        {
+            if (_currentPage == "Search") ShowHome(false);
+        }
+        else ShowSearchResults(q, false);
+    }
+
+    private void SearchBox_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Enter)
+        {
+            var q = SearchBox.Text.Trim();
+            if (q.Length > 0) ShowSearchResults(q, true);
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Down)
+        {
+            FocusFirstInPage();
+            e.Handled = true;
+        }
+    }
+
+    private void FocusSearch()
+    {
+        if (_oskOpen) ToggleOsk();
+        SearchBox.Focus();
+        SearchBox.SelectAll();
+    }
+
+    private IEnumerable<(string Name, string Sub, Action Act)> AppEntries() => new (string, string, Action)[]
+    {
+        ("Home", "Dashboard", () => ShowHome()),
+        ("Pins", "Pinned tiles", ShowPins),
+        ("Games", "Preinstalled 3D games", ShowGamesDashboard),
+        ("Library", "All games and apps", ShowLibrary),
+        ("Store", "Free games to install", ShowStore),
+        ("Apps", "GoOS apps", ShowApps),
+        ("Music", "Music and audio", ShowMusic),
+        ("Settings", "Console settings", ShowSettings),
+        ("Tracker / Map", "Console location and status", () => Tracker_Click(this, new RoutedEventArgs())),
+        ("Chat", "Text chat", ShowChat),
+        ("Voice Chat", "LAN voice chat", ShowVoiceChat),
+        ("Friends", "Real friends list (starts at 0)", ShowFriends),
+        ("GoSo Account", "Account ID", ShowAccount),
+        ("On-Screen Keyboard", "Type with mouse, touch or controller", ToggleOsk),
+        ("Esc Guide Menu", "Desktop windows, shut down, restart, exit", ToggleGuide),
+    };
+
+    private void ShowSearchResults(string q, bool focusFirst)
+    {
+        var ql = q.ToLowerInvariant();
+        SetPage("Search", "Results for: " + q, false);
+        var grid = TileGrid();
+        bool any = false;
+
+        foreach (var g in _library.GroupBy(x => x.Name).Select(x => x.First()))
+        {
+            if ((g.Name + " " + g.Description + " " + g.Kind).ToLowerInvariant().Contains(ql))
+            {
+                var game = g;
+                grid.Children.Add(Tile(game.Name, game.Kind + " - " + game.Description, "#107C10", () => LaunchGame(game), 300, 170, "▶", 22));
+                any = true;
+            }
+        }
+        foreach (var item in StoreCatalog())
+        {
+            if ((item.Name + " " + item.Desc).ToLowerInvariant().Contains(ql))
+            {
+                var st = item;
+                var full = Path.Combine(_root, "games", st.FileName);
+                var owned = File.Exists(full);
+                grid.Children.Add(Tile(st.Name, owned ? "Installed - play now" : "Store - install free", owned ? "#1B5E20" : "#0E4D64", () =>
+                {
+                    if (File.Exists(full)) LaunchGame(new GameItem { Name = st.Name, Path = full, Kind = "Store Game", Description = st.Desc });
+                    else GetStoreItem(st);
+                }, 300, 170, "■", 22));
+                any = true;
+            }
+        }
+        foreach (var app in AppEntries())
+        {
+            if ((app.Name + " " + app.Sub).ToLowerInvariant().Contains(ql))
+            {
+                var a = app;
+                grid.Children.Add(Tile(a.Name, a.Sub, "#3A3F44", a.Act, 300, 150, "", 21));
+                any = true;
+            }
+        }
+
+        if (any) ContentPanel.Children.Add(grid);
+        else ContentPanel.Children.Add(new TextBlock { Text = "No results for: " + q, Foreground = Brush("#A8B3BD"), FontSize = 18, Margin = new Thickness(0, 10, 0, 0) });
+        ContentPanel.Children.Add(new TextBlock { Text = "Search matches games, store items and apps. Changes update as you type.", Foreground = Brush("#8C8C8C"), Margin = new Thickness(0, 10, 0, 0) });
+
+        if (focusFirst) FocusFirstInPage();
+    }
+
+    // ================= On-Screen Keyboard =================
+    private void OskToggle_Click(object sender, RoutedEventArgs e) => ToggleOsk();
+
+    private void ToggleOsk()
+    {
+        _oskOpen = !_oskOpen;
+        if (_oskOpen)
+        {
+            var target = _lastTextBox ?? SearchBox;
+            if (target == null || !target.IsVisible) target = SearchBox;
+            _oskTarget = target;
+            _oskShift = false;
+            OskTargetLabel.Text = target == SearchBox ? "Target: search bar" : (target.Name == "ChatInputBox" ? "Target: chat message" : "Target: text field");
+            BuildOsk();
+            OskOverlay.Visibility = Visibility.Visible;
+            Dispatcher.BeginInvoke(new Action(() =>
+            {
+                try
+                {
+                    if (Keyboard.FocusedElement is not TextBox)
+                    {
+                        var first = FindFirstFocusable(OskPanel);
+                        if (first != null) first.Focus();
+                    }
+                }
+                catch { }
+            }), DispatcherPriority.Input);
+        }
+        else
+        {
+            OskOverlay.Visibility = Visibility.Collapsed;
+            try { _oskTarget?.Focus(); } catch { }
+        }
+    }
+
+    private Button OskKey(string label, Action action, double width = 54, string? bg = null)
+    {
+        var b = new Button
+        {
+            Content = label, Width = width, Height = 52, Margin = new Thickness(3), FontSize = 18, Padding = new Thickness(0),
+            Background = Brush(bg ?? "#242424"), BorderBrush = Brush("#3A3A3A")
+        };
+        b.Click += (_, _) => { try { action(); } catch { } };
+        return b;
+    }
+
+    private void BuildOsk()
+    {
+        OskPanel.Children.Clear();
+
+        void AddRow(params Button[] keys)
+        {
+            var p = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center };
+            foreach (var k in keys) p.Children.Add(k);
+            OskPanel.Children.Add(p);
+        }
+
+        Button Letter(string ch)
+        {
+            var value = _oskShift ? ch.ToUpperInvariant() : ch;
+            return OskKey(value, () =>
+            {
+                OskInsert(value);
+                if (_oskShift) { _oskShift = false; BuildOsk(); }
+            });
+        }
+
+        AddRow(
+            Letter("1"), Letter("2"), Letter("3"), Letter("4"), Letter("5"), Letter("6"), Letter("7"), Letter("8"), Letter("9"), Letter("0"),
+            Letter("-"), Letter("="),
+            OskKey("Backspace", OskBackspace, 116, "#7A1F1F"));
+
+        AddRow(
+            Letter("q"), Letter("w"), Letter("e"), Letter("r"), Letter("t"), Letter("y"), Letter("u"), Letter("i"), Letter("o"), Letter("p"),
+            Letter("["), Letter("]"), Letter("\\"));
+
+        AddRow(
+            Letter("a"), Letter("s"), Letter("d"), Letter("f"), Letter("g"), Letter("h"), Letter("j"), Letter("k"), Letter("l"),
+            Letter(";"), Letter("'"),
+            OskKey("Enter", OskEnter, 116, "#107C10"));
+
+        var shiftBg = _oskShift ? "#107C10" : null;
+        AddRow(
+            OskKey("Shift", () => { _oskShift = !_oskShift; BuildOsk(); }, 88, shiftBg),
+            Letter("z"), Letter("x"), Letter("c"), Letter("v"), Letter("b"), Letter("n"), Letter("m"), Letter(","), Letter("."), Letter("/"),
+            OskKey("Shift", () => { _oskShift = !_oskShift; BuildOsk(); }, 88, shiftBg));
+
+        AddRow(
+            OskKey("Copy", OskCopy, 84),
+            OskKey("Paste", OskPaste, 84),
+            OskKey("Cut", OskCut, 72),
+            OskKey("Select All", OskSelectAll, 96),
+            OskKey("Space", () => OskInsert(" "), 320),
+            OskKey("Clear", OskClear, 84),
+            OskKey("Close", ToggleOsk, 84, "#3A3A3A"));
+    }
+
+    private void OskInsert(string text)
+    {
+        var t = _oskTarget ??= SearchBox;
+        if (t == null) return;
+        int s = t.SelectionStart, len = t.SelectionLength;
+        var cur = t.Text ?? "";
+        if (len > 0) cur = cur.Remove(s, len);
+        cur = cur.Insert(s, text);
+        t.Text = cur;
+        t.CaretIndex = s + text.Length;
+        t.Focus();
+    }
+
+    private void OskBackspace()
+    {
+        var t = _oskTarget ??= SearchBox;
+        if (t == null) return;
+        int s = t.SelectionStart, len = t.SelectionLength;
+        var cur = t.Text ?? "";
+        if (len > 0) cur = cur.Remove(s, len);
+        else if (s > 0) { cur = cur.Remove(s - 1, 1); s--; }
+        t.Text = cur;
+        t.CaretIndex = s;
+        t.Focus();
+    }
+
+    private void OskEnter()
+    {
+        var t = _oskTarget ?? SearchBox;
+        if (t == SearchBox)
+        {
+            var q = SearchBox.Text.Trim();
+            ToggleOsk();
+            if (q.Length > 0) ShowSearchResults(q, true);
+        }
+        else if (t != null && t.AcceptsReturn) OskInsert("\n");
+        else ToggleOsk();
+    }
+
+    private void OskClear()
+    {
+        var t = _oskTarget ?? SearchBox;
+        if (t == null) return;
+        t.Text = "";
+        t.Focus();
+    }
+
+    private void OskCopy()
+    {
+        var t = _oskTarget ?? _lastTextBox ?? SearchBox;
+        if (t == null) return;
+        var txt = t.SelectionLength > 0 ? t.SelectedText : t.Text;
+        if (!string.IsNullOrEmpty(txt)) { try { Clipboard.SetText(txt); } catch { } }
+    }
+
+    private void OskPaste()
+    {
+        try { if (Clipboard.ContainsText()) OskInsert(Clipboard.GetText()); } catch { }
+    }
+
+    private void OskCut()
+    {
+        OskCopy();
+        OskBackspace();
+    }
+
+    private void OskSelectAll()
+    {
+        var t = _oskTarget ?? _lastTextBox ?? SearchBox;
+        if (t == null) return;
+        t.Focus();
+        t.SelectAll();
+    }
+
+    private void OskCopy_Click(object sender, RoutedEventArgs e) => OskCopy();
+    private void OskPaste_Click(object sender, RoutedEventArgs e) => OskPaste();
+    private void OskCut_Click(object sender, RoutedEventArgs e) => OskCut();
+    private void OskSelectAll_Click(object sender, RoutedEventArgs e) => OskSelectAll();
 
     // ================= Store =================
     private List<StoreItem> StoreCatalog() => new()
@@ -351,18 +781,18 @@ public partial class MainWindow : Window
 
     private void ShowStore()
     {
-        SetPage("Store", "GoOS Store • free portable games (installed locally, works offline)");
+        SetPage("Store", "GoOS Store - free portable games (installed locally, works offline)");
         var ownedCount = StoreCatalog().Count(i => File.Exists(Path.Combine(_root, "games", i.FileName)));
-        ContentPanel.Children.Add(new TextBlock { Text = $"Installed from store: {ownedCount}/{StoreCatalog().Count}", Foreground = Brush("#9A9A9A"), Margin = new Thickness(0,0,0,12) });
+        ContentPanel.Children.Add(new TextBlock { Text = "Installed from store: " + ownedCount + "/" + StoreCatalog().Count, Foreground = Brush("#9A9A9A"), Margin = new Thickness(0, 0, 0, 12) });
         var grid = TileGrid();
         foreach (var item in StoreCatalog())
         {
             var full = Path.Combine(_root, "games", item.FileName);
             var owned = File.Exists(full);
-            grid.Children.Add(Tile(item.Name, owned ? "Owned • Installed" : item.Desc, owned ? "#1B5E20" : "#107C10", () => GetStoreItem(item), 300, 190, item.Icon, 24));
+            grid.Children.Add(Tile(item.Name, owned ? "Owned - Installed" : item.Desc, owned ? "#1B5E20" : "#107C10", () => GetStoreItem(item), 300, 190, item.Icon, 24));
         }
         ContentPanel.Children.Add(grid);
-        ContentPanel.Children.Add(new TextBlock { Text = "Click a game tile to install it free. Installed games appear in Library and Pins.", Foreground = Brush("#9A9A9A"), Margin = new Thickness(0,10,0,0) });
+        ContentPanel.Children.Add(new TextBlock { Text = "Click a game tile to install it free. Installed games appear in Library and Pins.", Foreground = Brush("#9A9A9A"), Margin = new Thickness(0, 10, 0, 0) });
     }
 
     private void GetStoreItem(StoreItem item)
@@ -376,32 +806,35 @@ public partial class MainWindow : Window
             {
                 File.WriteAllText(full, item.Html);
                 var existing = _library.FirstOrDefault(x => x.Name == item.Name);
-                if (existing == null)
-                {
-                    _library.Add(new GameItem { Name = item.Name, Path = full, Kind = "Store Game", Description = item.Desc });
-                }
+                if (existing == null) _library.Add(new GameItem { Name = item.Name, Path = full, Kind = "Store Game", Description = item.Desc });
                 else existing.Path = full;
                 SaveJson(_libraryFile, _library);
-                MessageBox.Show($"{item.Name} installed! Find it in Library / Pins.", "GoOS Store");
+                MessageBox.Show(item.Name + " installed! Find it in Library / Pins.", "GoOS Store");
             }
             else
             {
-                MessageBox.Show($"{item.Name} is already installed.", "GoOS Store");
+                MessageBox.Show(item.Name + " is already installed.", "GoOS Store");
             }
-            ShowStore();
+            if (_currentPage == "Search")
+            {
+                var q = SearchBox.Text.Trim();
+                if (q.Length > 0) ShowSearchResults(q, false);
+            }
+            else ShowStore();
         }
         catch (Exception ex) { MessageBox.Show("Install failed: " + ex.Message, "GoOS Store"); }
     }
 
-    // ================= Chat / Friends / Account =================
+    // ================= Chat / Voice / Friends / Account =================
     private void ShowChat()
     {
-        SetPage("Chat", "Text chat");
+        SetPage("Chat", "Text chat + voice chat", focusFirst: false);
         var info = new Border { Background = Brush("#1A1A1A"), CornerRadius = new CornerRadius(0), Padding = new Thickness(14), Margin = new Thickness(0, 0, 0, 12) };
         var isp = new StackPanel();
-        isp.Children.Add(new TextBlock { Text = $"Voice chat: {(_voiceOn ? "ON" : "OFF")}", Foreground = Brush("#F2F2F2"), FontSize = 16, FontWeight = FontWeights.SemiBold });
+        isp.Children.Add(new TextBlock { Text = "Voice chat: " + (_voice.IsRunning ? "ON - live on LAN" : "OFF"), Foreground = Brush("#F2F2F2"), FontSize = 16, FontWeight = FontWeights.SemiBold });
         var row = new WrapPanel();
-        row.Children.Add(ActionButton(_voiceOn ? "Turn Voice Off" : "Turn Voice On", (_, _) => ToggleVoice(), "#107C10"));
+        row.Children.Add(ActionButton("Open Voice Chat", (_, _) => ShowVoiceChat(), "#107C10"));
+        row.Children.Add(ActionButton("On-Screen Keyboard", (_, _) => ToggleOsk()));
         row.Children.Add(ActionButton("Clear Chat", (_, _) => { _chat.Clear(); SaveJson(_chatFile, _chat); ShowChat(); }));
         isp.Children.Add(row);
         info.Child = isp;
@@ -410,8 +843,16 @@ public partial class MainWindow : Window
         var inputRow = new DockPanel { Margin = new Thickness(0, 0, 0, 10) };
         var sendBtn = new Button { Content = "Send", Padding = new Thickness(16, 10, 16, 10), Margin = new Thickness(8, 0, 0, 0) };
         DockPanel.SetDock(sendBtn, Dock.Right);
-        _chatBox = new TextBox { Height = 36, VerticalContentAlignment = VerticalAlignment.Center };
-        sendBtn.Click += (_, _) => { var t = _chatBox.Text.Trim(); if (string.IsNullOrWhiteSpace(t)) return; _chat.Add(new ChatMessage { From = "You", Text = t, Time = DateTime.Now.ToString("HH:mm") }); SaveJson(_chatFile, _chat); ShowChat(); };
+        _chatBox = new TextBox { Name = "ChatInputBox", Height = 40, FontSize = 16, VerticalContentAlignment = VerticalAlignment.Center };
+        WireTextBox(_chatBox);
+        sendBtn.Click += (_, _) =>
+        {
+            var t = _chatBox.Text.Trim();
+            if (string.IsNullOrWhiteSpace(t)) return;
+            _chat.Add(new ChatMessage { From = "You", Text = t, Time = DateTime.Now.ToString("HH:mm") });
+            SaveJson(_chatFile, _chat);
+            ShowChat();
+        };
         inputRow.Children.Add(sendBtn);
         inputRow.Children.Add(_chatBox);
         ContentPanel.Children.Add(inputRow);
@@ -422,9 +863,64 @@ public partial class MainWindow : Window
             ContentPanel.Children.Add(new Border
             {
                 Background = Brush("#11171D"), CornerRadius = new CornerRadius(0), Padding = new Thickness(10), Margin = new Thickness(0, 0, 0, 6),
-                Child = new TextBlock { Text = $"[{m.Time}] {m.From}: {m.Text}", Foreground = Brush("#F2F2F2"), TextWrapping = TextWrapping.Wrap }
+                Child = new TextBlock { Text = "[" + m.Time + "] " + m.From + ": " + m.Text, Foreground = Brush("#F2F2F2"), TextWrapping = TextWrapping.Wrap }
             });
         }
+        Dispatcher.BeginInvoke(new Action(() => { try { _chatBox?.Focus(); _chatBox!.CaretIndex = _chatBox.Text.Length; } catch { } }), DispatcherPriority.Input);
+    }
+
+    private void ShowVoiceChat()
+    {
+        SetPage("Voice Chat", "Real LAN voice chat - default mic + speakers - UDP 50555 - same Wi-Fi/LAN", focusFirst: true);
+        var card = new Border { Background = Brush("#1A1A1A"), CornerRadius = new CornerRadius(0), Padding = new Thickness(18), MaxWidth = 1000, HorizontalAlignment = HorizontalAlignment.Left };
+        var sp = new StackPanel();
+        var statusText = new TextBlock { Text = "Status: " + _voice.StatusText, Foreground = Brush(_voice.IsRunning ? "#6CCB5F" : "#A8B3BD"), FontSize = 16, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 10), TextWrapping = TextWrapping.Wrap };
+        sp.Children.Add(statusText);
+
+        sp.Children.Add(new TextBlock { Text = "Microphone input level", Foreground = Brush("#A8B3BD"), Margin = new Thickness(0, 0, 0, 2) });
+        var micBar = new ProgressBar { Height = 14, Maximum = 100, Width = 480, HorizontalAlignment = HorizontalAlignment.Left, Background = Brush("#0B0B0B"), Foreground = Brush("#6CCB5F"), BorderBrush = Brush("#3A3A3A"), Margin = new Thickness(0, 0, 0, 8) };
+        sp.Children.Add(micBar);
+        sp.Children.Add(new TextBlock { Text = "Incoming voice level", Foreground = Brush("#A8B3BD"), Margin = new Thickness(0, 0, 0, 2) });
+        var rxBar = new ProgressBar { Height = 14, Maximum = 100, Width = 480, HorizontalAlignment = HorizontalAlignment.Left, Background = Brush("#0B0B0B"), Foreground = Brush("#4DD2FF"), BorderBrush = Brush("#3A3A3A"), Margin = new Thickness(0, 0, 0, 8) };
+        sp.Children.Add(rxBar);
+        var errText = new TextBlock { Text = _voice.LastError ?? "", Foreground = Brush("#FF9A9A"), Margin = new Thickness(0, 6, 0, 8), TextWrapping = TextWrapping.Wrap };
+        sp.Children.Add(errText);
+
+        sp.Children.Add(new TextBlock { Text = "Peer IP (optional - leave empty to talk to everyone on your LAN via broadcast)", Foreground = Brush("#A8B3BD"), Margin = new Thickness(0, 6, 0, 4) });
+        var peerBox = new TextBox { Width = 260, Height = 38, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 0, 0, 10) };
+        WireTextBox(peerBox);
+        sp.Children.Add(peerBox);
+
+        var row = new WrapPanel();
+        row.Children.Add(ActionButton(_voice.IsRunning ? "Restart Voice Channel" : "Join Voice Channel", (_, _) =>
+        {
+            var ok = _voice.Start(peerBox.Text.Trim());
+            MessageBox.Show(ok ? "Voice channel active on UDP 50555.\nBroadcasting to your LAN (or the peer IP you entered)." : "Could not start voice chat:\n" + _voice.LastError, "GoOS Voice Chat");
+            ShowVoiceChat();
+        }, "#107C10"));
+        row.Children.Add(ActionButton("Leave Voice Channel", (_, _) => { _voice.Stop(); ShowVoiceChat(); }));
+        row.Children.Add(ActionButton(_voice.Muted ? "Unmute Mic" : "Mute Mic", (_, _) => { _voice.Muted = !_voice.Muted; ShowVoiceChat(); }));
+        row.Children.Add(ActionButton("On-Screen Keyboard", (_, _) => ToggleOsk()));
+        sp.Children.Add(row);
+
+        sp.Children.Add(new TextBlock
+        {
+            Text = "How it works: GoOS captures your default microphone (16 kHz mono PCM, 20 ms frames) and streams it over UDP port 50555 to your LAN broadcast address or the peer IP you enter. Incoming voice frames ('GOSV' + 640-byte PCM) from other GoOS consoles are played through your default speakers. Use headphones to avoid echo. Windows Firewall may ask to allow GoOS - allow it on private networks.",
+            Foreground = Brush("#A8B3BD"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 6, 0, 0)
+        });
+        card.Child = sp;
+        ContentPanel.Children.Add(card);
+
+        var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(80) };
+        timer.Tick += (_, _) =>
+        {
+            micBar.Value = Math.Min(100, _voice.LastLevel * 350);
+            rxBar.Value = Math.Min(100, _voice.LastRxLevel * 350);
+            statusText.Text = "Status: " + _voice.StatusText;
+            errText.Text = _voice.LastError ?? "";
+        };
+        timer.Start();
+        _voicePageTimer = timer;
     }
 
     private void ShowAccount()
@@ -435,17 +931,23 @@ public partial class MainWindow : Window
         sp.Children.Add(new TextBlock { Text = "GoSo Softweres Account", Foreground = Brush("#F2F2F2"), FontSize = 22, FontWeight = FontWeights.Bold, Margin = new Thickness(0, 0, 0, 10) });
         sp.Children.Add(new TextBlock { Text = "Account ID (share this so real people can add you):", Foreground = Brush("#A8B3BD") });
         var idRow = new WrapPanel { Margin = new Thickness(0, 6, 0, 10) };
-        var idBox = new TextBox { Text = _account.AccountId, Width = 260, Height = 34, IsReadOnly = true, VerticalContentAlignment = VerticalAlignment.Center };
+        var idBox = new TextBox { Text = _account.AccountId, Width = 260, Height = 36, IsReadOnly = true, VerticalContentAlignment = VerticalAlignment.Center };
+        WireTextBox(idBox);
         idRow.Children.Add(idBox);
         idRow.Children.Add(ActionButton("Copy ID", (_, _) => { try { Clipboard.SetText(_account.AccountId); MessageBox.Show("Account ID copied."); } catch { } }));
         sp.Children.Add(idRow);
         sp.Children.Add(new TextBlock { Text = "Display name (real name/handle)", Foreground = Brush("#A8B3BD") });
-        var nameBox = new TextBox { Text = _account.DisplayName, Width = 320, Height = 34, Margin = new Thickness(0, 6, 0, 10), VerticalContentAlignment = VerticalAlignment.Center };
+        var nameBox = new TextBox { Text = _account.DisplayName, Width = 320, Height = 38, Margin = new Thickness(0, 6, 0, 10), VerticalContentAlignment = VerticalAlignment.Center };
+        WireTextBox(nameBox);
         sp.Children.Add(nameBox);
         sp.Children.Add(new TextBlock { Text = "Email (optional)", Foreground = Brush("#A8B3BD") });
-        var emailBox = new TextBox { Text = _account.Email, Width = 320, Height = 34, Margin = new Thickness(0, 6, 0, 10), VerticalContentAlignment = VerticalAlignment.Center };
+        var emailBox = new TextBox { Text = _account.Email, Width = 320, Height = 38, Margin = new Thickness(0, 6, 0, 10), VerticalContentAlignment = VerticalAlignment.Center };
+        WireTextBox(emailBox);
         sp.Children.Add(emailBox);
-        sp.Children.Add(ActionButton("Save Account", (_, _) => { _account.DisplayName = nameBox.Text.Trim(); _account.Email = emailBox.Text.Trim(); SaveJson(_accountFile, _account); UpdateUserTile(); MessageBox.Show("GoSo Account saved."); }, "#107C10"));
+        var row = new WrapPanel();
+        row.Children.Add(ActionButton("Save Account", (_, _) => { _account.DisplayName = nameBox.Text.Trim(); _account.Email = emailBox.Text.Trim(); SaveJson(_accountFile, _account); UpdateUserTile(); MessageBox.Show("GoSo Account saved."); }, "#107C10"));
+        row.Children.Add(ActionButton("On-Screen Keyboard", (_, _) => ToggleOsk()));
+        sp.Children.Add(row);
         sp.Children.Add(new TextBlock { Text = "Friends start at 0. Add real people by their GoSo Account ID or contact.", Foreground = Brush("#A8B3BD"), Margin = new Thickness(0, 10, 0, 0), TextWrapping = TextWrapping.Wrap });
         card.Child = sp;
         ContentPanel.Children.Add(card);
@@ -456,17 +958,19 @@ public partial class MainWindow : Window
         SetPage("Friends", "Real friends only (starts at 0). Add real people by GoSo Account ID / contact.");
         var add = new Border { Background = Brush("#1A1A1A"), CornerRadius = new CornerRadius(0), Padding = new Thickness(16), Margin = new Thickness(0, 0, 0, 12) };
         var sp = new StackPanel();
-        sp.Children.Add(new TextBlock { Text = $"Your GoSo Account ID: {_account.AccountId}", Foreground = Brush("#6CCB5F"), Margin = new Thickness(0, 0, 0, 8) });
+        sp.Children.Add(new TextBlock { Text = "Your GoSo Account ID: " + _account.AccountId, Foreground = Brush("#6CCB5F"), Margin = new Thickness(0, 0, 0, 8) });
         sp.Children.Add(new TextBlock { Text = "Add a real friend (no fake/demo accounts)", Foreground = Brush("#F2F2F2"), FontSize = 18, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 8) });
         var form = new WrapPanel();
-        var nameBox = new TextBox { Width = 160, Height = 36, Margin = new Thickness(0, 0, 8, 8), VerticalContentAlignment = VerticalAlignment.Center };
-        var idBox = new TextBox { Width = 180, Height = 36, Margin = new Thickness(0, 0, 8, 8), VerticalContentAlignment = VerticalAlignment.Center };
-        var contactBox = new TextBox { Width = 220, Height = 36, Margin = new Thickness(0, 0, 8, 8), VerticalContentAlignment = VerticalAlignment.Center };
+        var nameBox = new TextBox { Width = 160, Height = 38, Margin = new Thickness(0, 0, 8, 8), VerticalContentAlignment = VerticalAlignment.Center };
+        var idBox = new TextBox { Width = 180, Height = 38, Margin = new Thickness(0, 0, 8, 8), VerticalContentAlignment = VerticalAlignment.Center };
+        var contactBox = new TextBox { Width = 220, Height = 38, Margin = new Thickness(0, 0, 8, 8), VerticalContentAlignment = VerticalAlignment.Center };
+        WireTextBox(nameBox); WireTextBox(idBox); WireTextBox(contactBox);
         form.Children.Add(new StackPanel { Margin = new Thickness(0, 0, 8, 0), Children = { new TextBlock { Text = "Real name / handle", Foreground = Brush("#A8B3BD") }, nameBox } });
         form.Children.Add(new StackPanel { Margin = new Thickness(0, 0, 8, 0), Children = { new TextBlock { Text = "GoSo Account ID", Foreground = Brush("#A8B3BD") }, idBox } });
         form.Children.Add(new StackPanel { Margin = new Thickness(0, 0, 8, 0), Children = { new TextBlock { Text = "Contact (optional)", Foreground = Brush("#A8B3BD") }, contactBox } });
         sp.Children.Add(form);
-        sp.Children.Add(ActionButton("Add Real Friend", (_, _) =>
+        var addRow = new WrapPanel();
+        addRow.Children.Add(ActionButton("Add Real Friend", (_, _) =>
         {
             var name = nameBox.Text.Trim(); var acct = idBox.Text.Trim(); var contact = contactBox.Text.Trim();
             if (string.IsNullOrWhiteSpace(name)) { MessageBox.Show("Enter a real name/handle."); return; }
@@ -474,10 +978,12 @@ public partial class MainWindow : Window
             _friends.Add(new FriendItem { Name = name, AccountId = acct, Contact = contact, Status = "Offline" });
             SaveJson(_friendsFile, _friends); ShowFriends();
         }, "#107C10"));
+        addRow.Children.Add(ActionButton("On-Screen Keyboard", (_, _) => ToggleOsk()));
+        sp.Children.Add(addRow);
         add.Child = sp;
         ContentPanel.Children.Add(add);
 
-        ContentPanel.Children.Add(new TextBlock { Text = $"Friends: {_friends.Count}", Foreground = Brush("#F2F2F2"), FontSize = 18, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 8) });
+        ContentPanel.Children.Add(new TextBlock { Text = "Friends: " + _friends.Count, Foreground = Brush("#F2F2F2"), FontSize = 18, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 8) });
         if (_friends.Count == 0)
         {
             ContentPanel.Children.Add(new TextBlock { Text = "Friends is at 0. Share your GoSo Account ID so real people can add you, then add theirs here.", Foreground = Brush("#A8B3BD"), Margin = new Thickness(4, 8, 0, 0), TextWrapping = TextWrapping.Wrap });
@@ -487,8 +993,8 @@ public partial class MainWindow : Window
         {
             var card = new Border { Background = Brush("#1A1A1A"), CornerRadius = new CornerRadius(0), Padding = new Thickness(14), Margin = new Thickness(0, 0, 0, 8) };
             var s = new StackPanel();
-            s.Children.Add(new TextBlock { Text = $"{(f.Status == "Online" ? "●" : "○")} {f.Name}", Foreground = f.Status == "Online" ? Brush("#6CCB5F") : Brush("#A8B3BD"), FontSize = 18, FontWeight = FontWeights.SemiBold });
-            s.Children.Add(new TextBlock { Text = $"{f.Status} • {f.AccountId} • {(string.IsNullOrWhiteSpace(f.Contact) ? "No contact added" : f.Contact)}", Foreground = Brush("#A8B3BD"), Margin = new Thickness(0, 4, 0, 8) });
+            s.Children.Add(new TextBlock { Text = (f.Status == "Online" ? "● " : "○ ") + f.Name, Foreground = f.Status == "Online" ? Brush("#6CCB5F") : Brush("#A8B3BD"), FontSize = 18, FontWeight = FontWeights.SemiBold });
+            s.Children.Add(new TextBlock { Text = f.Status + " - " + f.AccountId + " - " + (string.IsNullOrWhiteSpace(f.Contact) ? "No contact added" : f.Contact), Foreground = Brush("#A8B3BD"), Margin = new Thickness(0, 4, 0, 8) });
             var row = new WrapPanel();
             row.Children.Add(ActionButton("Online/Offline", (_, _) => { f.Status = f.Status == "Online" ? "Offline" : "Online"; SaveJson(_friendsFile, _friends); ShowFriends(); }));
             row.Children.Add(ActionButton("Copy Contact", (_, _) => { try { if (!string.IsNullOrWhiteSpace(f.Contact)) Clipboard.SetText(f.Contact); else Clipboard.SetText(f.AccountId); MessageBox.Show("Copied."); } catch { } }));
@@ -511,12 +1017,12 @@ public partial class MainWindow : Window
     private void ShowSettings()
     {
         SetPage("Settings", "GoOS Gaming Console settings");
-        var card = new Border { Background = Brush("#1A1A1A"), CornerRadius = new CornerRadius(0), Padding = new Thickness(18), MaxWidth = 900, HorizontalAlignment = HorizontalAlignment.Left };
+        var card = new Border { Background = Brush("#1A1A1A"), CornerRadius = new CornerRadius(0), Padding = new Thickness(18), MaxWidth = 980, HorizontalAlignment = HorizontalAlignment.Left };
         var sp = new StackPanel();
         sp.Children.Add(new TextBlock { Text = "Console: GoOS Portable Gaming Console", Foreground = Brush("#F2F2F2"), Margin = new Thickness(0, 0, 0, 6) });
-        sp.Children.Add(new TextBlock { Text = "Version: 2.1.0  •  By GoSo Softwares", Foreground = Brush("#A8B3BD"), Margin = new Thickness(0, 0, 0, 6) });
-        sp.Children.Add(new TextBlock { Text = $"USB Root: {_root}", Foreground = Brush("#A8B3BD"), Margin = new Thickness(0, 0, 0, 6), TextWrapping = TextWrapping.Wrap });
-        sp.Children.Add(new TextBlock { Text = "Mode: Portable (No Bootable USB)  •  Just Play. Play Anywhere.", Foreground = Brush("#A8B3BD"), Margin = new Thickness(0, 0, 0, 12) });
+        sp.Children.Add(new TextBlock { Text = "Version: 2.2.0  -  By GoSo Softwares", Foreground = Brush("#A8B3BD"), Margin = new Thickness(0, 0, 0, 6) });
+        sp.Children.Add(new TextBlock { Text = "USB Root: " + _root, Foreground = Brush("#A8B3BD"), Margin = new Thickness(0, 0, 0, 6), TextWrapping = TextWrapping.Wrap });
+        sp.Children.Add(new TextBlock { Text = "Mode: Portable (No Bootable USB)  -  Just Play. Play Anywhere.", Foreground = Brush("#A8B3BD"), Margin = new Thickness(0, 0, 0, 12) });
 
         sp.Children.Add(new TextBlock { Text = "Auto-Open on Login", Foreground = Brush("#F2F2F2"), FontSize = 18, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 6) });
         sp.Children.Add(new TextBlock { Text = "Status: " + (IsAutoStartEnabled() ? "ON - GoOS Watcher starts at Windows login" : "OFF"), Foreground = Brush("#6CCB5F"), Margin = new Thickness(0, 0, 0, 8) });
@@ -525,17 +1031,22 @@ public partial class MainWindow : Window
         autoRow.Children.Add(ActionButton("Disable Auto-Open on Login", (_, _) => SetAutoStart(false)));
         sp.Children.Add(autoRow);
 
-        var row = new WrapPanel();
-        row.Children.Add(ActionButton("Run Self Test", (_, _) => RunSelfTest(), "#107C10"));
-        row.Children.Add(ActionButton("Open Data Folder", (_, _) => OpenFolder(_dataDir)));
-        row.Children.Add(ActionButton("Reset Demo Data", (_, _) =>
+        sp.Children.Add(new TextBlock { Text = "Selection and Input", Foreground = Brush("#F2F2F2"), FontSize = 18, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 6, 0, 8) });
+        sp.Children.Add(new TextBlock { Text = "• White square outline = current selection. Move it with keyboard arrows, Xbox controller (D-pad / left stick), mouse or touch.", Foreground = Brush("#A8B3BD"), Margin = new Thickness(0, 0, 0, 4), TextWrapping = TextWrapping.Wrap });
+        sp.Children.Add(new TextBlock { Text = "• Select: Enter / Space / mouse click / tap / controller A.  Back: Esc / controller B.  Guide: Esc / controller Start.  Keyboard: F2 / controller X.  Search: controller Y.", Foreground = Brush("#A8B3BD"), Margin = new Thickness(0, 0, 0, 4), TextWrapping = TextWrapping.Wrap });
+        sp.Children.Add(new TextBlock { Text = "• On-screen keyboard: F2, top-bar Keyboard button, controller X, or tap the button on text fields. Supports Copy, Paste, Cut, Select All.", Foreground = Brush("#A8B3BD"), Margin = new Thickness(0, 0, 0, 8), TextWrapping = TextWrapping.Wrap });
+        var inputRow = new WrapPanel();
+        inputRow.Children.Add(ActionButton("Open On-Screen Keyboard", (_, _) => ToggleOsk(), "#107C10"));
+        inputRow.Children.Add(ActionButton("Run Self Test", (_, _) => RunSelfTest(), "#107C10"));
+        inputRow.Children.Add(ActionButton("Open Data Folder", (_, _) => OpenFolder(_dataDir)));
+        inputRow.Children.Add(ActionButton("Reset Demo Data", (_, _) =>
         {
             if (File.Exists(_chatFile)) File.Delete(_chatFile);
             if (File.Exists(_libraryFile)) File.Delete(_libraryFile);
             if (File.Exists(_friendsFile)) File.Delete(_friendsFile);
             _friends.Clear(); LoadAll(); EnsureDefaults(); ShowSettings(); MessageBox.Show("Demo data reset.");
         }));
-        sp.Children.Add(row);
+        sp.Children.Add(inputRow);
 
         sp.Children.Add(new TextBlock { Text = "GoOS Runtime / Compatibility", Foreground = Brush("#F2F2F2"), FontSize = 18, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 6, 0, 8) });
         sp.Children.Add(new TextBlock { Text = "• GoTon (Wine/Proton-style layer): included with GoOS Linux/GoTon package", Foreground = Brush("#A8B3BD"), Margin = new Thickness(0, 0, 0, 4) });
@@ -543,6 +1054,7 @@ public partial class MainWindow : Window
         sp.Children.Add(new TextBlock { Text = "• CPU: " + RuntimeInformation.ProcessArchitecture + "  |  OS: " + RuntimeInformation.OSDescription, Foreground = Brush("#A8B3BD"), Margin = new Thickness(0, 0, 0, 4), TextWrapping = TextWrapping.Wrap });
         sp.Children.Add(new TextBlock { Text = "• Targets: Intel / AMD / Snapdragon (ARM64) via GoOS builds & GoTon config", Foreground = Brush("#A8B3BD"), Margin = new Thickness(0, 0, 0, 4), TextWrapping = TextWrapping.Wrap });
         sp.Children.Add(new TextBlock { Text = "• Wi-Fi game share: available on game cards (same network)", Foreground = Brush("#A8B3BD"), Margin = new Thickness(0, 0, 0, 4), TextWrapping = TextWrapping.Wrap });
+        sp.Children.Add(new TextBlock { Text = "• Voice chat: LAN voice channel over UDP 50555 (Voice Chat app)", Foreground = Brush("#A8B3BD"), Margin = new Thickness(0, 0, 0, 4), TextWrapping = TextWrapping.Wrap });
         sp.Children.Add(new TextBlock { Text = "• Esc: Guide menu (desktop windows, shut down, restart, exit)", Foreground = Brush("#A8B3BD"), Margin = new Thickness(0, 0, 0, 4), TextWrapping = TextWrapping.Wrap });
         card.Child = sp;
         ContentPanel.Children.Add(card);
@@ -557,7 +1069,7 @@ public partial class MainWindow : Window
             {
                 var watch = Path.Combine(_root, "GoOS-Watch.exe");
                 var target = File.Exists(watch) ? watch : Path.Combine(_root, "GoOS.exe");
-                key.SetValue("GoOSConsoleWatcher", $"\"{target}\"");
+                key.SetValue("GoOSConsoleWatcher", "\"" + target + "\"");
                 MessageBox.Show("Auto-open on login enabled.\nGoOS Watcher will start when Windows logs in.", "GoOS");
             }
             else
@@ -577,13 +1089,15 @@ public partial class MainWindow : Window
         Check("Data folder exists", () => Directory.Exists(_dataDir));
         Check("Library file writable", () => { SaveJson(_libraryFile, _library); return File.Exists(_libraryFile); });
         Check("Chat file writable", () => { SaveJson(_chatFile, _chat); return File.Exists(_chatFile); });
-        foreach (var g in PreinstalledGames()) Check($"Preinstalled game: {g.Name}", () => File.Exists(g.Path));
+        foreach (var g in PreinstalledGames()) Check("Preinstalled game: " + g.Name, () => File.Exists(g.Path));
         Check("Tracker exists", () => File.Exists(Path.Combine(_root, "tracker", "tracker.html")));
         Check("Watch exe exists", () => File.Exists(Path.Combine(_root, "GoOS-Watch.exe")));
         Check("Store install folder writable", () => { var d = Path.Combine(_root, "games"); Directory.CreateDirectory(d); return Directory.Exists(d); });
+        Check("Clipboard available", () => { try { Clipboard.ContainsText(); return true; } catch { return false; } });
+        Check("XInput controller library", () => { try { XInputGetState(0, out _); return true; } catch { return false; } });
         var msg = string.Join("\n", checks);
         var fails = checks.Count(c => c.StartsWith("[FAIL]"));
-        MessageBox.Show(msg + $"\n\n{checks.Count - fails}/{checks.Count} passed", fails == 0 ? "Self Test Passed" : "Self Test");
+        MessageBox.Show(msg + "\n\n" + (checks.Count - fails) + "/" + checks.Count + " passed", fails == 0 ? "Self Test Passed" : "Self Test");
     }
 
     // ================= Guide menu (Esc) =================
@@ -592,6 +1106,7 @@ public partial class MainWindow : Window
         if (GuideOverlay.Visibility == Visibility.Visible) { GuideOverlay.Visibility = Visibility.Collapsed; return; }
         RefreshWindowList();
         GuideOverlay.Visibility = Visibility.Visible;
+        Dispatcher.BeginInvoke(new Action(() => { try { if (WindowList.Items.Count > 0) WindowList.SelectedIndex = 0; WindowList.Focus(); } catch { } }), DispatcherPriority.Input);
     }
 
     private void RefreshWindowList()
@@ -614,6 +1129,16 @@ public partial class MainWindow : Window
         }
         catch { }
         if (WindowList.Items.Count == 0) WindowList.Items.Add("(no open desktop windows)");
+    }
+
+    private void WindowList_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Enter)
+        {
+            var i = WindowList.SelectedIndex;
+            if (i >= 0 && i < _windowHandles.Count) SwitchToWindow(_windowHandles[i]);
+            e.Handled = true;
+        }
     }
 
     private void SwitchWindow_Click(object sender, RoutedEventArgs e)
@@ -668,11 +1193,11 @@ public partial class MainWindow : Window
     {
         try
         {
-            if (string.IsNullOrWhiteSpace(g.Path) || !File.Exists(g.Path)) { MessageBox.Show($"Game not found:\n{g.Path}", "GoOS"); return; }
+            if (string.IsNullOrWhiteSpace(g.Path) || !File.Exists(g.Path)) { MessageBox.Show("Game not found: " + g.Path, "GoOS"); return; }
             var ext = Path.GetExtension(g.Path).ToLowerInvariant();
             if (ext == ".html" || ext == ".htm") ShowFrame(g.Path, g.Name);
             else Process.Start(new ProcessStartInfo(g.Path) { UseShellExecute = true, WorkingDirectory = Path.GetDirectoryName(g.Path) ?? _root });
-            _chat.Add(new ChatMessage { From = "System", Text = $"Launched {g.Name}.", Time = DateTime.Now.ToString("HH:mm") });
+            _chat.Add(new ChatMessage { From = "System", Text = "Launched " + g.Name + ".", Time = DateTime.Now.ToString("HH:mm") });
             SaveJson(_chatFile, _chat);
         }
         catch (Exception ex) { MessageBox.Show("Could not launch game: " + ex.Message, "GoOS"); }
@@ -703,7 +1228,7 @@ public partial class MainWindow : Window
             }
         }
         SaveJson(_libraryFile, _library);
-        MessageBox.Show($"Scan complete. Added {added} game(s).", "GoOS");
+        MessageBox.Show("Scan complete. Added " + added + " game(s).", "GoOS");
         ShowLibrary();
     }
 
@@ -712,20 +1237,90 @@ public partial class MainWindow : Window
         try { Directory.CreateDirectory(path); Process.Start(new ProcessStartInfo(path) { UseShellExecute = true }); } catch (Exception ex) { MessageBox.Show(ex.Message); }
     }
 
-    private void ToggleVoice()
-    {
-        _voiceOn = !_voiceOn;
-        _chat.Add(new ChatMessage { From = "System", Text = _voiceOn ? "Voice chat enabled." : "Voice chat disabled.", Time = DateTime.Now.ToString("HH:mm") });
-        SaveJson(_chatFile, _chat);
-        if (_currentPage == "Chat") ShowChat();
-        else if (_currentPage == "Music") ShowMusic();
-    }
-
     private void Tracker_Click(object s, RoutedEventArgs e)
     {
         var p = Path.Combine(_root, "tracker", "tracker.html");
         if (File.Exists(p)) ShowFrame(p, "Tracker / Map");
-        else MessageBox.Show("Tracker not found on USB. Expected: tracker\\tracker.html");
+        else MessageBox.Show("Tracker not found on USB. Expected: " + Path.Combine("tracker", "tracker.html"));
+    }
+
+    // ================= Controller (XInput) =================
+    private void StartControllerPolling()
+    {
+        _controllerTimer.Interval = TimeSpan.FromMilliseconds(50);
+        _controllerTimer.Tick += (_, _) => PollController();
+        _controllerTimer.Start();
+    }
+
+    private void UpdateInputStatus()
+    {
+        var parts = new List<string> { "Keyboard", "Mouse", "Touch" };
+        if (_controllerIndex >= 0) parts.Add("Controller P" + (_controllerIndex + 1));
+        InputStatus.Text = "Input: " + string.Join(" - ", parts);
+    }
+
+    private void PollController()
+    {
+        if (_noXInput) return;
+        bool found = false; int idx = -1;
+        try
+        {
+            for (uint i = 0; i < 4; i++)
+            {
+                if (XInputGetState(i, out _) == 0) { found = true; idx = (int)i; break; }
+            }
+        }
+        catch (DllNotFoundException) { _noXInput = true; return; }
+        catch (EntryPointNotFoundException) { _noXInput = true; return; }
+        catch { return; }
+
+        if (!found)
+        {
+            if (_controllerIndex >= 0) { _controllerIndex = -1; UpdateInputStatus(); }
+            _controllerButtons = 0;
+            return;
+        }
+        if (_controllerIndex != idx) { _controllerIndex = idx; UpdateInputStatus(); }
+
+        XInputGetState((uint)idx, out var st);
+        uint cur = st.Gamepad.wButtons;
+        const short dead = 16000;
+        if (st.Gamepad.sThumbLX < -dead) cur |= 0x0004;
+        if (st.Gamepad.sThumbLX > dead) cur |= 0x0008;
+        if (st.Gamepad.sThumbLY > dead) cur |= 0x0001;
+        if (st.Gamepad.sThumbLY < -dead) cur |= 0x0002;
+
+        uint pressed = cur & ~_controllerButtons;
+        var now = DateTime.UtcNow;
+
+        // buttons (non-direction) on press
+        HandleControllerButtons(pressed & 0xFFF0);
+
+        // direction: on press or auto-repeat
+        uint dirNow = cur & 0x000F;
+        if (dirNow != 0)
+        {
+            if ((pressed & 0x000F) != 0) { HandleControllerButtons(pressed & 0x000F); _controllerRepeatAt = now.AddMilliseconds(400); }
+            else if (now >= _controllerRepeatAt) { HandleControllerButtons(dirNow); _controllerRepeatAt = now.AddMilliseconds(110); }
+        }
+        _controllerButtons = cur;
+    }
+
+    private void HandleControllerButtons(uint buttons)
+    {
+        if (buttons == 0) return;
+        if ((buttons & 0x0001) != 0) NavigateFocus(FocusNavigationDirection.Up);
+        if ((buttons & 0x0002) != 0) NavigateFocus(FocusNavigationDirection.Down);
+        if ((buttons & 0x0004) != 0) NavigateFocus(FocusNavigationDirection.Left);
+        if ((buttons & 0x0008) != 0) NavigateFocus(FocusNavigationDirection.Right);
+        if ((buttons & 0x0010) != 0) ToggleGuide();      // Start
+        if ((buttons & 0x0020) != 0) ControllerBack();   // Back
+        if ((buttons & 0x0100) != 0) CycleTab(-1);       // LB
+        if ((buttons & 0x0200) != 0) CycleTab(1);        // RB
+        if ((buttons & 0x1000) != 0) InvokeFocused();    // A
+        if ((buttons & 0x2000) != 0) ControllerBack();   // B
+        if ((buttons & 0x4000) != 0) ToggleOsk();        // X
+        if ((buttons & 0x8000) != 0) FocusSearch();      // Y
     }
 
     // ================= Wi-Fi share =================
@@ -749,12 +1344,12 @@ public partial class MainWindow : Window
             var ip = GetLocalIp();
             var port = 8765;
             _shareListener = new System.Net.HttpListener();
-            var prefix = $"http://{ip}:{port}/";
+            var prefix = "http://" + ip + ":" + port + "/";
             try { _shareListener.Prefixes.Add(prefix); _shareListener.Start(); }
             catch
             {
                 _shareListener = new System.Net.HttpListener();
-                prefix = $"http://127.0.0.1:{port}/";
+                prefix = "http://127.0.0.1:" + port + "/";
                 _shareListener.Prefixes.Add(prefix); _shareListener.Start();
             }
             _shareUrl = prefix;
@@ -781,7 +1376,7 @@ public partial class MainWindow : Window
                 }
                 catch { }
             });
-            MessageBox.Show($"Sharing '{g.Name}' over Wi-Fi.\n\nSend this link to your friend on the same Wi-Fi:\n{_shareUrl}", "GoOS Wi-Fi Share");
+            MessageBox.Show("Sharing '" + g.Name + "' over Wi-Fi.\n\nSend this link to your friend on the same Wi-Fi:\n" + _shareUrl, "GoOS Wi-Fi Share");
         }
         catch (Exception ex) { MessageBox.Show("Share failed: " + ex.Message, "GoOS Wi-Fi Share"); }
     }
@@ -792,6 +1387,7 @@ public partial class MainWindow : Window
         _shareListener = null; _shareUrl = "";
     }
 
+    // ================= Store game templates (ES5 for IE iframe) =================
     // ================= Store game templates (ES5 for IE iframe) =================
     private const string PongHtml = """
 <!doctype html><html><head><meta charset="utf-8"/><meta http-equiv="X-UA-Compatible" content="IE=edge"/><title>Pong Classic</title><style>html,body{margin:0;height:100%;background:#071018;color:#eaf2f7;font-family:Segoe UI;overflow:hidden}canvas{display:block;width:100%;height:100%}</style></head><body><canvas id="c"></canvas><script>
@@ -868,3 +1464,8 @@ public class ChatMessage { public string From { get; set; } = ""; public string 
 public class GoSoAccount { public string AccountId { get; set; } = ""; public string DisplayName { get; set; } = ""; public string Email { get; set; } = ""; }
 public class AppSettings { public bool VoiceEnabled { get; set; } }
 public class StoreItem { public string Name { get; set; } = ""; public string Desc { get; set; } = ""; public string FileName { get; set; } = ""; public string Html { get; set; } = ""; public string Icon { get; set; } = ""; }
+
+[StructLayout(LayoutKind.Sequential)]
+public struct XINPUT_GAMEPAD { public ushort wButtons; public byte bLeftTrigger; public byte bRightTrigger; public short sThumbLX; public short sThumbLY; public short sThumbRX; public short sThumbRY; }
+[StructLayout(LayoutKind.Sequential)]
+public struct XINPUT_STATE { public uint dwPacketNumber; public XINPUT_GAMEPAD Gamepad; }

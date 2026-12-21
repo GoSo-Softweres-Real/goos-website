@@ -3,24 +3,63 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="GoOS Gaming Console" Width="1600" Height="900"
         WindowState="Maximized" WindowStyle="None" ResizeMode="NoResize"
-        Background="#0B0B0B" KeyDown="Window_KeyDown">
+        Background="#0B0B0B" KeyDown="Window_KeyDown" PreviewKeyDown="Window_PreviewKeyDown"
+        Loaded="Window_Loaded" Stylus.IsPressAndHoldEnabled="False">
   <Window.Resources>
-    <Style x:Key="TabButton" TargetType="Button">
-      <Setter Property="Background" Value="Transparent"/>
-      <Setter Property="Foreground" Value="#B8B8B8"/>
-      <Setter Property="BorderThickness" Value="0"/>
-      <Setter Property="FontSize" Value="20"/>
-      <Setter Property="Padding" Value="4,6"/>
-      <Setter Property="Margin" Value="0,0,34,0"/>
+    <!-- Default buttons: dark + white square focus highlight -->
+    <Style TargetType="Button">
+      <Setter Property="Background" Value="#1A1A1A"/>
+      <Setter Property="Foreground" Value="#F2F2F2"/>
+      <Setter Property="BorderBrush" Value="#3A3A3A"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="Padding" Value="14,9"/>
+      <Setter Property="FontSize" Value="14"/>
       <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="Button">
-            <Border Background="Transparent" Padding="{TemplateBinding Padding}">
-              <ContentPresenter TextElement.Foreground="{TemplateBinding Foreground}"/>
+            <Border x:Name="bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="4" Padding="{TemplateBinding Padding}">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" TextElement.Foreground="{TemplateBinding Foreground}"/>
             </Border>
             <ControlTemplate.Triggers>
               <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="bd" Property="Background" Value="#2C2C2C"/>
+              </Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter TargetName="bd" Property="BorderBrush" Value="#FFFFFF"/>
+                <Setter TargetName="bd" Property="BorderThickness" Value="3"/>
+              </Trigger>
+              <Trigger Property="IsPressed" Value="True">
+                <Setter TargetName="bd" Property="Background" Value="#107C10"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style x:Key="TabButton" TargetType="Button">
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="Foreground" Value="#B8B8B8"/>
+      <Setter Property="FontSize" Value="20"/>
+      <Setter Property="Padding" Value="10,5"/>
+      <Setter Property="Margin" Value="0,0,12,4"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="bd" Background="{TemplateBinding Background}" BorderBrush="Transparent" BorderThickness="3" CornerRadius="4" Padding="{TemplateBinding Padding}">
+              <ContentPresenter TextElement.Foreground="{TemplateBinding Foreground}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Foreground" Value="#FFFFFF"/>
+              </Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter TargetName="bd" Property="BorderBrush" Value="#FFFFFF"/>
+                <Setter TargetName="bd" Property="Background" Value="#1A1A1A"/>
                 <Setter Property="Foreground" Value="#FFFFFF"/>
               </Trigger>
             </ControlTemplate.Triggers>
@@ -28,6 +67,7 @@
         </Setter.Value>
       </Setter>
     </Style>
+
     <Style x:Key="MenuButton" TargetType="Button">
       <Setter Property="Background" Value="#1E1E1E"/>
       <Setter Property="Foreground" Value="#F2F2F2"/>
@@ -38,6 +78,68 @@
       <Setter Property="FontSize" Value="18"/>
       <Setter Property="HorizontalContentAlignment" Value="Left"/>
       <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="4" Padding="{TemplateBinding Padding}">
+              <ContentPresenter HorizontalAlignment="Left" VerticalAlignment="Center" TextElement.Foreground="{TemplateBinding Foreground}"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="bd" Property="Background" Value="#2C2C2C"/>
+              </Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter TargetName="bd" Property="BorderBrush" Value="#FFFFFF"/>
+                <Setter TargetName="bd" Property="BorderThickness" Value="3"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style TargetType="TextBox">
+      <Setter Property="Background" Value="#141414"/>
+      <Setter Property="Foreground" Value="#F2F2F2"/>
+      <Setter Property="CaretBrush" Value="#FFFFFF"/>
+      <Setter Property="SelectionBrush" Value="#107C10"/>
+      <Setter Property="BorderBrush" Value="#3A3A3A"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="Padding" Value="8,6"/>
+      <Setter Property="FontSize" Value="15"/>
+      <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+      <Style.Triggers>
+        <Trigger Property="IsKeyboardFocused" Value="True">
+          <Setter Property="BorderBrush" Value="#FFFFFF"/>
+          <Setter Property="BorderThickness" Value="3"/>
+        </Trigger>
+      </Style.Triggers>
+    </Style>
+
+    <Style TargetType="ListBoxItem">
+      <Setter Property="Foreground" Value="#F2F2F2"/>
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="Padding" Value="10,6"/>
+      <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ListBoxItem">
+            <Border x:Name="bd" Background="{TemplateBinding Background}" BorderBrush="Transparent" BorderThickness="2" Padding="{TemplateBinding Padding}" Margin="0,0,0,2">
+              <ContentPresenter TextElement.Foreground="{TemplateBinding Foreground}"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="bd" Property="Background" Value="#1E1E1E"/>
+              </Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter TargetName="bd" Property="BorderBrush" Value="#FFFFFF"/>
+                <Setter TargetName="bd" Property="Background" Value="#1A1A1A"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
     </Style>
   </Window.Resources>
 
@@ -49,31 +151,40 @@
     </Grid.RowDefinitions>
 
     <!-- top bar -->
-    <Grid Grid.Row="0" Margin="24,14,24,0">
+    <Grid Grid.Row="0" Margin="24,12,24,0">
       <Grid.ColumnDefinitions>
-        <ColumnDefinition Width="*"/>
         <ColumnDefinition Width="Auto"/>
         <ColumnDefinition Width="*"/>
+        <ColumnDefinition Width="Auto"/>
       </Grid.ColumnDefinitions>
-      <Border Grid.Column="0" HorizontalAlignment="Left" VerticalAlignment="Center" Width="46" Height="46"
-              Background="#107C10" CornerRadius="4" Cursor="Hand" MouseLeftButtonDown="UserTile_Click">
-        <TextBlock x:Name="UserTileText" Text="GS" Foreground="#FFFFFF" FontSize="16" FontWeight="Bold"
-                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
-      </Border>
-      <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-        <Border Width="44" Height="44" CornerRadius="22" Background="#FFFFFF" Margin="0,0,10,0">
-          <TextBlock Text="X" FontSize="26" FontWeight="Bold" Foreground="#0B0B0B" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-        </Border>
-        <TextBlock Text="GoOS" FontSize="26" FontWeight="SemiBold" Foreground="#FFFFFF" VerticalAlignment="Center"/>
+
+      <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+        <Button x:Name="UserTileButton" Width="46" Height="46" Padding="0" Background="#107C10" BorderBrush="#107C10" Click="UserTile_Click" ToolTip="GoSo Account">
+          <TextBlock x:Name="UserTileText" Text="GS" Foreground="#FFFFFF" FontSize="16" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        </Button>
+        <StackPanel Orientation="Horizontal" Margin="14,0,0,0" VerticalAlignment="Center">
+          <Border Width="40" Height="40" CornerRadius="20" Background="#FFFFFF" Margin="0,0,8,0">
+            <TextBlock Text="X" FontSize="24" FontWeight="Bold" Foreground="#0B0B0B" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+          <TextBlock Text="GoOS" FontSize="24" FontWeight="SemiBold" Foreground="#FFFFFF" VerticalAlignment="Center"/>
+        </StackPanel>
       </StackPanel>
-      <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-        <TextBlock x:Name="NetStatus" Text="Online" Foreground="#6CCB5F" Margin="0,0,16,0" VerticalAlignment="Center" FontSize="14"/>
-        <TextBlock x:Name="ClockText" Text="" Foreground="#F2F2F2" FontSize="15" VerticalAlignment="Center"/>
+
+      <Grid Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center" Width="440">
+        <TextBox x:Name="SearchBox" Height="40" FontSize="16" Padding="12,7,12,7" TextChanged="SearchBox_TextChanged" KeyDown="SearchBox_KeyDown" GotKeyboardFocus="AnyTextBox_Focus"/>
+        <TextBlock x:Name="SearchHint" Text="Search games, apps, store...   (Y on controller)" Foreground="#7A7A7A" Margin="14,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
+      </Grid>
+
+      <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+        <Button x:Name="OskButton" Content="Keyboard" Click="OskToggle_Click" Margin="0,0,12,0" ToolTip="On-Screen Keyboard (F2 / controller X)"/>
+        <TextBlock x:Name="InputStatus" Text="Input: Keyboard - Mouse - Touch" Foreground="#8FA3B0" FontSize="12" VerticalAlignment="Center" Margin="0,0,12,0"/>
+        <TextBlock x:Name="NetStatus" Text="Online" Foreground="#6CCB5F" Margin="0,0,12,0" VerticalAlignment="Center" FontSize="13"/>
+        <TextBlock x:Name="ClockText" Text="" Foreground="#F2F2F2" FontSize="14" VerticalAlignment="Center"/>
       </StackPanel>
     </Grid>
 
     <!-- Xbox style tabs -->
-    <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="28,8,24,0" VerticalAlignment="Bottom">
+    <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="28,6,24,0" VerticalAlignment="Bottom">
       <Button Style="{StaticResource TabButton}" Content="Pins" Tag="pins" Click="Nav_Click"/>
       <Button Style="{StaticResource TabButton}" Content="Home" Tag="home" Click="Nav_Click"/>
       <Button Style="{StaticResource TabButton}" Content="Games" Tag="games" Click="Nav_Click"/>
@@ -94,7 +205,7 @@
         <TextBlock x:Name="PageSubtitle" Text="" FontSize="13" Foreground="#8C8C8C" Margin="0,2,0,0"/>
       </StackPanel>
       <Grid Grid.Row="1">
-        <ScrollViewer x:Name="ContentScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <ScrollViewer x:Name="ContentScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" PanningMode="VerticalOnly" Focusable="False">
           <StackPanel x:Name="ContentPanel" Margin="32,12,32,24"/>
         </ScrollViewer>
         <Border x:Name="FrameHost" Background="#0B0B0B" Visibility="Collapsed" Margin="24,0,24,16">
@@ -117,20 +228,46 @@
     <!-- Esc Guide menu overlay -->
     <Border x:Name="GuideOverlay" Grid.Row="0" Grid.RowSpan="3" Background="#EE000000" Visibility="Collapsed" Panel.ZIndex="50">
       <Grid>
-        <Border Width="560" Background="#141414" CornerRadius="8" Padding="26" HorizontalAlignment="Center" VerticalAlignment="Center" BorderBrush="#333333" BorderThickness="1">
+        <Border Width="620" Background="#141414" CornerRadius="8" Padding="26" HorizontalAlignment="Center" VerticalAlignment="Center" BorderBrush="#333333" BorderThickness="1">
           <StackPanel>
             <TextBlock Text="GoOS Guide" FontSize="30" FontWeight="Bold" Foreground="#FFFFFF"/>
-            <TextBlock Text="Windows on desktop" Foreground="#9A9A9A" FontSize="15" Margin="0,4,0,12"/>
+            <TextBlock Text="Windows on desktop  -  keyboard/controller/touch: choose and press A/Enter" Foreground="#9A9A9A" FontSize="14" Margin="0,4,0,12"/>
             <ListBox x:Name="WindowList" Height="210" Background="#0B0B0B" Foreground="#F2F2F2" BorderBrush="#333333"
-                     FontSize="15" Padding="6" MouseDoubleClick="WindowList_MouseDoubleClick"/>
+                     FontSize="15" Padding="6" MouseDoubleClick="WindowList_MouseDoubleClick" KeyDown="WindowList_KeyDown"/>
             <Button Style="{StaticResource MenuButton}" Content="Switch to Selected Window" Click="SwitchWindow_Click" Margin="0,12,0,10" Background="#107C10"/>
-            <Button Style="{StaticResource MenuButton}" Content="Back to Dashboard / Close Guide (Esc)" Click="GuideClose_Click"/>
+            <Button Style="{StaticResource MenuButton}" Content="Back to Dashboard / Close Guide (Esc / B)" Click="GuideClose_Click"/>
             <Button Style="{StaticResource MenuButton}" Content="Shut Down PC" Click="Shutdown_Click" Background="#7A1F1F"/>
             <Button Style="{StaticResource MenuButton}" Content="Restart PC" Click="Restart_Click" Background="#7A4A1F"/>
             <Button Style="{StaticResource MenuButton}" Content="Exit to Desktop" Click="ExitDesktop_Click"/>
+            <TextBlock Text="Controller: D-pad/Left stick = move   A = select   B = back   Start = Guide   X = Keyboard   Y = Search   LB/RB = tabs" Foreground="#8C8C8C" FontSize="12" TextWrapping="Wrap" Margin="0,6,0,0"/>
           </StackPanel>
         </Border>
       </Grid>
+    </Border>
+
+    <!-- On-Screen Keyboard overlay -->
+    <Border x:Name="OskOverlay" Grid.Row="0" Grid.RowSpan="3" Background="#B0000000" Visibility="Collapsed" Panel.ZIndex="60" VerticalAlignment="Bottom">
+      <Border Background="#161616" BorderBrush="#FFFFFF" BorderThickness="3" CornerRadius="8" Margin="24,0,24,18" Padding="14">
+        <StackPanel>
+          <Grid Margin="0,0,0,8">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto"/>
+              <ColumnDefinition Width="*"/>
+              <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBlock Grid.Column="0" Text="On-Screen Keyboard" Foreground="#FFFFFF" FontSize="18" FontWeight="Bold" VerticalAlignment="Center"/>
+            <TextBlock Grid.Column="1" x:Name="OskTargetLabel" Text="" Foreground="#9A9A9A" FontSize="13" Margin="14,0,0,0" VerticalAlignment="Center"/>
+            <StackPanel Grid.Column="2" Orientation="Horizontal">
+              <Button Content="Copy" Click="OskCopy_Click" Margin="0,0,6,0"/>
+              <Button Content="Paste" Click="OskPaste_Click" Margin="0,0,6,0"/>
+              <Button Content="Cut" Click="OskCut_Click" Margin="0,0,6,0"/>
+              <Button Content="Select All" Click="OskSelectAll_Click" Margin="0,0,6,0"/>
+              <Button Content="Close (X)" Click="OskToggle_Click"/>
+            </StackPanel>
+          </Grid>
+          <StackPanel x:Name="OskPanel"/>
+        </StackPanel>
+      </Border>
     </Border>
   </Grid>
 </Window>
