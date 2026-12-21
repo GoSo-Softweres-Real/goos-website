@@ -128,9 +128,14 @@ public partial class MainWindow
             case "youtube": OpenYouTubeApp(); break;
             case "chatgpt": OpenChatGptApp(); break;
             case "settings": ShowSettings(); break;
+            case "outlook": OpenOutlookApp(); break;
+            case "copilot": OpenCopilotApp(); break;
+            case "files": ShowGoSoFileManager(); break;
         }
     }
     private void ShowPlayForge() => ShowFrame("https://goso-softweres-real.github.io/PlayForge/", "PlayForge");
+    private void OpenOutlookApp() => ShowFrame("https://outlook.office.com/mail/", "Microsoft Outlook");
+    private void OpenCopilotApp() => ShowFrame("https://copilot.microsoft.com/", "Microsoft Copilot");
 
     private static string DefaultGroupFor(string title)
     {
@@ -1683,6 +1688,86 @@ public partial class MainWindow
         var dlg = new PromptDialog(title, prompt, initial, password) { Owner = this };
         return dlg.ShowDialog() == true ? dlg.Result : null;
     }
+
+    private void ApplyWallpaper()
+    {
+        var name = _extras.WallpaperName ?? "GoOS Wave";
+        Brush bg = name switch
+        {
+            "Midnight" => new LinearGradientBrush((Color)ColorConverter.ConvertFromString("#0B1020"), (Color)ColorConverter.ConvertFromString("#1E293B"), 45),
+            "Sunset" => new LinearGradientBrush((Color)ColorConverter.ConvertFromString("#3B0764"), (Color)ColorConverter.ConvertFromString("#EA580C"), 45),
+            "Ocean" => new LinearGradientBrush((Color)ColorConverter.ConvertFromString("#082F49"), (Color)ColorConverter.ConvertFromString("#0EA5E9"), 45),
+            "Forest" => new LinearGradientBrush((Color)ColorConverter.ConvertFromString("#052E16"), (Color)ColorConverter.ConvertFromString("#22C55E"), 45),
+            "Neon" => new LinearGradientBrush((Color)ColorConverter.ConvertFromString("#111827"), (Color)ColorConverter.ConvertFromString("#DB2777"), 45),
+            "Light" => new LinearGradientBrush((Color)ColorConverter.ConvertFromString("#CBD5E1"), (Color)ColorConverter.ConvertFromString("#93C5FD"), 45),
+            _ => new LinearGradientBrush((Color)ColorConverter.ConvertFromString("#173A9A"), (Color)ColorConverter.ConvertFromString("#6D28D9"), 45)
+        };
+        if (bg is LinearGradientBrush lgb) lgb.Freeze();
+        Wallpaper.Background = bg;
+    }
+    private void ShowGoSoFileManager() => ShowGoSoFileManagerPath(null);
+    private void ShowGoSoFileManagerPath(string? startPath)
+    {
+        SetPage("GoSo Files", "File manager by GoSo - browse, open, copy, and manage files");
+        var root = new StackPanel { Margin = new Thickness(0,0,0,20) };
+        var pathBox = new TextBox { MinWidth = 520, Margin = new Thickness(0,0,8,0), Text = startPath ?? Environment.GetFolderPath(Environment.SpecialFolder.UserProfile) };
+        var list = new StackPanel();
+        void LoadDir(string dir)
+        {
+            list.Children.Clear();
+            try
+            {
+                if (!Directory.Exists(dir)) { list.Children.Add(new TextBlock{Text="Folder not found.", Foreground=Brush("#FCA5A5")}); return; }
+                pathBox.Text = dir;
+                var up = Directory.GetParent(dir);
+                var top = new WrapPanel { Margin = new Thickness(0,0,0,8) };
+                if (up != null) top.Children.Add(ActionButton("⬆ Up", (_,_) => LoadDir(up.FullName)));
+                top.Children.Add(ActionButton("🏠 Home", (_,_) => LoadDir(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile))));
+                top.Children.Add(ActionButton("💾 USB/GoOS", (_,_) => { var d = Path.GetPathRoot(AppContext.BaseDirectory) ?? @"D:\"; LoadDir(d); }));
+                top.Children.Add(ActionButton("📄 Documents", (_,_) => LoadDir(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments))));
+                top.Children.Add(ActionButton("⬇ Downloads", (_,_) => LoadDir(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads"))));
+                top.Children.Add(ActionButton("🔄 Refresh", (_,_) => LoadDir(pathBox.Text)));
+                list.Children.Add(top);
+
+                foreach (var d in Directory.GetDirectories(dir).OrderBy(x=>x))
+                {
+                    var name = System.IO.Path.GetFileName(d);
+                    var row = new DockPanel { Margin = new Thickness(0,2,0,2) };
+                    var btn = new Button { Style=(Style)FindResource("LauncherRow"), Content = "📁  " + name, HorizontalContentAlignment=HorizontalAlignment.Left };
+                    var dd = d;
+                    btn.Click += (_,_) => LoadDir(dd);
+                    row.Children.Add(btn);
+                    list.Children.Add(row);
+                }
+                foreach (var f in Directory.GetFiles(dir).OrderBy(x=>x))
+                {
+                    var name = System.IO.Path.GetFileName(f);
+                    var row = new Grid { Margin = new Thickness(0,2,0,2) };
+                    row.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(1,GridUnitType.Star)});
+                    row.ColumnDefinitions.Add(new ColumnDefinition{Width=GridLength.Auto});
+                    var open = new Button { Style=(Style)FindResource("LauncherRow"), Content = "📄  " + name, HorizontalContentAlignment=HorizontalAlignment.Left };
+                    var ff=f;
+                    open.Click += (_,_) => { try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(ff){UseShellExecute=true}); } catch(Exception ex){ MessageBox.Show(ex.Message,"GoSo Files"); } };
+                    row.Children.Add(open);
+                    var del = new Button { Content="Delete", Style=(Style)FindResource("SmallPillButton"), Margin=new Thickness(8,0,0,0)};
+                    del.Click += (_,_) => { if(MessageBox.Show("Delete "+name+"?","GoSo Files",MessageBoxButton.YesNo)==MessageBoxResult.Yes){ try{ File.Delete(ff); LoadDir(pathBox.Text);} catch(Exception ex){ MessageBox.Show(ex.Message);} } };
+                    Grid.SetColumn(del,1); row.Children.Add(del);
+                    list.Children.Add(row);
+                }
+            }
+            catch (Exception ex) { list.Children.Add(new TextBlock{Text=ex.Message, Foreground=Brush("#FCA5A5"), TextWrapping=TextWrapping.Wrap}); }
+        }
+        var topBar = new DockPanel { Margin = new Thickness(0,0,0,10) };
+        var go = ActionButton("Open", (_,_) => LoadDir(pathBox.Text), "#5566F0");
+        DockPanel.SetDock(go, Dock.Right);
+        topBar.Children.Add(go);
+        topBar.Children.Add(pathBox);
+        root.Children.Add(topBar);
+        root.Children.Add(list);
+        ContentPanel.Children.Clear();
+        ContentPanel.Children.Add(new ScrollViewer { Content = root, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
+        LoadDir(pathBox.Text);
+    }
 }
 
 // ===================== small modal prompt window =====================
@@ -1725,5 +1810,8 @@ public class PromptDialog : Window
         Loaded += (_, _) => { try { if (pb != null) pb.Focus(); else { tb?.Focus(); tb?.SelectAll(); } } catch { } };
         KeyDown += (_, e) => { if (e.Key == Key.Escape) DialogResult = false; };
     }
-}
 
+    
+
+
+}

@@ -93,6 +93,7 @@ public partial class MainWindow : Window
         StartControllerPolling();
         StartConnectivityWatch();
         UpdateInputStatus();
+        ApplyWallpaper();
         ShowDesktop();
         try { var launchArgs = Environment.GetCommandLineArgs(); if (launchArgs.Length > 1 && File.Exists(launchArgs[1])) _launchFile = launchArgs[1]; } catch { }
         StartupAfterLoad();
@@ -343,7 +344,7 @@ public partial class MainWindow : Window
         PageGlass.Background = home ? Brush("#D9EEF4FF") : Brush("#E60A1030");
         PageGlass.BorderBrush = home ? Brush("#99FFFFFF") : Brush("#40FFFFFF");
         ContentPanel.Margin = home ? new Thickness(0) : new Thickness(26, 0, 26, 24);
-        if (DesktopIconsPanel != null) DesktopIconsPanel.Visibility = home ? Visibility.Visible : Visibility.Collapsed;
+        if (DesktopIconsPanel != null) DesktopIconsPanel.Visibility = Visibility.Collapsed;
         ApplyResponsiveLayout();
     }
 
@@ -421,6 +422,23 @@ public partial class MainWindow : Window
             var core = EmbeddedWeb.CoreWebView2;
             try { core.Settings.IsStatusBarEnabled = false; } catch { }
             try { core.Settings.AreDefaultContextMenusEnabled = true; } catch { }
+            try
+            {
+                core.DownloadStarting += (_, e) =>
+                {
+                    try
+                    {
+                        var downloads = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads");
+                        Directory.CreateDirectory(downloads);
+                        var suggested = Path.GetFileName(e.ResultFilePath);
+                        if (string.IsNullOrWhiteSpace(suggested)) suggested = "download-" + DateTime.Now.ToString("yyyyMMdd-HHmmss");
+                        e.ResultFilePath = Path.Combine(downloads, suggested);
+                        e.Handled = false; // allow download
+                        Notify("Download", "Downloading to " + e.ResultFilePath, "⬇");
+                    }
+                    catch { }
+                };
+            } catch { }
             core.NewWindowRequested += (_, e) =>
             {
                 e.Handled = true;
@@ -496,6 +514,15 @@ public partial class MainWindow : Window
     }
 
     private void BackToDashboard_Click(object sender, RoutedEventArgs e) { HideFrame(); ShowDesktop(); }
+
+    private void PageResizeThumb_DragDelta(object sender, System.Windows.Controls.Primitives.DragDeltaEventArgs e)
+    {
+        if (PageGlass == null) return;
+        var w = double.IsNaN(PageGlass.Width) ? PageGlass.ActualWidth : PageGlass.Width;
+        var h = double.IsNaN(PageGlass.Height) ? PageGlass.ActualHeight : PageGlass.Height;
+        PageGlass.Width = Math.Max(640, w + e.HorizontalChange);
+        PageGlass.Height = Math.Max(360, h + e.VerticalChange);
+    }
     private void PopOut_Click(object sender, RoutedEventArgs e)
     {
         try
@@ -728,6 +755,9 @@ public partial class MainWindow : Window
         ("YouTube", "Watch YouTube inside GoOS frame", OpenYouTubeApp),
         ("Google Chrome", "Browse the web inside the GoOS frame", OpenChromeApp),
         ("ChatGPT", "AI chat inside GoOS frame", OpenChatGptApp),
+        ("Microsoft Outlook", "Email and calendar in GoOS frame", OpenOutlookApp),
+        ("Microsoft Copilot", "AI copilot in GoOS frame", OpenCopilotApp),
+        ("GoSo Files", "File manager by GoSo", ShowGoSoFileManager),
         ("GoSo Store", "3000 games + 3000 apps - install free", () => ShowGoSoStore(true)),
         ("AI Assistant", "Tell the assistant which app or game to open", ShowAiAssistant),
         ("Profile & GoSo Account", "Profile, sign in / sign up", ShowProfile),
@@ -1245,6 +1275,18 @@ public partial class MainWindow : Window
         featRow.Children.Add(ActionButton("👤 Profile & Sign In", (_, _) => ShowProfile(), "#5566F0"));
         featRow.Children.Add(ActionButton("🔄 Software Update", (_, _) => ShowSoftwareUpdate(), "#5566F0"));
         featRow.Children.Add(ActionButton("🛍 GoSo Store", (_, _) => ShowGoSoStore(true), "#5566F0"));
+        featRow.Children.Add(ActionButton("📁 GoSo Files", (_, _) => ShowGoSoFileManager(), "#5566F0"));
+        featRow.Children.Add(ActionButton("📧 Outlook", (_, _) => OpenOutlookApp(), "#2563EB"));
+        featRow.Children.Add(ActionButton("✨ Copilot", (_, _) => OpenCopilotApp(), "#7C3AED"));
+
+        sp.Children.Add(new TextBlock { Text = "Wallpaper / Background", Foreground = Brush("#EEF2FF"), FontSize = 18, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 10, 0, 8) });
+        var wallRow = new WrapPanel { Margin = new Thickness(0, 0, 0, 10) };
+        foreach (var name in new[] { "GoOS Wave", "Midnight", "Sunset", "Ocean", "Forest", "Neon", "Light" })
+        {
+            var n = name;
+            wallRow.Children.Add(ActionButton(n, (_, _) => { _extras.WallpaperName = n; SaveExtras(); ApplyWallpaper(); Notify("Wallpaper", n + " applied.", "🖼"); }, _extras.WallpaperName == n ? "#2563EB" : "#5566F0"));
+        }
+        sp.Children.Add(wallRow);
         featRow.Children.Add(ActionButton("🤖 AI Assistant", (_, _) => ShowAiAssistant(), "#5566F0"));
         featRow.Children.Add(ActionButton("🗄 Data Store", (_, _) => ShowDataStore(), "#5566F0"));
         featRow.Children.Add(ActionButton("🛠 GoOS Dev Kit", (_, _) => ShowDevKit(), "#5566F0"));

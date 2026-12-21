@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
@@ -68,7 +68,8 @@ public class ExtrasState
     public string LastSeenVersion { get; set; } = "";
     public string StripePublishableKey { get; set; } = ""; // pk_test... (public). Never store secret keys.
     public string PaymentApiUrl { get; set; } = ""; // Cloudflare Worker base URL, e.g. https://goos-payments.<subdomain>.workers.dev
-    public string StripePaymentLink { get; set; } = "https://buy.stripe.com/test_28E8wOewJ7MQdHO7Z58bS00"; // Stripe Payment Link (simple no-backend option)
+    public string StripePaymentLink { get; set; } = "https://buy.stripe.com/test_28E8wOewJ7MQdHO7Z58bS00";
+    public string WallpaperName { get; set; } = "GoOS Wave"; // Stripe Payment Link (simple no-backend option)
 }
 
 public class PremiumItem

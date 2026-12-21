@@ -573,6 +573,7 @@
             </Grid>
           </Grid>
         </Border>
+        <Thumb x:Name="PageResizeThumb" Width="18" Height="18" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,10,10" Cursor="SizeNWSE" Opacity="0.45" DragDelta="PageResizeThumb_DragDelta" ToolTip="Resize window panel" Panel.ZIndex="10"/>
 
         <WrapPanel x:Name="DesktopIconsPanel" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="18,10,0,0" Width="320" Panel.ZIndex="5">
           <Button Style="{StaticResource TrayButton}" Click="DesktopIcon_Click" Tag="goso-store" Width="88" Height="86" Margin="4" ToolTip="GoSo Store">
@@ -592,6 +593,15 @@
           </Button>
           <Button Style="{StaticResource TrayButton}" Click="DesktopIcon_Click" Tag="settings" Width="88" Height="86" Margin="4" ToolTip="Settings">
             <StackPanel><Border Width="44" Height="44" CornerRadius="12" Background="#CC64748B"><TextBlock Text="⚙" FontFamily="Segoe UI Emoji" FontSize="22" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border><TextBlock Text="Settings" Foreground="White" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,6,0,0"/></StackPanel>
+          </Button>
+          <Button Style="{StaticResource TrayButton}" Click="DesktopIcon_Click" Tag="outlook" Width="88" Height="86" Margin="4" ToolTip="Outlook">
+            <StackPanel><Border Width="44" Height="44" CornerRadius="12" Background="#CC0078D4"><TextBlock Text="📧" FontFamily="Segoe UI Emoji" FontSize="22" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border><TextBlock Text="Outlook" Foreground="White" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,6,0,0"/></StackPanel>
+          </Button>
+          <Button Style="{StaticResource TrayButton}" Click="DesktopIcon_Click" Tag="copilot" Width="88" Height="86" Margin="4" ToolTip="Copilot">
+            <StackPanel><Border Width="44" Height="44" CornerRadius="12" Background="#CC9333EA"><TextBlock Text="✨" FontFamily="Segoe UI Emoji" FontSize="22" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border><TextBlock Text="Copilot" Foreground="White" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,6,0,0"/></StackPanel>
+          </Button>
+          <Button Style="{StaticResource TrayButton}" Click="DesktopIcon_Click" Tag="files" Width="88" Height="86" Margin="4" ToolTip="GoSo Files">
+            <StackPanel><Border Width="44" Height="44" CornerRadius="12" Background="#CCF59E0B"><TextBlock Text="📁" FontFamily="Segoe UI Emoji" FontSize="22" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border><TextBlock Text="GoSo Files" Foreground="White" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,6,0,0"/></StackPanel>
           </Button>
         </WrapPanel>
       </Grid>
