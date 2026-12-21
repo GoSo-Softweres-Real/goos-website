@@ -31,6 +31,7 @@
       <Button Content="Home" Click="Home_Click"/>
       <Button Content="Library" Click="Library_Click"/>
       <Button Content="Preinstalled Games" Click="Preinstalled_Click"/>
+      <Button Content="Friends" Click="Friends_Click"/>
       <Button Content="Chat" Click="Chat_Click"/>
       <Button Content="Store" Click="Store_Click"/>
       <Button Content="Settings" Click="Settings_Click"/>

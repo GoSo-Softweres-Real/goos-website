@@ -17,10 +17,12 @@ public partial class MainWindow : Window
     private readonly string _root;
     private readonly string _dataDir;
     private readonly string _libraryFile;
+    private readonly string _friendsFile;
     private readonly string _chatFile;
     private readonly string _settingsFile;
     private readonly DispatcherTimer _clock = new();
     private readonly List<GameItem> _library = new();
+    private readonly List<FriendItem> _friends = new();
     private readonly List<ChatMessage> _chat = new();
     private bool _voiceOn;
     private string _currentPage = "Home";
@@ -34,6 +36,7 @@ public partial class MainWindow : Window
         _root = AppDomain.CurrentDomain.BaseDirectory;
         _dataDir = Path.Combine(_root, "data");
         _libraryFile = Path.Combine(_dataDir, "library.json");
+        _friendsFile = Path.Combine(_dataDir, "friends.json");
         _chatFile = Path.Combine(_dataDir, "chat.json");
         _settingsFile = Path.Combine(_dataDir, "settings.json");
         Directory.CreateDirectory(_dataDir);
@@ -68,6 +71,7 @@ public partial class MainWindow : Window
     private void LoadAll()
     {
         _library.Clear(); _library.AddRange(LoadJson(_libraryFile, new List<GameItem>()));
+        _friends.Clear(); _friends.AddRange(LoadJson(_friendsFile, new List<FriendItem>()));
         _chat.Clear(); _chat.AddRange(LoadJson(_chatFile, new List<ChatMessage>()));
         _settings = LoadJson(_settingsFile, new AppSettings());
     }
@@ -192,6 +196,7 @@ public partial class MainWindow : Window
         var act = new Border { Background = Brush("#1E2832"), CornerRadius = new CornerRadius(10), Padding = new Thickness(14) };
         var asp = new StackPanel();
         asp.Children.Add(new TextBlock { Text = $"• {_library.Count} games in library", Foreground = Brush("#F2F2F2"), Margin = new Thickness(0, 0, 0, 6) });
+        asp.Children.Add(new TextBlock { Text = $"• {_friends.Count} friends in list", Foreground = Brush("#F2F2F2"), Margin = new Thickness(0, 0, 0, 6) });
         asp.Children.Add(new TextBlock { Text = $"• Voice chat: {(_voiceOn ? "On" : "Off")}", Foreground = Brush("#F2F2F2"), Margin = new Thickness(0, 0, 0, 6) });
         asp.Children.Add(new TextBlock { Text = "• Tracker ready (map + plug status)", Foreground = Brush("#F2F2F2") });
         act.Child = asp;
@@ -232,6 +237,48 @@ public partial class MainWindow : Window
         ContentPanel.Children.Add(new TextBlock { Text = "These run locally in the GoOS iframe (offline).", Foreground = Brush("#A8B3BD"), Margin = new Thickness(0, 10, 0, 0) });
     }
 
+
+    private void ShowFriends()
+    {
+        SetPage("Friends", "Real friends only - add people you actually know");
+        var add = new Border { Background = Brush("#1E2832"), CornerRadius = new CornerRadius(10), Padding = new Thickness(14), Margin = new Thickness(0,0,0,12) };
+        var sp = new StackPanel();
+        sp.Children.Add(new TextBlock { Text = "Add a real friend", Foreground = Brush("#F2F2F2"), FontSize = 18, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0,0,0,8) });
+        var form = new WrapPanel();
+        var nameBox = new TextBox { Width = 180, Height = 36, Margin = new Thickness(0,0,8,8), VerticalContentAlignment = VerticalAlignment.Center };
+        var contactBox = new TextBox { Width = 260, Height = 36, Margin = new Thickness(0,0,8,8), VerticalContentAlignment = VerticalAlignment.Center };
+        var statusBox = new ComboBox { Width = 130, Height = 36, Margin = new Thickness(0,0,8,8) };
+        statusBox.Items.Add("Online"); statusBox.Items.Add("Offline"); statusBox.SelectedIndex = 1;
+        form.Children.Add(new StackPanel{Margin=new Thickness(0,0,8,0), Children={ new TextBlock{Text="Name",Foreground=Brush("#A8B3BD")}, nameBox }});
+        form.Children.Add(new StackPanel{Margin=new Thickness(0,0,8,0), Children={ new TextBlock{Text="Contact (email/Discord/phone)",Foreground=Brush("#A8B3BD")}, contactBox }});
+        form.Children.Add(new StackPanel{Margin=new Thickness(0,0,8,0), Children={ new TextBlock{Text="Status",Foreground=Brush("#A8B3BD")}, statusBox }});
+        sp.Children.Add(form);
+        sp.Children.Add(ActionButton("Add Friend", (_, _) => {
+            var name=nameBox.Text.Trim(); var contact=contactBox.Text.Trim();
+            if(string.IsNullOrWhiteSpace(name)){ MessageBox.Show("Enter a real name."); return; }
+            if(_friends.Any(f=>f.Name.Equals(name,StringComparison.OrdinalIgnoreCase))){ MessageBox.Show("Already added."); return; }
+            _friends.Add(new FriendItem{Name=name, Contact=contact, Status=statusBox.Text});
+            SaveJson(_friendsFile,_friends); ShowFriends();
+        }, "#107C10"));
+        add.Child = sp;
+        ContentPanel.Children.Add(add);
+
+        if(_friends.Count==0){
+            ContentPanel.Children.Add(new TextBlock{Text="No friends yet. Add real people you know.", Foreground=Brush("#A8B3BD"), Margin=new Thickness(4,8,0,0)});
+            return;
+        }
+        foreach(var f in _friends.ToList()){
+            var card = new Border{Background=Brush("#1E2832"), CornerRadius=new CornerRadius(10), Padding=new Thickness(12), Margin=new Thickness(0,0,0,8)};
+            var s = new StackPanel();
+            s.Children.Add(new TextBlock{Text=$"{(f.Status=="Online"?"●":"○")} {f.Name}", Foreground=f.Status=="Online"?Brush("#6CCB5F"):Brush("#A8B3BD"), FontSize=18, FontWeight=FontWeights.SemiBold});
+            s.Children.Add(new TextBlock{Text=$"{f.Status} • {(string.IsNullOrWhiteSpace(f.Contact)?"No contact added":f.Contact)}", Foreground=Brush("#A8B3BD"), Margin=new Thickness(0,4,0,8)});
+            var row = new WrapPanel();
+            row.Children.Add(ActionButton("Online/Offline", (_,_)=>{ f.Status=f.Status=="Online"?"Offline":"Online"; SaveJson(_friendsFile,_friends); ShowFriends(); }));
+            row.Children.Add(ActionButton("Copy Contact", (_,_)=>{ try{ if(!string.IsNullOrWhiteSpace(f.Contact)) Clipboard.SetText(f.Contact); else Clipboard.SetText(f.Name); MessageBox.Show("Copied."); } catch{} }));
+            row.Children.Add(ActionButton("Remove", (_,_)=>{ _friends.Remove(f); SaveJson(_friendsFile,_friends); ShowFriends(); }));
+            s.Children.Add(row); card.Child=s; ContentPanel.Children.Add(card);
+        }
+    }
     private void ShowChat()
     {
         SetPage("Chat", "Text chat");
@@ -298,7 +345,7 @@ public partial class MainWindow : Window
         var row = new WrapPanel();
         row.Children.Add(ActionButton("Run Self Test", (_, _) => RunSelfTest(), "#107C10"));
         row.Children.Add(ActionButton("Open Data Folder", (_, _) => OpenFolder(_dataDir)));
-        row.Children.Add(ActionButton("Reset Demo Data", (_, _) => { if(File.Exists(_chatFile)) File.Delete(_chatFile); if(File.Exists(_libraryFile)) File.Delete(_libraryFile); LoadAll(); EnsureDefaults(); ShowSettings(); MessageBox.Show("Demo data reset."); }));
+        row.Children.Add(ActionButton("Reset Demo Data", (_, _) => { if(File.Exists(_chatFile)) File.Delete(_chatFile); if(File.Exists(_libraryFile)) File.Delete(_libraryFile); if(File.Exists(_friendsFile)) File.Delete(_friendsFile); _friends.Clear(); LoadAll(); EnsureDefaults(); ShowSettings(); MessageBox.Show("Demo data reset."); }));
         sp.Children.Add(row);
         card.Child = sp;
         ContentPanel.Children.Add(card);
@@ -379,6 +426,7 @@ public partial class MainWindow : Window
     private void Home_Click(object sender, RoutedEventArgs e) => ShowHome();
     private void Library_Click(object sender, RoutedEventArgs e) => ShowLibrary();
     private void Preinstalled_Click(object sender, RoutedEventArgs e) => ShowPreinstalled();
+    private void Friends_Click(object sender, RoutedEventArgs e) => ShowFriends();
     private void Chat_Click(object sender, RoutedEventArgs e) => ShowChat();
     private void Store_Click(object sender, RoutedEventArgs e) => ShowStore();
     private void Settings_Click(object sender, RoutedEventArgs e) => ShowSettings();
@@ -392,5 +440,6 @@ public partial class MainWindow : Window
 }
 
 public class GameItem { public string Name { get; set; } = ""; public string Path { get; set; } = ""; public string Kind { get; set; } = ""; public string Description { get; set; } = ""; }
+public class FriendItem { public string Name { get; set; } = ""; public string Contact { get; set; } = ""; public string Status { get; set; } = "Offline"; }
 public class ChatMessage { public string From { get; set; } = ""; public string Text { get; set; } = ""; public string Time { get; set; } = ""; }
 public class AppSettings { public bool VoiceEnabled { get; set; } }
