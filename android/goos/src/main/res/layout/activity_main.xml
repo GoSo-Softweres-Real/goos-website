@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:background="#070B1C">
+  <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="20dp">
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+      <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="GoOS" android:textColor="#FFFFFF" android:textSize="34sp" android:textStyle="bold" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="by GoSo Softwares • Just Play. Play Anywhere." android:textColor="#A9B6E6" android:textSize="14sp" />
+      </LinearLayout>
+      <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="end">
+        <TextView android:id="@+id/clockText" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="00:00" android:textColor="#FFFFFF" android:textSize="28sp" android:textStyle="bold" />
+        <TextView android:id="@+id/dateText" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Mon, Jan 1" android:textColor="#A9B6E6" android:textSize="13sp" />
+      </LinearLayout>
+    </LinearLayout>
+
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Games and Apps" android:textColor="#FFFFFF" android:textSize="20sp" android:textStyle="bold" android:layout_marginTop="24dp" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="GoOS Android dashboard (same GoOS experience)" android:textColor="#A9B6E6" android:textSize="13sp" android:layout_marginBottom="12dp" />
+
+    <GridLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:columnCount="2" android:useDefaultMargins="true">
+
+      <com.google.android.material.button.MaterialButton android:id="@+id/btnStore" style="@style/Widget.MaterialComponents.Button" android:layout_width="0dp" android:layout_height="90dp" android:layout_columnWeight="1" android:text="🛍 GoSo Store" android:textAllCaps="false" android:textSize="16sp" app:cornerRadius="18dp" android:backgroundTint="#2563EB" android:textColor="#FFFFFF" />
+      <com.google.android.material.button.MaterialButton android:id="@+id/btnGames" style="@style/Widget.MaterialComponents.Button" android:layout_width="0dp" android:layout_height="90dp" android:layout_columnWeight="1" android:text="🎮 Games" android:textAllCaps="false" android:textSize="16sp" app:cornerRadius="18dp" android:backgroundTint="#7C3AED" android:textColor="#FFFFFF" />
+      <com.google.android.material.button.MaterialButton android:id="@+id/btnPlayForge" style="@style/Widget.MaterialComponents.Button" android:layout_width="0dp" android:layout_height="90dp" android:layout_columnWeight="1" android:text="🕹 PlayForge" android:textAllCaps="false" android:textSize="16sp" app:cornerRadius="18dp" android:backgroundTint="#0EA5E9" android:textColor="#FFFFFF" />
+      <com.google.android.material.button.MaterialButton android:id="@+id/btnYouTube" style="@style/Widget.MaterialComponents.Button" android:layout_width="0dp" android:layout_height="90dp" android:layout_columnWeight="1" android:text="📺 YouTube" android:textAllCaps="false" android:textSize="16sp" app:cornerRadius="18dp" android:backgroundTint="#EF4444" android:textColor="#FFFFFF" />
+      <com.google.android.material.button.MaterialButton android:id="@+id/btnChatGPT" style="@style/Widget.MaterialComponents.Button" android:layout_width="0dp" android:layout_height="90dp" android:layout_columnWeight="1" android:text="🤖 ChatGPT" android:textAllCaps="false" android:textSize="16sp" app:cornerRadius="18dp" android:backgroundTint="#10B981" android:textColor="#FFFFFF" />
+      <com.google.android.material.button.MaterialButton android:id="@+id/btnStripe" style="@style/Widget.MaterialComponents.Button" android:layout_width="0dp" android:layout_height="90dp" android:layout_columnWeight="1" android:text="💳 GoSo Pay" android:textAllCaps="false" android:textSize="16sp" app:cornerRadius="18dp" android:backgroundTint="#F59E0B" android:textColor="#111827" />
+      <com.google.android.material.button.MaterialButton android:id="@+id/btnSettings" style="@style/Widget.MaterialComponents.Button" android:layout_width="0dp" android:layout_height="90dp" android:layout_columnWeight="1" android:text="⚙ Settings" android:textAllCaps="false" android:textSize="16sp" app:cornerRadius="18dp" android:backgroundTint="#64748B" android:textColor="#FFFFFF" />
+      <com.google.android.material.button.MaterialButton android:id="@+id/btnWebsite" style="@style/Widget.MaterialComponents.Button" android:layout_width="0dp" android:layout_height="90dp" android:layout_columnWeight="1" android:text="🌐 GoOS Website" android:textAllCaps="false" android:textSize="16sp" app:cornerRadius="18dp" android:backgroundTint="#334155" android:textColor="#FFFFFF" />
+
+    </GridLayout>
+
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="GoOS 2.5.1 Android • Stripe Payment Link ready • GoSo Softwares" android:textColor="#9AA6D4" android:textSize="12sp" android:layout_marginTop="20dp" />
+  </LinearLayout>
+</ScrollView>

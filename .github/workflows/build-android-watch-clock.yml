@@ -23,6 +23,8 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
+      - name: Build GoOS app APK
+        run: gradle :goos:assembleDebug
       - name: Build watch APK
         run: gradle :watch:assembleDebug
       - name: Build clock APK
@@ -32,5 +34,6 @@ jobs:
         with:
           name: goos-android-apks
           path: |
+            android/goos/build/outputs/apk/debug/*.apk
             android/watch/build/outputs/apk/debug/*.apk
             android/clock/build/outputs/apk/debug/*.apk
