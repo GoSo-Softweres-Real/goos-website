@@ -11,6 +11,7 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
+using Microsoft.Web.WebView2.Core;
 
 namespace GoOSConsoleApp;
 
@@ -37,6 +38,9 @@ public partial class MainWindow : Window
     private GoSoAccount _account = new();
     private string _currentPage = "Home";
     private string _currentFramePath = "";
+    private string _currentFrameUrl = "";
+    private bool _webReady;
+    private bool _webFailed;
     private TextBox? _chatBox;
     private System.Net.HttpListener? _shareListener;
     private string _shareUrl = "";
@@ -318,32 +322,86 @@ public partial class MainWindow : Window
         if (_currentPage != "Home") ShowHome();
     }
 
-    // ================= iframe =================
-    private void ShowFrame(string path, string title)
+    // ================= iframe (WebView2 Chromium, legacy WebBrowser fallback) =================
+    private async System.Threading.Tasks.Task<bool> EnsureWebAsync()
+    {
+        if (_webReady) return true;
+        if (_webFailed) return false;
+        try
+        {
+            var env = await CoreWebView2Environment.CreateAsync(null, Path.Combine(_dataDir, "webview2"));
+            await EmbeddedWeb.EnsureCoreWebView2Async(env);
+            var core = EmbeddedWeb.CoreWebView2;
+            try { core.Settings.IsStatusBarEnabled = false; } catch { }
+            try { core.Settings.AreDefaultContextMenusEnabled = true; } catch { }
+            core.NewWindowRequested += (_, e) =>
+            {
+                e.Handled = true;
+                try
+                {
+                    if (Uri.TryCreate(e.Uri, UriKind.Absolute, out var u) && (u.Scheme == "http" || u.Scheme == "https"))
+                        Process.Start(new ProcessStartInfo(e.Uri) { UseShellExecute = true });
+                }
+                catch { }
+            };
+            _webReady = true;
+            return true;
+        }
+        catch { _webFailed = true; return false; }
+    }
+
+    private async void ShowFrame(string path, string title)
     {
         try
         {
-            if (string.IsNullOrWhiteSpace(path) || !File.Exists(path)) { MessageBox.Show("Not found: " + path, "GoOS"); return; }
-            _currentFramePath = path;
+            var isUrl = path != null && (path.StartsWith("http://", StringComparison.OrdinalIgnoreCase) || path.StartsWith("https://", StringComparison.OrdinalIgnoreCase));
+            if (string.IsNullOrWhiteSpace(path) || (!isUrl && !File.Exists(path))) { MessageBox.Show("Not found: " + path, "GoOS"); return; }
+            var uri = new Uri(path);
+            _currentFramePath = isUrl ? "" : path;
+            _currentFrameUrl = isUrl ? path : "";
             PageTitle.Text = title;
             PageSubtitle.Text = "Running inside GoOS";
-            FrameTitle.Text = System.IO.Path.GetFileName(path);
+            FrameTitle.Text = isUrl ? uri.Host : System.IO.Path.GetFileName(path);
             ContentScroll.Visibility = Visibility.Collapsed;
             FrameHost.Visibility = Visibility.Visible;
             BackToDashboardBtn.Visibility = Visibility.Visible;
             PopOutBtn.Visibility = Visibility.Visible;
-            EmbeddedBrowser.Visibility = Visibility.Visible;
-            EmbeddedBrowser.Navigate(new Uri(path));
+
+            var useWeb = await EnsureWebAsync();
+            if (useWeb)
+            {
+                EmbeddedBrowser.Visibility = Visibility.Collapsed;
+                EmbeddedWeb.Visibility = Visibility.Visible;
+                EmbeddedWeb.CoreWebView2.Navigate(uri.AbsoluteUri);
+            }
+            else
+            {
+                EmbeddedWeb.Visibility = Visibility.Collapsed;
+                EmbeddedBrowser.Visibility = Visibility.Visible;
+                EmbeddedBrowser.Navigate(uri);
+            }
         }
         catch (Exception ex) { MessageBox.Show("Could not open in iframe: " + ex.Message, "GoOS"); }
     }
 
     private void HideFrame()
     {
-        if (FrameHost.Visibility == Visibility.Visible) { try { EmbeddedBrowser.Navigate("about:blank"); } catch { } }
+        if (FrameHost.Visibility == Visibility.Visible)
+        {
+            if (EmbeddedWeb.Visibility == Visibility.Visible)
+            {
+                try { EmbeddedWeb.CoreWebView2?.Navigate("about:blank"); } catch { }
+            }
+            else
+            {
+                try { EmbeddedBrowser.Navigate("about:blank"); } catch { }
+            }
+        }
         _currentFramePath = "";
+        _currentFrameUrl = "";
         FrameHost.Visibility = Visibility.Collapsed;
         EmbeddedBrowser.Visibility = Visibility.Collapsed;
+        EmbeddedWeb.Visibility = Visibility.Collapsed;
         ContentScroll.Visibility = Visibility.Visible;
         FrameTitle.Text = "";
     }
@@ -351,7 +409,11 @@ public partial class MainWindow : Window
     private void BackToDashboard_Click(object sender, RoutedEventArgs e) { HideFrame(); ShowHome(); }
     private void PopOut_Click(object sender, RoutedEventArgs e)
     {
-        try { if (!string.IsNullOrWhiteSpace(_currentFramePath) && File.Exists(_currentFramePath)) Process.Start(new ProcessStartInfo(_currentFramePath) { UseShellExecute = true }); }
+        try
+        {
+            if (!string.IsNullOrWhiteSpace(_currentFrameUrl)) Process.Start(new ProcessStartInfo(_currentFrameUrl) { UseShellExecute = true });
+            else if (!string.IsNullOrWhiteSpace(_currentFramePath) && File.Exists(_currentFramePath)) Process.Start(new ProcessStartInfo(_currentFramePath) { UseShellExecute = true });
+        }
         catch (Exception ex) { MessageBox.Show(ex.Message); }
     }
 
@@ -405,6 +467,7 @@ public partial class MainWindow : Window
         pins.Children.Add(Tile("Cube Runner 3D", "3D Game", "#107C10", () => LaunchGame(PreinstalledGames()[1]), icon: "▶"));
         pins.Children.Add(Tile("Space Arena 3D", "3D Game", "#107C10", () => LaunchGame(PreinstalledGames()[2]), icon: "▶"));
         pins.Children.Add(Tile("Store", "Install more games", "#107C10", ShowStore, icon: "■"));
+        pins.Children.Add(Tile("YouTube", "Watch in GoOS", "#C4302B", OpenYouTubeApp, icon: "▶"));
         pins.Children.Add(Tile("Tracker / Map", "Console location", "#107C10", () => Tracker_Click(this, new RoutedEventArgs()), icon: "◎"));
         pins.Children.Add(Tile("Voice Chat", "LAN voice chat", "#107C10", ShowVoiceChat, icon: "♪"));
         pins.Children.Add(Tile("Settings", "Console settings", "#107C10", ShowSettings, icon: "⚙"));
@@ -422,6 +485,7 @@ public partial class MainWindow : Window
         grid.Children.Add(Tile("Library", "All games and apps", "#107C10", ShowLibrary, icon: "☰"));
         grid.Children.Add(Tile("Tracker / Map", "Console location", "#107C10", () => Tracker_Click(this, new RoutedEventArgs()), icon: "◎"));
         grid.Children.Add(Tile("Chat", "Text chat", "#107C10", ShowChat, icon: "✉"));
+        grid.Children.Add(Tile("YouTube", "Watch in GoOS", "#C4302B", OpenYouTubeApp, icon: "▶"));
         grid.Children.Add(Tile("Voice Chat", "LAN voice chat", "#107C10", ShowVoiceChat, icon: "♪"));
         grid.Children.Add(Tile("GoSo Account", "Account ID", "#107C10", ShowAccount, icon: "●"));
         ContentPanel.Children.Add(grid);
@@ -476,6 +540,7 @@ public partial class MainWindow : Window
         grid.Children.Add(Tile("Tracker / Map", "Console location + status", "#107C10", () => Tracker_Click(this, new RoutedEventArgs()), icon: "◎"));
         grid.Children.Add(Tile("Store", "Get more games", "#107C10", ShowStore, icon: "■"));
         grid.Children.Add(Tile("Chat", "Text chat", "#107C10", ShowChat, icon: "✉"));
+        grid.Children.Add(Tile("YouTube", "Watch in GoOS", "#C4302B", OpenYouTubeApp, icon: "▶"));
         grid.Children.Add(Tile("Voice Chat", "LAN voice chat", "#107C10", ShowVoiceChat, icon: "♪"));
         grid.Children.Add(Tile("On-Screen Keyboard", "Type with mouse/touch/controller", "#107C10", ToggleOsk, icon: "⌨"));
         grid.Children.Add(Tile("GoSo Account", "Your account ID", "#107C10", ShowAccount, icon: "●"));
@@ -540,6 +605,7 @@ public partial class MainWindow : Window
         ("Settings", "Console settings", ShowSettings),
         ("Tracker / Map", "Console location and status", () => Tracker_Click(this, new RoutedEventArgs())),
         ("Chat", "Text chat", ShowChat),
+        ("YouTube", "Watch YouTube inside GoOS frame", OpenYouTubeApp),
         ("Voice Chat", "LAN voice chat", ShowVoiceChat),
         ("Friends", "Real friends list (starts at 0)", ShowFriends),
         ("GoSo Account", "Account ID", ShowAccount),
@@ -1095,6 +1161,7 @@ public partial class MainWindow : Window
         Check("Store install folder writable", () => { var d = Path.Combine(_root, "games"); Directory.CreateDirectory(d); return Directory.Exists(d); });
         Check("Clipboard available", () => { try { Clipboard.ContainsText(); return true; } catch { return false; } });
         Check("XInput controller library", () => { try { XInputGetState(0, out _); return true; } catch { return false; } });
+        Check("WebView2 runtime (YouTube/modern iframe)", () => { try { return !string.IsNullOrEmpty(CoreWebView2Environment.GetAvailableBrowserVersionString()); } catch { return false; } });
         var msg = string.Join("\n", checks);
         var fails = checks.Count(c => c.StartsWith("[FAIL]"));
         MessageBox.Show(msg + "\n\n" + (checks.Count - fails) + "/" + checks.Count + " passed", fails == 0 ? "Self Test Passed" : "Self Test");
@@ -1321,6 +1388,11 @@ public partial class MainWindow : Window
         if ((buttons & 0x2000) != 0) ControllerBack();   // B
         if ((buttons & 0x4000) != 0) ToggleOsk();        // X
         if ((buttons & 0x8000) != 0) FocusSearch();      // Y
+    }
+
+    private void OpenYouTubeApp()
+    {
+        ShowFrame("https://www.youtube.com/", "YouTube");
     }
 
     // ================= Wi-Fi share =================
