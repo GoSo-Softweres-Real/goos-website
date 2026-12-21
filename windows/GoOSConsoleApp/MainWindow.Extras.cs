@@ -903,8 +903,8 @@ public partial class MainWindow
             {
                 _extras.WalletHistory.Insert(0, new WalletTx { Id = "PL" + DateTime.Now.Ticks, Description = "Stripe Payment Link opened: " + it.Name, Amount = -it.Price, Date = DateTime.Now.ToString("yyyy-MM-dd HH:mm"), Kind = "stripe", Method = "Stripe Payment Link" });
                 SaveExtras();
-                Sys.Open(link);
-                Notify("Stripe Payment Link", "Payment page opened for " + it.Name + ". Complete payment in browser.", "💳", GoSound.Notify);
+                ShowFrame(link, "Stripe Checkout");
+                Notify("Stripe Payment Link", "Payment page opened in GoOS for " + it.Name + ". Complete payment in the Stripe checkout.", "💳", GoSound.Notify);
                 return;
             }
             var api = (_extras.PaymentApiUrl ?? "").Trim().TrimEnd('/');
@@ -934,8 +934,8 @@ public partial class MainWindow
             if (string.IsNullOrWhiteSpace(url)) { MessageBox.Show("No checkout URL returned: " + body, "Stripe Checkout"); return; }
             _extras.WalletHistory.Insert(0, new WalletTx { Id = "CS" + DateTime.Now.Ticks, Description = "Stripe Checkout started: " + it.Name, Amount = -it.Price, Date = DateTime.Now.ToString("yyyy-MM-dd HH:mm"), Kind = "stripe", Method = "Stripe Checkout" });
             SaveExtras();
-            Sys.Open(url);
-            Notify("Stripe Checkout", "Checkout opened in your browser for " + it.Name + ". After payment completes, your Stripe dashboard/webhook can fulfill the item.", "ðŸ’³", GoSound.Notify);
+            ShowFrame(url, "Stripe Checkout");
+            Notify("Stripe Checkout", "Checkout opened in GoOS for " + it.Name + ". After payment completes, your Stripe dashboard/webhook can fulfill the item.", "💳", GoSound.Notify);
         }
         catch (Exception ex)
         {
