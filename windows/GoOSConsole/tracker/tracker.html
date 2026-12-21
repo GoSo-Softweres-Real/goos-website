@@ -1,0 +1,88 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GoOS Tracker - GoSo Softwares</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<style>
+body{margin:0;font-family:Segoe UI,system-ui,sans-serif;background:#0b1115;color:#eaf2f7}
+header{padding:18px 24px;background:#141c22;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #22303a}
+h1{margin:0;font-size:28px} h1 span{color:#7ed7a7}
+.wrap{display:grid;grid-template-columns:360px 1fr;gap:16px;padding:16px}
+.card{background:#141c22;border:1px solid #22303a;border-radius:12px;padding:16px}
+#map{height:72vh;border-radius:12px}
+.pill{display:inline-block;padding:6px 10px;border-radius:999px;font-weight:700}
+.in{background:#16351f;color:#7ed7a7}.out{background:#3a1d1d;color:#ff9a9a}
+.muted{color:#9aa8b3}.row{margin:10px 0}
+button{background:#1a252d;color:#eaf2f7;border:1px solid #2a3a45;padding:10px 14px;border-radius:8px;cursor:pointer;margin-right:8px}
+.small{font-size:12px}
+</style>
+</head>
+<body>
+<header><h1><span>GoOS</span> Tracker</h1><div class="muted">GoSo Softwares • Gaming Console USB • Just Play. Play Anywhere.</div></header>
+<div class="wrap">
+  <div class="card">
+    <h3 style="margin-top:0">Gaming Console USB</h3>
+    <div class="row">Status: <span id="status" class="pill out">CHECKING...</span></div>
+    <div class="row">Device: <strong id="device">GoOS Portable Console</strong></div>
+    <div class="row">Mode: <span class="muted">Portable (No Bootable USB)</span></div>
+    <div class="row">Last seen: <span id="lastSeen" class="muted">-</span></div>
+    <div class="row">Location: <span id="loc" class="muted">Unknown</span></div>
+    <div class="row"><button onclick="refreshStatus()">Refresh</button><button onclick="locateMe()">Update Location</button></div>
+    <p class="muted small" style="margin-top:16px">Auto plug in opens GoOS.exe. Auto plug out closes GoOS.exe. Status is read from <code>status.json</code> on the USB. If last seen is old, the console is likely unplugged.</p>
+    <div id="log" class="muted small"></div>
+  </div>
+  <div class="card"><div id="map"></div></div>
+</div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+let map=L.map('map').setView([39.5,-98.35],4);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(map);
+let marker=L.marker([39.5,-98.35]).addTo(map).bindPopup('GoOS Console last known location').openPopup();
+function setStatus(plugged, stale){
+  const el=document.getElementById('status');
+  if(plugged && !stale){ el.textContent='PLUGGED IN'; el.className='pill in'; }
+  else if(plugged && stale){ el.textContent='PLUGGED OUT (stale)'; el.className='pill out'; }
+  else { el.textContent='PLUGGED OUT'; el.className='pill out'; }
+}
+function loadSavedLoc(){
+  try{ const s=JSON.parse(localStorage.getItem('goos_loc')||'null'); if(s&&s.lat&&s.lon){ applyLoc(s.lat,s.lon,false); } }catch{}
+}
+function applyLoc(lat,lon,save){
+  document.getElementById('loc').textContent=lat.toFixed(5)+', '+lon.toFixed(5);
+  marker.setLatLng([lat,lon]); map.setView([lat,lon],13);
+  if(save) try{ localStorage.setItem('goos_loc', JSON.stringify({lat,lon})); }catch{}
+}
+function refreshStatus(){
+  fetch('status.json?_='+Date.now()).then(r=>r.json()).then(d=>{
+    const lastSeen = d.lastSeen || '';
+    document.getElementById('lastSeen').textContent = lastSeen || '-';
+    let stale=false;
+    if(lastSeen){
+      const t = Date.parse(lastSeen.replace(' ','T'));
+      if(!isNaN(t)) stale = (Date.now()-t) > 15000; // 15s stale = probably unplugged
+    }
+    const plugged = !!d.pluggedIn;
+    setStatus(plugged, stale);
+    if(d.lat!=null && d.lon!=null){ applyLoc(Number(d.lat), Number(d.lon), true); }
+    document.getElementById('log').textContent = 'Last check: ' + new Date().toLocaleTimeString();
+  }).catch(()=>{
+    // if opened locally from USB, file:// fetch may fail in some browsers; show local fallback
+    document.getElementById('status').textContent='PLUGGED IN (local)';
+    document.getElementById('status').className='pill in';
+    document.getElementById('lastSeen').textContent=new Date().toLocaleString();
+    document.getElementById('log').textContent='Could not read status.json (file:// restriction). Showing local state.';
+  });
+}
+function locateMe(){
+  if(!navigator.geolocation){ alert('Geolocation not available'); return; }
+  navigator.geolocation.getCurrentPosition(pos=>{
+    applyLoc(pos.coords.latitude,pos.coords.longitude,true);
+    document.getElementById('lastSeen').textContent=new Date().toLocaleString();
+    // try to write back by downloading? no - static page. Just show/save locally.
+  }, err=>alert('Location error: '+err.message), {enableHighAccuracy:true,timeout:8000});
+}
+loadSavedLoc(); refreshStatus(); setInterval(refreshStatus, 5000);
+</script>
+</body>
+</html>
