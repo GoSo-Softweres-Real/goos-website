@@ -79,15 +79,10 @@ public partial class MainWindow : Window
 
     private void EnsureDefaults()
     {
+        // No fake friends. Users add real people.
         if (_friends.Count == 0)
         {
-            _friends.AddRange(new[]
-            {
-                new FriendItem{ Name="Alex", Status="Online", Note="Playing Neon Drift" },
-                new FriendItem{ Name="Riley", Status="Online", Note="In Party Chat" },
-                new FriendItem{ Name="Jordan", Status="Offline", Note="Last seen 2h ago" },
-                new FriendItem{ Name="Sam", Status="Offline", Note="Last seen yesterday" },
-            });
+            // keep empty by default
             SaveJson(_friendsFile, _friends);
         }
         if (_library.Count == 0)
@@ -108,8 +103,7 @@ public partial class MainWindow : Window
         }
         if (_chat.Count == 0)
         {
-            _chat.Add(new ChatMessage { From = "System", Text = "Welcome to GoOS Chat. Just Play. Play Anywhere.", Time = DateTime.Now.ToString("HH:mm") });
-            _chat.Add(new ChatMessage { From = "Alex", Text = "GG! Ready to squad up?", Time = DateTime.Now.ToString("HH:mm") });
+            _chat.Add(new ChatMessage { From = "System", Text = "Welcome to GoOS Chat. Add real friends and play together. Just Play. Play Anywhere.", Time = DateTime.Now.ToString("HH:mm") });
             SaveJson(_chatFile, _chat);
         }
         RefreshFriends();
@@ -134,6 +128,7 @@ public partial class MainWindow : Window
 
     private void SetPage(string title, string subtitle)
     {
+        HideFrame();
         _currentPage = title;
         PageTitle.Text = title;
         PageSubtitle.Text = subtitle;
@@ -232,34 +227,50 @@ public partial class MainWindow : Window
 
     private void ShowFriends()
     {
-        SetPage("Friends", "Add friends, see online/offline status, and party up");
-        var addRow = new WrapPanel { Margin = new Thickness(0, 0, 0, 10) };
-        var nameBox = new TextBox { Width = 220, Height = 36, Margin = new Thickness(0, 0, 8, 8), VerticalContentAlignment = VerticalAlignment.Center };
+        SetPage("Friends", "Add real friends (people you know) - no fake/demo accounts");
+        var addCard = new Border { Background = Brush("#1E2832"), CornerRadius = new CornerRadius(10), Padding = new Thickness(14), Margin = new Thickness(0,0,0,12) };
+        var addSp = new StackPanel();
+        addSp.Children.Add(new TextBlock { Text = "Add a real friend", Foreground = Brush("#F2F2F2"), FontSize = 18, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0,0,0,8) });
+        var addRow = new WrapPanel();
+        var nameBox = new TextBox { Width = 180, Height = 36, Margin = new Thickness(0, 0, 8, 8), VerticalContentAlignment = VerticalAlignment.Center };
+        var contactBox = new TextBox { Width = 260, Height = 36, Margin = new Thickness(0, 0, 8, 8), VerticalContentAlignment = VerticalAlignment.Center };
         var statusBox = new ComboBox { Width = 140, Height = 36, Margin = new Thickness(0, 0, 8, 8) };
-        statusBox.Items.Add("Online"); statusBox.Items.Add("Offline"); statusBox.SelectedIndex = 0;
-        addRow.Children.Add(nameBox);
-        addRow.Children.Add(statusBox);
-        addRow.Children.Add(ActionButton("Add Friend", (_, _) =>
+        statusBox.Items.Add("Online"); statusBox.Items.Add("Offline"); statusBox.SelectedIndex = 1;
+        addRow.Children.Add(new StackPanel { Margin=new Thickness(0,0,8,0), Children = { new TextBlock{Text="Name", Foreground=Brush("#A8B3BD"), Margin=new Thickness(0,0,0,4)}, nameBox } });
+        addRow.Children.Add(new StackPanel { Margin=new Thickness(0,0,8,0), Children = { new TextBlock{Text="Contact (email/Discord/phone)", Foreground=Brush("#A8B3BD"), Margin=new Thickness(0,0,0,4)}, contactBox } });
+        addRow.Children.Add(new StackPanel { Margin=new Thickness(0,0,8,0), Children = { new TextBlock{Text="Status", Foreground=Brush("#A8B3BD"), Margin=new Thickness(0,0,0,4)}, statusBox } });
+        addSp.Children.Add(addRow);
+        addSp.Children.Add(ActionButton("Add Real Friend", (_, _) =>
         {
             var name = nameBox.Text.Trim();
-            if (string.IsNullOrWhiteSpace(name)) { MessageBox.Show("Enter a friend name."); return; }
+            var contact = contactBox.Text.Trim();
+            if (string.IsNullOrWhiteSpace(name)) { MessageBox.Show("Enter your friend's real name."); return; }
             if (_friends.Any(f => f.Name.Equals(name, StringComparison.OrdinalIgnoreCase))) { MessageBox.Show("Friend already exists."); return; }
-            _friends.Add(new FriendItem { Name = name, Status = statusBox.Text, Note = statusBox.Text == "Online" ? "Ready to play" : "Offline" });
+            _friends.Add(new FriendItem { Name = name, Status = statusBox.Text, Note = string.IsNullOrWhiteSpace(contact) ? "Real friend" : contact, Contact = contact });
             SaveJson(_friendsFile, _friends);
             RefreshFriends();
             ShowFriends();
         }, "#107C10"));
-        ContentPanel.Children.Add(addRow);
+        addCard.Child = addSp;
+        ContentPanel.Children.Add(addCard);
+
+        if (_friends.Count == 0)
+        {
+            ContentPanel.Children.Add(new TextBlock { Text = "No friends added yet. Add real people you know using the form above.", Foreground = Brush("#A8B3BD"), FontSize = 15, Margin = new Thickness(4,8,0,0) });
+            return;
+        }
 
         foreach (var f in _friends.ToList())
         {
             var border = new Border { Background = Brush("#1E2832"), CornerRadius = new CornerRadius(10), Padding = new Thickness(12), Margin = new Thickness(0, 0, 0, 8) };
             var sp = new StackPanel();
             sp.Children.Add(new TextBlock { Text = $"{(f.Status=="Online"?"●":"○")} {f.Name}", Foreground = f.Status=="Online"?Brush("#6CCB5F"):Brush("#A8B3BD"), FontSize = 18, FontWeight = FontWeights.SemiBold });
-            sp.Children.Add(new TextBlock { Text = $"{f.Status} • {f.Note}", Foreground = Brush("#A8B3BD"), Margin = new Thickness(0, 4, 0, 8) });
+            var contact = string.IsNullOrWhiteSpace(f.Contact) ? f.Note : f.Contact;
+            sp.Children.Add(new TextBlock { Text = $"{f.Status} • {contact}", Foreground = Brush("#A8B3BD"), Margin = new Thickness(0, 4, 0, 8) });
             var row = new WrapPanel();
-            row.Children.Add(ActionButton("Toggle Online/Offline", (_, _) => { f.Status = f.Status == "Online" ? "Offline" : "Online"; f.Note = f.Status=="Online"?"Ready to play":"Last seen just now"; SaveJson(_friendsFile, _friends); RefreshFriends(); ShowFriends(); }));
-            row.Children.Add(ActionButton("Invite to Party", (_, _) => { _chat.Add(new ChatMessage{From="System",Text=$"Invited {f.Name} to party.",Time=DateTime.Now.ToString("HH:mm")}); SaveJson(_chatFile,_chat); MessageBox.Show($"Invite sent to {f.Name}."); }));
+            row.Children.Add(ActionButton("Set Online/Offline", (_, _) => { f.Status = f.Status == "Online" ? "Offline" : "Online"; SaveJson(_friendsFile, _friends); RefreshFriends(); ShowFriends(); }));
+            row.Children.Add(ActionButton("Message", (_, _) => { ChatInput.Text = $"@{f.Name} "; ShowChat(); }));
+            row.Children.Add(ActionButton("Copy Contact", (_, _) => { try { Clipboard.SetText(string.IsNullOrWhiteSpace(f.Contact)?f.Name:f.Contact); MessageBox.Show("Copied."); } catch {} }));
             row.Children.Add(ActionButton("Remove", (_, _) => { _friends.Remove(f); SaveJson(_friendsFile, _friends); RefreshFriends(); ShowFriends(); }));
             sp.Children.Add(row);
             border.Child = sp;
@@ -351,6 +362,55 @@ public partial class MainWindow : Window
         MessageBox.Show(msg + $"\n\n{checks.Count - fails}/{checks.Count} passed", fails == 0 ? "Self Test Passed" : "Self Test");
     }
 
+    private string _currentFramePath = "";
+
+    private void ShowFrame(string path, string title)
+    {
+        try
+        {
+            if (string.IsNullOrWhiteSpace(path) || !File.Exists(path))
+            {
+                MessageBox.Show($"Not found:\n{path}", "GoOS");
+                return;
+            }
+            _currentFramePath = path;
+            PageTitle.Text = title;
+            PageSubtitle.Text = "Running inside GoOS (iframe view)";
+            FrameTitle.Text = Path.GetFileName(path);
+            ContentScroll.Visibility = Visibility.Collapsed;
+            FrameHost.Visibility = Visibility.Visible;
+            BackToDashboardBtn.Visibility = Visibility.Visible;
+            PopOutBtn.Visibility = Visibility.Visible;
+            EmbeddedBrowser.Navigate(new Uri(path));
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show("Could not open in iframe: " + ex.Message, "GoOS");
+        }
+    }
+
+    private void HideFrame()
+    {
+        try { EmbeddedBrowser.Navigate("about:blank"); } catch { }
+        _currentFramePath = "";
+        FrameHost.Visibility = Visibility.Collapsed;
+        ContentScroll.Visibility = Visibility.Visible;
+        BackToDashboardBtn.Visibility = Visibility.Collapsed;
+        PopOutBtn.Visibility = Visibility.Collapsed;
+        FrameTitle.Text = "";
+    }
+
+    private void BackToDashboard_Click(object sender, RoutedEventArgs e)
+    {
+        HideFrame();
+        ShowHome();
+    }
+
+    private void PopOut_Click(object sender, RoutedEventArgs e)
+    {
+        try { if (!string.IsNullOrWhiteSpace(_currentFramePath) && File.Exists(_currentFramePath)) Process.Start(new ProcessStartInfo(_currentFramePath) { UseShellExecute = true }); } catch (Exception ex) { MessageBox.Show(ex.Message); }
+    }
+
     private void LaunchGame(GameItem g)
     {
         try
@@ -360,8 +420,17 @@ public partial class MainWindow : Window
                 MessageBox.Show($"Game not found:\n{g.Path}\n\nIf this is a preinstalled game, make sure the games folder is on the USB.", "GoOS");
                 return;
             }
-            var psi = new ProcessStartInfo(g.Path) { UseShellExecute = true, WorkingDirectory = Path.GetDirectoryName(g.Path) ?? _root };
-            Process.Start(psi);
+            var ext = Path.GetExtension(g.Path).ToLowerInvariant();
+            if (ext == ".html" || ext == ".htm")
+            {
+                ShowFrame(g.Path, g.Name);
+            }
+            else
+            {
+                // Non-HTML games/apps launch normally
+                var psi = new ProcessStartInfo(g.Path) { UseShellExecute = true, WorkingDirectory = Path.GetDirectoryName(g.Path) ?? _root };
+                Process.Start(psi);
+            }
             _chat.Add(new ChatMessage { From = "System", Text = $"Launched {g.Name}.", Time = DateTime.Now.ToString("HH:mm") });
             SaveJson(_chatFile, _chat);
         }
@@ -442,7 +511,7 @@ public partial class MainWindow : Window
     private void Tracker_Click(object sender, RoutedEventArgs e)
     {
         var p = Path.Combine(_root, "tracker", "tracker.html");
-        if (File.Exists(p)) Process.Start(new ProcessStartInfo(p) { UseShellExecute = true });
+        if (File.Exists(p)) ShowFrame(p, "Tracker / Map");
         else MessageBox.Show("Tracker not found on USB. Expected: tracker\\tracker.html");
     }
     private void Exit_Click(object sender, RoutedEventArgs e) => Close();
@@ -452,18 +521,10 @@ public partial class MainWindow : Window
         var text = ChatInput.Text.Trim();
         if (string.IsNullOrWhiteSpace(text)) return;
         _chat.Add(new ChatMessage { From = "You", Text = text, Time = DateTime.Now.ToString("HH:mm") });
-        // simple auto-reply from an online friend for demo
-        var online = _friends.FirstOrDefault(f => f.Status == "Online");
-        if (online != null)
-        {
-            var reply = MakeReply(text);
-            _chat.Add(new ChatMessage { From = online.Name, Text = reply, Time = DateTime.Now.ToString("HH:mm") });
-        }
         SaveJson(_chatFile, _chat);
         ChatInput.Text = "";
         RefreshFriends();
-        if (_currentPage == "Chat & Party" || _currentPage == "Home") ShowChat();
-        else ShowChat();
+        ShowChat();
     }
 
     private static string MakeReply(string input)
@@ -492,6 +553,7 @@ public class FriendItem
     public string Name { get; set; } = "";
     public string Status { get; set; } = "Offline";
     public string Note { get; set; } = "";
+    public string Contact { get; set; } = "";
 }
 
 public class ChatMessage

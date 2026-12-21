@@ -22,37 +22,50 @@
         <TextBlock Text="  Game Mode" FontSize="20" Foreground="#A8B3BD" VerticalAlignment="Bottom" Margin="0,0,0,8"/>
       </StackPanel>
       <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" HorizontalAlignment="Right">
-        <TextBlock x:Name="NetStatus" Text="● Online" Foreground="#6CCB5F" Margin="0,0,16,0" VerticalAlignment="Center"/>
+        <TextBlock x:Name="NetStatus" Text="Online" Foreground="#6CCB5F" Margin="0,0,16,0" VerticalAlignment="Center"/>
         <TextBlock x:Name="ClockText" Text="" Foreground="#F2F2F2" FontSize="16" VerticalAlignment="Center"/>
       </StackPanel>
     </DockPanel>
 
     <StackPanel Grid.Row="1" Grid.Column="0" Margin="0,0,18,0">
       <TextBlock Text="MENU" Foreground="#6CCB5F" FontWeight="Bold" Margin="4,0,0,10"/>
-      <Button Content="🏠  Home" Click="Home_Click"/>
-      <Button Content="🎮  Library" Click="Library_Click"/>
-      <Button Content="🕹️  Preinstalled Games" Click="Preinstalled_Click"/>
-      <Button Content="👥  Friends" Click="Friends_Click"/>
-      <Button Content="💬  Chat" Click="Chat_Click"/>
-      <Button Content="🛒  Store" Click="Store_Click"/>
-      <Button Content="⚙️  Settings" Click="Settings_Click"/>
-      <Button Content="🗺️  Tracker/Map" Click="Tracker_Click"/>
-      <Button Content="⏻  Exit to Desktop" Click="Exit_Click"/>
+      <Button Content="Home" Click="Home_Click"/>
+      <Button Content="Library" Click="Library_Click"/>
+      <Button Content="Preinstalled Games" Click="Preinstalled_Click"/>
+      <Button Content="Friends" Click="Friends_Click"/>
+      <Button Content="Chat" Click="Chat_Click"/>
+      <Button Content="Store" Click="Store_Click"/>
+      <Button Content="Settings" Click="Settings_Click"/>
+      <Button Content="Tracker / Map" Click="Tracker_Click"/>
+      <Button Content="Exit to Desktop" Click="Exit_Click"/>
     </StackPanel>
 
     <Border Grid.Row="1" Grid.Column="1" Background="#171D24" CornerRadius="14" Padding="20" Margin="0,0,18,0">
       <Grid>
         <Grid.RowDefinitions>
           <RowDefinition Height="Auto"/>
+          <RowDefinition Height="Auto"/>
           <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
-        <StackPanel Grid.Row="0" Margin="0,0,0,14">
+        <StackPanel Grid.Row="0" Margin="0,0,0,8">
           <TextBlock x:Name="PageTitle" Text="Home" FontSize="30" FontWeight="Bold" Foreground="#F2F2F2"/>
           <TextBlock x:Name="PageSubtitle" Text="Xbox-style + Steam Deck-style dashboard by GoSo Softwares" FontSize="13" Foreground="#A8B3BD" Margin="0,4,0,0"/>
         </StackPanel>
-        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
-          <StackPanel x:Name="ContentPanel"/>
-        </ScrollViewer>
+        <DockPanel Grid.Row="1" Margin="0,0,0,8">
+          <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
+            <Button x:Name="BackToDashboardBtn" Content="Back to Dashboard" Click="BackToDashboard_Click" Visibility="Collapsed" Margin="0,0,8,0"/>
+            <Button x:Name="PopOutBtn" Content="Pop Out" Click="PopOut_Click" Visibility="Collapsed" Margin="0,0,8,0"/>
+            <TextBlock x:Name="FrameTitle" Text="" Foreground="#A8B3BD" VerticalAlignment="Center"/>
+          </StackPanel>
+        </DockPanel>
+        <Grid Grid.Row="2">
+          <ScrollViewer x:Name="ContentScroll" VerticalScrollBarVisibility="Auto">
+            <StackPanel x:Name="ContentPanel"/>
+          </ScrollViewer>
+          <Border x:Name="FrameHost" Background="#0B1115" CornerRadius="10" Visibility="Collapsed">
+            <WebBrowser x:Name="EmbeddedBrowser"/>
+          </Border>
+        </Grid>
       </Grid>
     </Border>
 
@@ -75,6 +88,6 @@
     </Border>
 
     <TextBlock Grid.Row="2" Grid.ColumnSpan="3" Margin="0,12,0,0" Foreground="#A8B3BD"
-               Text="A/Enter: Select   Esc: Exit   Auto plug-in opens GoOS   Auto plug-out closes GoOS   Just Play. Play Anywhere."/>
+               Text="Esc: Exit   Games/Tracker open in iframe   Auto plug-in opens GoOS   Auto plug-out closes GoOS   Just Play. Play Anywhere."/>
   </Grid>
 </Window>
