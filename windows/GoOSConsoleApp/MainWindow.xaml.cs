@@ -10,6 +10,7 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using Microsoft.Web.WebView2.Core;
 
@@ -191,11 +192,42 @@ public partial class MainWindow : Window
         UserTileText.Text = n.Length >= 2 ? n.Substring(0, 2).ToUpperInvariant() : n.ToUpperInvariant();
     }
 
+    private static readonly (string From, string To)[] TileGradients = new[]
+    {
+        ("#1E3A8A", "#3B82F6"), // dark blue -> light blue
+        ("#312E81", "#60A5FA"), // indigo -> sky blue
+        ("#3B1D8F", "#8B5CF6"), // dark purple -> light purple
+        ("#4C1D95", "#A78BFA"), // deep purple -> lavender
+        ("#1E40AF", "#6366F1"), // dark blue -> blue-violet
+        ("#5B21B6", "#38BDF8"), // dark purple -> light blue
+        ("#2E1065", "#7C3AED"), // violet night -> purple
+        ("#1D4ED8", "#A5B4FC")  // blue -> light periwinkle
+    };
+
+    private static Brush TileBrush(string title, string bg)
+    {
+        if (!string.Equals(bg, "#5566F0", StringComparison.OrdinalIgnoreCase)) return Brush(bg);
+        int h = 0;
+        foreach (char ch in title ?? "") h = unchecked(h * 31 + ch) & 0x7FFFFFFF;
+        var pair = TileGradients[h % TileGradients.Length];
+        var b = new LinearGradientBrush
+        {
+            StartPoint = new Point(0, 0), EndPoint = new Point(1, 1),
+            GradientStops = new GradientStopCollection
+            {
+                new GradientStop((Color)ColorConverter.ConvertFromString(pair.From), 0.0),
+                new GradientStop((Color)ColorConverter.ConvertFromString(pair.To), 1.0)
+            }
+        };
+        b.Freeze();
+        return b;
+    }
+
     private Border Tile(string title, string subtitle, string bg, Action onClick, double w = 224, double h = 152, string icon = "", double fontSize = 20)
     {
         var border = new Border
         {
-            Width = w, Height = h, Background = Brush(bg), CornerRadius = new CornerRadius(0),
+            Width = w, Height = h, Background = TileBrush(title, bg), CornerRadius = new CornerRadius(0),
             Margin = new Thickness(0, 0, 10, 10), Cursor = Cursors.Hand, Padding = new Thickness(16),
             Focusable = true, FocusVisualStyle = null, Tag = onClick,
             BorderBrush = Brushes.Transparent, BorderThickness = new Thickness(3)
@@ -220,7 +252,7 @@ public partial class MainWindow : Window
         grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         if (!string.IsNullOrEmpty(icon))
         {
-            grid.Children.Add(new TextBlock { Text = icon, Foreground = Brush("#FFFFFF"), FontSize = 34, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Left, Opacity = 0.95 });
+            grid.Children.Add(new TextBlock { Text = icon, Foreground = Brush("#FFFFFF"), FontSize = 34, FontFamily = new FontFamily("Segoe UI Emoji"), VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Left, Opacity = 0.95 });
         }
         var bottom = new StackPanel { VerticalAlignment = VerticalAlignment.Bottom };
         bottom.Children.Add(new TextBlock { Text = title, Foreground = Brush("#FFFFFF"), FontSize = fontSize, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap });
@@ -263,7 +295,7 @@ public partial class MainWindow : Window
 
     private void AddSection(string title)
     {
-        ContentPanel.Children.Add(new TextBlock { Text = title, FontSize = 19, FontWeight = FontWeights.SemiBold, Foreground = Brush("#F2F2F2"), Margin = new Thickness(0, 6, 0, 10) });
+        ContentPanel.Children.Add(new TextBlock { Text = title, FontSize = 19, FontWeight = FontWeights.SemiBold, Foreground = Brush("#EEF2FF"), Margin = new Thickness(0, 6, 0, 10) });
     }
 
     private WrapPanel TileGrid() => new() { Orientation = Orientation.Horizontal };
@@ -454,23 +486,26 @@ public partial class MainWindow : Window
 
     private void ShowHome(bool focusFirst = true)
     {
-        SetPage("Home", "Xbox-style dashboard - GoSo Softwares - Just Play. Play Anywhere.", focusFirst);
+        SetPage("Home", "GoOS dashboard - GoSo Softwares - Just Play. Play Anywhere.", focusFirst);
+        ContentPanel.Children.Add(BuildHeroBanner());
         var grid = TileGrid();
 
-        grid.Children.Add(Tile("Neon Drift 3D", "FEATURED - PLAY NOW", "#1B5E20", () => LaunchGame(PreinstalledGames()[0]), 462, 220, "▶", 28));
-        grid.Children.Add(Tile("Space Arena 3D", "Featured 3D game", "#0D3B66", () => LaunchGame(PreinstalledGames()[2]), 462, 220, "★", 28));
+        grid.Children.Add(Tile("Neon Drift 3D", "FEATURED - PLAY NOW", "#1E3A8A", () => LaunchGame(PreinstalledGames()[0]), 462, 200, "🏎", 28));
+        grid.Children.Add(Tile("Space Arena 3D", "Featured 3D game", "#4C1D95", () => LaunchGame(PreinstalledGames()[2]), 462, 200, "🚀", 28));
         ContentPanel.Children.Add(grid);
 
         AddSection("Pins");
         var pins = TileGrid();
-        pins.Children.Add(Tile("Neon Drift 3D", "3D Game", "#107C10", () => LaunchGame(PreinstalledGames()[0]), icon: "▶"));
-        pins.Children.Add(Tile("Cube Runner 3D", "3D Game", "#107C10", () => LaunchGame(PreinstalledGames()[1]), icon: "▶"));
-        pins.Children.Add(Tile("Space Arena 3D", "3D Game", "#107C10", () => LaunchGame(PreinstalledGames()[2]), icon: "▶"));
-        pins.Children.Add(Tile("Store", "Install more games", "#107C10", ShowStore, icon: "■"));
-        pins.Children.Add(Tile("YouTube", "Watch in GoOS", "#C4302B", OpenYouTubeApp, icon: "▶"));
-        pins.Children.Add(Tile("Tracker / Map", "Console location", "#107C10", () => Tracker_Click(this, new RoutedEventArgs()), icon: "◎"));
-        pins.Children.Add(Tile("Voice Chat", "LAN voice chat", "#107C10", ShowVoiceChat, icon: "♪"));
-        pins.Children.Add(Tile("Settings", "Console settings", "#107C10", ShowSettings, icon: "⚙"));
+        pins.Children.Add(Tile("Neon Drift 3D", "3D Game", "#5566F0", () => LaunchGame(PreinstalledGames()[0]), icon: "🏎"));
+        pins.Children.Add(Tile("Cube Runner 3D", "3D Game", "#5566F0", () => LaunchGame(PreinstalledGames()[1]), icon: "🏃"));
+        pins.Children.Add(Tile("Space Arena 3D", "3D Game", "#5566F0", () => LaunchGame(PreinstalledGames()[2]), icon: "🚀"));
+        pins.Children.Add(Tile("Store", "Install more games", "#5566F0", ShowStore, icon: "🛒"));
+        pins.Children.Add(Tile("YouTube", "Watch in GoOS", "#5B21B6", OpenYouTubeApp, icon: "📺"));
+        pins.Children.Add(Tile("Google Chrome", "Open Chrome browser", "#2563EB", OpenChromeApp, icon: "🌐"));
+        pins.Children.Add(Tile("ChatGPT", "AI chat in GoOS frame", "#7C3AED", OpenChatGptApp, icon: "🤖"));
+        pins.Children.Add(Tile("Tracker / Map", "Console location", "#5566F0", () => Tracker_Click(this, new RoutedEventArgs()), icon: "📍"));
+        pins.Children.Add(Tile("Voice Chat", "LAN voice chat", "#5566F0", ShowVoiceChat, icon: "🎙"));
+        pins.Children.Add(Tile("Settings", "Console settings", "#5566F0", ShowSettings, icon: "⚙"));
         ContentPanel.Children.Add(pins);
     }
 
@@ -478,16 +513,18 @@ public partial class MainWindow : Window
     {
         SetPage("Pins", "Your pinned games and apps");
         var grid = TileGrid();
-        grid.Children.Add(Tile("Neon Drift 3D", "3D Game", "#107C10", () => LaunchGame(PreinstalledGames()[0]), icon: "▶"));
-        grid.Children.Add(Tile("Cube Runner 3D", "3D Game", "#107C10", () => LaunchGame(PreinstalledGames()[1]), icon: "▶"));
-        grid.Children.Add(Tile("Space Arena 3D", "3D Game", "#107C10", () => LaunchGame(PreinstalledGames()[2]), icon: "▶"));
-        grid.Children.Add(Tile("Store", "Install more games", "#107C10", ShowStore, icon: "■"));
-        grid.Children.Add(Tile("Library", "All games and apps", "#107C10", ShowLibrary, icon: "☰"));
-        grid.Children.Add(Tile("Tracker / Map", "Console location", "#107C10", () => Tracker_Click(this, new RoutedEventArgs()), icon: "◎"));
-        grid.Children.Add(Tile("Chat", "Text chat", "#107C10", ShowChat, icon: "✉"));
-        grid.Children.Add(Tile("YouTube", "Watch in GoOS", "#C4302B", OpenYouTubeApp, icon: "▶"));
-        grid.Children.Add(Tile("Voice Chat", "LAN voice chat", "#107C10", ShowVoiceChat, icon: "♪"));
-        grid.Children.Add(Tile("GoSo Account", "Account ID", "#107C10", ShowAccount, icon: "●"));
+        grid.Children.Add(Tile("Neon Drift 3D", "3D Game", "#5566F0", () => LaunchGame(PreinstalledGames()[0]), icon: "🏎"));
+        grid.Children.Add(Tile("Cube Runner 3D", "3D Game", "#5566F0", () => LaunchGame(PreinstalledGames()[1]), icon: "🏃"));
+        grid.Children.Add(Tile("Space Arena 3D", "3D Game", "#5566F0", () => LaunchGame(PreinstalledGames()[2]), icon: "🚀"));
+        grid.Children.Add(Tile("Store", "Install more games", "#5566F0", ShowStore, icon: "🛒"));
+        grid.Children.Add(Tile("Library", "All games and apps", "#5566F0", ShowLibrary, icon: "📚"));
+        grid.Children.Add(Tile("YouTube", "Watch in GoOS", "#5B21B6", OpenYouTubeApp, icon: "📺"));
+        grid.Children.Add(Tile("Google Chrome", "Open Chrome browser", "#2563EB", OpenChromeApp, icon: "🌐"));
+        grid.Children.Add(Tile("ChatGPT", "AI chat in GoOS frame", "#7C3AED", OpenChatGptApp, icon: "🤖"));
+        grid.Children.Add(Tile("Tracker / Map", "Console location", "#5566F0", () => Tracker_Click(this, new RoutedEventArgs()), icon: "📍"));
+        grid.Children.Add(Tile("Chat", "Text chat", "#5566F0", ShowChat, icon: "💬"));
+        grid.Children.Add(Tile("Voice Chat", "LAN voice chat", "#5566F0", ShowVoiceChat, icon: "🎙"));
+        grid.Children.Add(Tile("GoSo Account", "Account ID", "#5566F0", ShowAccount, icon: "👤"));
         ContentPanel.Children.Add(grid);
     }
 
@@ -496,10 +533,10 @@ public partial class MainWindow : Window
         SetPage("Games", "Preinstalled 3D games");
         var grid = TileGrid();
         foreach (var g in PreinstalledGames())
-            grid.Children.Add(Tile(g.Name, g.Description, "#107C10", () => LaunchGame(g), 360, 200, "▶", 24));
+            grid.Children.Add(Tile(g.Name, g.Description, "#5566F0", () => LaunchGame(g), 360, 200, g.Name.Contains("Neon") ? "🏎" : g.Name.Contains("Cube") ? "🏃" : "🚀", 24));
         ContentPanel.Children.Add(grid);
         var btn = new WrapPanel();
-        btn.Children.Add(ActionButton("Open Library", (_, _) => ShowLibrary(), "#107C10"));
+        btn.Children.Add(ActionButton("Open Library", (_, _) => ShowLibrary(), "#5566F0"));
         btn.Children.Add(ActionButton("Open Store", (_, _) => ShowStore()));
         ContentPanel.Children.Add(btn);
     }
@@ -508,7 +545,7 @@ public partial class MainWindow : Window
     {
         SetPage("Library", "Your games and apps");
         var row = new WrapPanel { Margin = new Thickness(0, 0, 0, 12) };
-        row.Children.Add(ActionButton("Add Game/App", (_, _) => AddGame(), "#107C10"));
+        row.Children.Add(ActionButton("Add Game/App", (_, _) => AddGame(), "#5566F0"));
         row.Children.Add(ActionButton("Scan USB for Games", (_, _) => ScanGames()));
         row.Children.Add(ActionButton("Open Games Folder", (_, _) => OpenFolder(Path.Combine(_root, "games"))));
         ContentPanel.Children.Add(row);
@@ -518,12 +555,12 @@ public partial class MainWindow : Window
 
     private Border GameCard(GameItem g)
     {
-        var border = new Border { Background = Brush("#1A1A1A"), CornerRadius = new CornerRadius(0), Padding = new Thickness(16), Margin = new Thickness(0, 0, 0, 8) };
+        var border = new Border { Background = Brush("#121A36"), CornerRadius = new CornerRadius(0), Padding = new Thickness(16), Margin = new Thickness(0, 0, 0, 8) };
         var sp = new StackPanel();
-        sp.Children.Add(new TextBlock { Text = g.Name, FontSize = 20, FontWeight = FontWeights.SemiBold, Foreground = Brush("#F2F2F2") });
-        sp.Children.Add(new TextBlock { Text = g.Kind + " - " + g.Description, Foreground = Brush("#9A9A9A"), Margin = new Thickness(0, 4, 0, 10), TextWrapping = TextWrapping.Wrap });
+        sp.Children.Add(new TextBlock { Text = g.Name, FontSize = 20, FontWeight = FontWeights.SemiBold, Foreground = Brush("#EEF2FF") });
+        sp.Children.Add(new TextBlock { Text = g.Kind + " - " + g.Description, Foreground = Brush("#A3AEE0"), Margin = new Thickness(0, 4, 0, 10), TextWrapping = TextWrapping.Wrap });
         var row = new WrapPanel();
-        row.Children.Add(ActionButton("Play", (_, _) => LaunchGame(g), "#107C10"));
+        row.Children.Add(ActionButton("Play", (_, _) => LaunchGame(g), "#5566F0"));
         row.Children.Add(ActionButton("Share over Wi-Fi", (_, _) => ShareGameOverWifi(g)));
         row.Children.Add(ActionButton("Details", (_, _) => MessageBox.Show(g.Name + "\n\n" + g.Description + "\n\nPath: " + g.Path, "GoOS")));
         if (g.Kind != "Preinstalled 3D")
@@ -537,15 +574,18 @@ public partial class MainWindow : Window
     {
         SetPage("Apps", "GoOS apps");
         var grid = TileGrid();
-        grid.Children.Add(Tile("Tracker / Map", "Console location + status", "#107C10", () => Tracker_Click(this, new RoutedEventArgs()), icon: "◎"));
-        grid.Children.Add(Tile("Store", "Get more games", "#107C10", ShowStore, icon: "■"));
-        grid.Children.Add(Tile("Chat", "Text chat", "#107C10", ShowChat, icon: "✉"));
-        grid.Children.Add(Tile("YouTube", "Watch in GoOS", "#C4302B", OpenYouTubeApp, icon: "▶"));
-        grid.Children.Add(Tile("Voice Chat", "LAN voice chat", "#107C10", ShowVoiceChat, icon: "♪"));
-        grid.Children.Add(Tile("On-Screen Keyboard", "Type with mouse/touch/controller", "#107C10", ToggleOsk, icon: "⌨"));
-        grid.Children.Add(Tile("GoSo Account", "Your account ID", "#107C10", ShowAccount, icon: "●"));
-        grid.Children.Add(Tile("Friends", "Real friends list", "#107C10", ShowFriends, icon: "☰"));
-        grid.Children.Add(Tile("Settings", "Console settings", "#107C10", ShowSettings, icon: "⚙"));
+        grid.Children.Add(Tile("YouTube", "Watch in GoOS", "#5B21B6", OpenYouTubeApp, icon: "📺"));
+        grid.Children.Add(Tile("Google Chrome", "Open Chrome browser", "#2563EB", OpenChromeApp, icon: "🌐"));
+        grid.Children.Add(Tile("ChatGPT", "AI chat in GoOS frame", "#7C3AED", OpenChatGptApp, icon: "🤖"));
+        grid.Children.Add(Tile("Tracker / Map", "Console location + status", "#5566F0", () => Tracker_Click(this, new RoutedEventArgs()), icon: "📍"));
+        grid.Children.Add(Tile("Store", "Get more games", "#5566F0", ShowStore, icon: "🛒"));
+        grid.Children.Add(Tile("Library", "All games and apps", "#5566F0", ShowLibrary, icon: "📚"));
+        grid.Children.Add(Tile("Chat", "Text chat", "#5566F0", ShowChat, icon: "💬"));
+        grid.Children.Add(Tile("Voice Chat", "LAN voice chat", "#5566F0", ShowVoiceChat, icon: "🎙"));
+        grid.Children.Add(Tile("On-Screen Keyboard", "Type with mouse/touch/controller", "#5566F0", ToggleOsk, icon: "⌨"));
+        grid.Children.Add(Tile("GoSo Account", "Your account ID", "#5566F0", ShowAccount, icon: "👤"));
+        grid.Children.Add(Tile("Friends", "Real friends list", "#5566F0", ShowFriends, icon: "👥"));
+        grid.Children.Add(Tile("Settings", "Console settings", "#5566F0", ShowSettings, icon: "⚙"));
         ContentPanel.Children.Add(grid);
     }
 
@@ -553,8 +593,8 @@ public partial class MainWindow : Window
     {
         SetPage("Music", "Music and audio");
         var grid = TileGrid();
-        grid.Children.Add(Tile("Voice Chat", _voice.IsRunning ? "ON - open voice chat" : "LAN voice chat - open", "#107C10", ShowVoiceChat, icon: "♪"));
-        grid.Children.Add(Tile("Music Library", "No tracks installed", "#262626", () => MessageBox.Show("No music installed yet. Add MP3 files to the USB and play them from desktop.", "GoOS Music"), icon: "♪"));
+        grid.Children.Add(Tile("Voice Chat", _voice.IsRunning ? "ON - open voice chat" : "LAN voice chat - open", "#5566F0", ShowVoiceChat, icon: "🎙"));
+        grid.Children.Add(Tile("Music Library", "No tracks installed", "#1A2448", () => MessageBox.Show("No music installed yet. Add MP3 files to the USB and play them from desktop.", "GoOS Music"), icon: "🎵"));
         ContentPanel.Children.Add(grid);
     }
 
@@ -606,6 +646,8 @@ public partial class MainWindow : Window
         ("Tracker / Map", "Console location and status", () => Tracker_Click(this, new RoutedEventArgs())),
         ("Chat", "Text chat", ShowChat),
         ("YouTube", "Watch YouTube inside GoOS frame", OpenYouTubeApp),
+        ("Google Chrome", "Open Chrome browser", OpenChromeApp),
+        ("ChatGPT", "AI chat inside GoOS frame", OpenChatGptApp),
         ("Voice Chat", "LAN voice chat", ShowVoiceChat),
         ("Friends", "Real friends list (starts at 0)", ShowFriends),
         ("GoSo Account", "Account ID", ShowAccount),
@@ -625,7 +667,7 @@ public partial class MainWindow : Window
             if ((g.Name + " " + g.Description + " " + g.Kind).ToLowerInvariant().Contains(ql))
             {
                 var game = g;
-                grid.Children.Add(Tile(game.Name, game.Kind + " - " + game.Description, "#107C10", () => LaunchGame(game), 300, 170, "▶", 22));
+                grid.Children.Add(Tile(game.Name, game.Kind + " - " + game.Description, "#5566F0", () => LaunchGame(game), 300, 170, "🎮", 22));
                 any = true;
             }
         }
@@ -636,11 +678,11 @@ public partial class MainWindow : Window
                 var st = item;
                 var full = Path.Combine(_root, "games", st.FileName);
                 var owned = File.Exists(full);
-                grid.Children.Add(Tile(st.Name, owned ? "Installed - play now" : "Store - install free", owned ? "#1B5E20" : "#0E4D64", () =>
+                grid.Children.Add(Tile(st.Name, owned ? "Installed - play now" : "Store - install free", owned ? "#1E3A8A" : "#312E81", () =>
                 {
                     if (File.Exists(full)) LaunchGame(new GameItem { Name = st.Name, Path = full, Kind = "Store Game", Description = st.Desc });
                     else GetStoreItem(st);
-                }, 300, 170, "■", 22));
+                }, 300, 170, "🛒", 22));
                 any = true;
             }
         }
@@ -649,14 +691,14 @@ public partial class MainWindow : Window
             if ((app.Name + " " + app.Sub).ToLowerInvariant().Contains(ql))
             {
                 var a = app;
-                grid.Children.Add(Tile(a.Name, a.Sub, "#3A3F44", a.Act, 300, 150, "", 21));
+                grid.Children.Add(Tile(a.Name, a.Sub, "#2B3768", a.Act, 300, 150, "", 21));
                 any = true;
             }
         }
 
         if (any) ContentPanel.Children.Add(grid);
-        else ContentPanel.Children.Add(new TextBlock { Text = "No results for: " + q, Foreground = Brush("#A8B3BD"), FontSize = 18, Margin = new Thickness(0, 10, 0, 0) });
-        ContentPanel.Children.Add(new TextBlock { Text = "Search matches games, store items and apps. Changes update as you type.", Foreground = Brush("#8C8C8C"), Margin = new Thickness(0, 10, 0, 0) });
+        else ContentPanel.Children.Add(new TextBlock { Text = "No results for: " + q, Foreground = Brush("#B4C0F0"), FontSize = 18, Margin = new Thickness(0, 10, 0, 0) });
+        ContentPanel.Children.Add(new TextBlock { Text = "Search matches games, store items and apps. Changes update as you type.", Foreground = Brush("#9AA6D4"), Margin = new Thickness(0, 10, 0, 0) });
 
         if (focusFirst) FocusFirstInPage();
     }
@@ -701,7 +743,7 @@ public partial class MainWindow : Window
         var b = new Button
         {
             Content = label, Width = width, Height = 52, Margin = new Thickness(3), FontSize = 18, Padding = new Thickness(0),
-            Background = Brush(bg ?? "#242424"), BorderBrush = Brush("#3A3A3A")
+            Background = Brush(bg ?? "#161F42"), BorderBrush = Brush("#334175")
         };
         b.Click += (_, _) => { try { action(); } catch { } };
         return b;
@@ -740,9 +782,9 @@ public partial class MainWindow : Window
         AddRow(
             Letter("a"), Letter("s"), Letter("d"), Letter("f"), Letter("g"), Letter("h"), Letter("j"), Letter("k"), Letter("l"),
             Letter(";"), Letter("'"),
-            OskKey("Enter", OskEnter, 116, "#107C10"));
+            OskKey("Enter", OskEnter, 116, "#5566F0"));
 
-        var shiftBg = _oskShift ? "#107C10" : null;
+        var shiftBg = _oskShift ? "#5566F0" : null;
         AddRow(
             OskKey("Shift", () => { _oskShift = !_oskShift; BuildOsk(); }, 88, shiftBg),
             Letter("z"), Letter("x"), Letter("c"), Letter("v"), Letter("b"), Letter("n"), Letter("m"), Letter(","), Letter("."), Letter("/"),
@@ -755,7 +797,7 @@ public partial class MainWindow : Window
             OskKey("Select All", OskSelectAll, 96),
             OskKey("Space", () => OskInsert(" "), 320),
             OskKey("Clear", OskClear, 84),
-            OskKey("Close", ToggleOsk, 84, "#3A3A3A"));
+            OskKey("Close", ToggleOsk, 84, "#334175"));
     }
 
     private void OskInsert(string text)
@@ -849,16 +891,16 @@ public partial class MainWindow : Window
     {
         SetPage("Store", "GoOS Store - free portable games (installed locally, works offline)");
         var ownedCount = StoreCatalog().Count(i => File.Exists(Path.Combine(_root, "games", i.FileName)));
-        ContentPanel.Children.Add(new TextBlock { Text = "Installed from store: " + ownedCount + "/" + StoreCatalog().Count, Foreground = Brush("#9A9A9A"), Margin = new Thickness(0, 0, 0, 12) });
+        ContentPanel.Children.Add(new TextBlock { Text = "Installed from store: " + ownedCount + "/" + StoreCatalog().Count, Foreground = Brush("#A3AEE0"), Margin = new Thickness(0, 0, 0, 12) });
         var grid = TileGrid();
         foreach (var item in StoreCatalog())
         {
             var full = Path.Combine(_root, "games", item.FileName);
             var owned = File.Exists(full);
-            grid.Children.Add(Tile(item.Name, owned ? "Owned - Installed" : item.Desc, owned ? "#1B5E20" : "#107C10", () => GetStoreItem(item), 300, 190, item.Icon, 24));
+            grid.Children.Add(Tile(item.Name, owned ? "Owned - Installed" : item.Desc, owned ? "#1E3A8A" : "#5566F0", () => GetStoreItem(item), 300, 190, item.Icon, 24));
         }
         ContentPanel.Children.Add(grid);
-        ContentPanel.Children.Add(new TextBlock { Text = "Click a game tile to install it free. Installed games appear in Library and Pins.", Foreground = Brush("#9A9A9A"), Margin = new Thickness(0, 10, 0, 0) });
+        ContentPanel.Children.Add(new TextBlock { Text = "Click a game tile to install it free. Installed games appear in Library and Pins.", Foreground = Brush("#A3AEE0"), Margin = new Thickness(0, 10, 0, 0) });
     }
 
     private void GetStoreItem(StoreItem item)
@@ -895,11 +937,11 @@ public partial class MainWindow : Window
     private void ShowChat()
     {
         SetPage("Chat", "Text chat + voice chat", focusFirst: false);
-        var info = new Border { Background = Brush("#1A1A1A"), CornerRadius = new CornerRadius(0), Padding = new Thickness(14), Margin = new Thickness(0, 0, 0, 12) };
+        var info = new Border { Background = Brush("#121A36"), CornerRadius = new CornerRadius(0), Padding = new Thickness(14), Margin = new Thickness(0, 0, 0, 12) };
         var isp = new StackPanel();
-        isp.Children.Add(new TextBlock { Text = "Voice chat: " + (_voice.IsRunning ? "ON - live on LAN" : "OFF"), Foreground = Brush("#F2F2F2"), FontSize = 16, FontWeight = FontWeights.SemiBold });
+        isp.Children.Add(new TextBlock { Text = "Voice chat: " + (_voice.IsRunning ? "ON - live on LAN" : "OFF"), Foreground = Brush("#EEF2FF"), FontSize = 16, FontWeight = FontWeights.SemiBold });
         var row = new WrapPanel();
-        row.Children.Add(ActionButton("Open Voice Chat", (_, _) => ShowVoiceChat(), "#107C10"));
+        row.Children.Add(ActionButton("Open Voice Chat", (_, _) => ShowVoiceChat(), "#5566F0"));
         row.Children.Add(ActionButton("On-Screen Keyboard", (_, _) => ToggleOsk()));
         row.Children.Add(ActionButton("Clear Chat", (_, _) => { _chat.Clear(); SaveJson(_chatFile, _chat); ShowChat(); }));
         isp.Children.Add(row);
@@ -928,8 +970,8 @@ public partial class MainWindow : Window
         {
             ContentPanel.Children.Add(new Border
             {
-                Background = Brush("#11171D"), CornerRadius = new CornerRadius(0), Padding = new Thickness(10), Margin = new Thickness(0, 0, 0, 6),
-                Child = new TextBlock { Text = "[" + m.Time + "] " + m.From + ": " + m.Text, Foreground = Brush("#F2F2F2"), TextWrapping = TextWrapping.Wrap }
+                Background = Brush("#111A38"), CornerRadius = new CornerRadius(0), Padding = new Thickness(10), Margin = new Thickness(0, 0, 0, 6),
+                Child = new TextBlock { Text = "[" + m.Time + "] " + m.From + ": " + m.Text, Foreground = Brush("#EEF2FF"), TextWrapping = TextWrapping.Wrap }
             });
         }
         Dispatcher.BeginInvoke(new Action(() => { try { _chatBox?.Focus(); _chatBox!.CaretIndex = _chatBox.Text.Length; } catch { } }), DispatcherPriority.Input);
@@ -938,21 +980,21 @@ public partial class MainWindow : Window
     private void ShowVoiceChat()
     {
         SetPage("Voice Chat", "Real LAN voice chat - default mic + speakers - UDP 50555 - same Wi-Fi/LAN", focusFirst: true);
-        var card = new Border { Background = Brush("#1A1A1A"), CornerRadius = new CornerRadius(0), Padding = new Thickness(18), MaxWidth = 1000, HorizontalAlignment = HorizontalAlignment.Left };
+        var card = new Border { Background = Brush("#121A36"), CornerRadius = new CornerRadius(0), Padding = new Thickness(18), MaxWidth = 1000, HorizontalAlignment = HorizontalAlignment.Left };
         var sp = new StackPanel();
-        var statusText = new TextBlock { Text = "Status: " + _voice.StatusText, Foreground = Brush(_voice.IsRunning ? "#6CCB5F" : "#A8B3BD"), FontSize = 16, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 10), TextWrapping = TextWrapping.Wrap };
+        var statusText = new TextBlock { Text = "Status: " + _voice.StatusText, Foreground = Brush(_voice.IsRunning ? "#67E8F9" : "#B4C0F0"), FontSize = 16, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 10), TextWrapping = TextWrapping.Wrap };
         sp.Children.Add(statusText);
 
-        sp.Children.Add(new TextBlock { Text = "Microphone input level", Foreground = Brush("#A8B3BD"), Margin = new Thickness(0, 0, 0, 2) });
-        var micBar = new ProgressBar { Height = 14, Maximum = 100, Width = 480, HorizontalAlignment = HorizontalAlignment.Left, Background = Brush("#0B0B0B"), Foreground = Brush("#6CCB5F"), BorderBrush = Brush("#3A3A3A"), Margin = new Thickness(0, 0, 0, 8) };
+        sp.Children.Add(new TextBlock { Text = "Microphone input level", Foreground = Brush("#B4C0F0"), Margin = new Thickness(0, 0, 0, 2) });
+        var micBar = new ProgressBar { Height = 14, Maximum = 100, Width = 480, HorizontalAlignment = HorizontalAlignment.Left, Background = Brush("#080D1F"), Foreground = Brush("#67E8F9"), BorderBrush = Brush("#334175"), Margin = new Thickness(0, 0, 0, 8) };
         sp.Children.Add(micBar);
-        sp.Children.Add(new TextBlock { Text = "Incoming voice level", Foreground = Brush("#A8B3BD"), Margin = new Thickness(0, 0, 0, 2) });
-        var rxBar = new ProgressBar { Height = 14, Maximum = 100, Width = 480, HorizontalAlignment = HorizontalAlignment.Left, Background = Brush("#0B0B0B"), Foreground = Brush("#4DD2FF"), BorderBrush = Brush("#3A3A3A"), Margin = new Thickness(0, 0, 0, 8) };
+        sp.Children.Add(new TextBlock { Text = "Incoming voice level", Foreground = Brush("#B4C0F0"), Margin = new Thickness(0, 0, 0, 2) });
+        var rxBar = new ProgressBar { Height = 14, Maximum = 100, Width = 480, HorizontalAlignment = HorizontalAlignment.Left, Background = Brush("#080D1F"), Foreground = Brush("#4DD2FF"), BorderBrush = Brush("#334175"), Margin = new Thickness(0, 0, 0, 8) };
         sp.Children.Add(rxBar);
         var errText = new TextBlock { Text = _voice.LastError ?? "", Foreground = Brush("#FF9A9A"), Margin = new Thickness(0, 6, 0, 8), TextWrapping = TextWrapping.Wrap };
         sp.Children.Add(errText);
 
-        sp.Children.Add(new TextBlock { Text = "Peer IP (optional - leave empty to talk to everyone on your LAN via broadcast)", Foreground = Brush("#A8B3BD"), Margin = new Thickness(0, 6, 0, 4) });
+        sp.Children.Add(new TextBlock { Text = "Peer IP (optional - leave empty to talk to everyone on your LAN via broadcast)", Foreground = Brush("#B4C0F0"), Margin = new Thickness(0, 6, 0, 4) });
         var peerBox = new TextBox { Width = 260, Height = 38, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 0, 0, 10) };
         WireTextBox(peerBox);
         sp.Children.Add(peerBox);
@@ -963,7 +1005,7 @@ public partial class MainWindow : Window
             var ok = _voice.Start(peerBox.Text.Trim());
             MessageBox.Show(ok ? "Voice channel active on UDP 50555.\nBroadcasting to your LAN (or the peer IP you entered)." : "Could not start voice chat:\n" + _voice.LastError, "GoOS Voice Chat");
             ShowVoiceChat();
-        }, "#107C10"));
+        }, "#5566F0"));
         row.Children.Add(ActionButton("Leave Voice Channel", (_, _) => { _voice.Stop(); ShowVoiceChat(); }));
         row.Children.Add(ActionButton(_voice.Muted ? "Unmute Mic" : "Mute Mic", (_, _) => { _voice.Muted = !_voice.Muted; ShowVoiceChat(); }));
         row.Children.Add(ActionButton("On-Screen Keyboard", (_, _) => ToggleOsk()));
@@ -972,7 +1014,7 @@ public partial class MainWindow : Window
         sp.Children.Add(new TextBlock
         {
             Text = "How it works: GoOS captures your default microphone (16 kHz mono PCM, 20 ms frames) and streams it over UDP port 50555 to your LAN broadcast address or the peer IP you enter. Incoming voice frames ('GOSV' + 640-byte PCM) from other GoOS consoles are played through your default speakers. Use headphones to avoid echo. Windows Firewall may ask to allow GoOS - allow it on private networks.",
-            Foreground = Brush("#A8B3BD"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 6, 0, 0)
+            Foreground = Brush("#B4C0F0"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 6, 0, 0)
         });
         card.Child = sp;
         ContentPanel.Children.Add(card);
@@ -992,29 +1034,29 @@ public partial class MainWindow : Window
     private void ShowAccount()
     {
         SetPage("GoSo Account", "Real GoSo Softweres account (local profile) - no demo/fake");
-        var card = new Border { Background = Brush("#1A1A1A"), CornerRadius = new CornerRadius(0), Padding = new Thickness(18), MaxWidth = 720, HorizontalAlignment = HorizontalAlignment.Left };
+        var card = new Border { Background = Brush("#121A36"), CornerRadius = new CornerRadius(0), Padding = new Thickness(18), MaxWidth = 720, HorizontalAlignment = HorizontalAlignment.Left };
         var sp = new StackPanel();
-        sp.Children.Add(new TextBlock { Text = "GoSo Softweres Account", Foreground = Brush("#F2F2F2"), FontSize = 22, FontWeight = FontWeights.Bold, Margin = new Thickness(0, 0, 0, 10) });
-        sp.Children.Add(new TextBlock { Text = "Account ID (share this so real people can add you):", Foreground = Brush("#A8B3BD") });
+        sp.Children.Add(new TextBlock { Text = "GoSo Softweres Account", Foreground = Brush("#EEF2FF"), FontSize = 22, FontWeight = FontWeights.Bold, Margin = new Thickness(0, 0, 0, 10) });
+        sp.Children.Add(new TextBlock { Text = "Account ID (share this so real people can add you):", Foreground = Brush("#B4C0F0") });
         var idRow = new WrapPanel { Margin = new Thickness(0, 6, 0, 10) };
         var idBox = new TextBox { Text = _account.AccountId, Width = 260, Height = 36, IsReadOnly = true, VerticalContentAlignment = VerticalAlignment.Center };
         WireTextBox(idBox);
         idRow.Children.Add(idBox);
         idRow.Children.Add(ActionButton("Copy ID", (_, _) => { try { Clipboard.SetText(_account.AccountId); MessageBox.Show("Account ID copied."); } catch { } }));
         sp.Children.Add(idRow);
-        sp.Children.Add(new TextBlock { Text = "Display name (real name/handle)", Foreground = Brush("#A8B3BD") });
+        sp.Children.Add(new TextBlock { Text = "Display name (real name/handle)", Foreground = Brush("#B4C0F0") });
         var nameBox = new TextBox { Text = _account.DisplayName, Width = 320, Height = 38, Margin = new Thickness(0, 6, 0, 10), VerticalContentAlignment = VerticalAlignment.Center };
         WireTextBox(nameBox);
         sp.Children.Add(nameBox);
-        sp.Children.Add(new TextBlock { Text = "Email (optional)", Foreground = Brush("#A8B3BD") });
+        sp.Children.Add(new TextBlock { Text = "Email (optional)", Foreground = Brush("#B4C0F0") });
         var emailBox = new TextBox { Text = _account.Email, Width = 320, Height = 38, Margin = new Thickness(0, 6, 0, 10), VerticalContentAlignment = VerticalAlignment.Center };
         WireTextBox(emailBox);
         sp.Children.Add(emailBox);
         var row = new WrapPanel();
-        row.Children.Add(ActionButton("Save Account", (_, _) => { _account.DisplayName = nameBox.Text.Trim(); _account.Email = emailBox.Text.Trim(); SaveJson(_accountFile, _account); UpdateUserTile(); MessageBox.Show("GoSo Account saved."); }, "#107C10"));
+        row.Children.Add(ActionButton("Save Account", (_, _) => { _account.DisplayName = nameBox.Text.Trim(); _account.Email = emailBox.Text.Trim(); SaveJson(_accountFile, _account); UpdateUserTile(); MessageBox.Show("GoSo Account saved."); }, "#5566F0"));
         row.Children.Add(ActionButton("On-Screen Keyboard", (_, _) => ToggleOsk()));
         sp.Children.Add(row);
-        sp.Children.Add(new TextBlock { Text = "Friends start at 0. Add real people by their GoSo Account ID or contact.", Foreground = Brush("#A8B3BD"), Margin = new Thickness(0, 10, 0, 0), TextWrapping = TextWrapping.Wrap });
+        sp.Children.Add(new TextBlock { Text = "Friends start at 0. Add real people by their GoSo Account ID or contact.", Foreground = Brush("#B4C0F0"), Margin = new Thickness(0, 10, 0, 0), TextWrapping = TextWrapping.Wrap });
         card.Child = sp;
         ContentPanel.Children.Add(card);
     }
@@ -1022,18 +1064,18 @@ public partial class MainWindow : Window
     private void ShowFriends()
     {
         SetPage("Friends", "Real friends only (starts at 0). Add real people by GoSo Account ID / contact.");
-        var add = new Border { Background = Brush("#1A1A1A"), CornerRadius = new CornerRadius(0), Padding = new Thickness(16), Margin = new Thickness(0, 0, 0, 12) };
+        var add = new Border { Background = Brush("#121A36"), CornerRadius = new CornerRadius(0), Padding = new Thickness(16), Margin = new Thickness(0, 0, 0, 12) };
         var sp = new StackPanel();
-        sp.Children.Add(new TextBlock { Text = "Your GoSo Account ID: " + _account.AccountId, Foreground = Brush("#6CCB5F"), Margin = new Thickness(0, 0, 0, 8) });
-        sp.Children.Add(new TextBlock { Text = "Add a real friend (no fake/demo accounts)", Foreground = Brush("#F2F2F2"), FontSize = 18, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 8) });
+        sp.Children.Add(new TextBlock { Text = "Your GoSo Account ID: " + _account.AccountId, Foreground = Brush("#67E8F9"), Margin = new Thickness(0, 0, 0, 8) });
+        sp.Children.Add(new TextBlock { Text = "Add a real friend (no fake/demo accounts)", Foreground = Brush("#EEF2FF"), FontSize = 18, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 8) });
         var form = new WrapPanel();
         var nameBox = new TextBox { Width = 160, Height = 38, Margin = new Thickness(0, 0, 8, 8), VerticalContentAlignment = VerticalAlignment.Center };
         var idBox = new TextBox { Width = 180, Height = 38, Margin = new Thickness(0, 0, 8, 8), VerticalContentAlignment = VerticalAlignment.Center };
         var contactBox = new TextBox { Width = 220, Height = 38, Margin = new Thickness(0, 0, 8, 8), VerticalContentAlignment = VerticalAlignment.Center };
         WireTextBox(nameBox); WireTextBox(idBox); WireTextBox(contactBox);
-        form.Children.Add(new StackPanel { Margin = new Thickness(0, 0, 8, 0), Children = { new TextBlock { Text = "Real name / handle", Foreground = Brush("#A8B3BD") }, nameBox } });
-        form.Children.Add(new StackPanel { Margin = new Thickness(0, 0, 8, 0), Children = { new TextBlock { Text = "GoSo Account ID", Foreground = Brush("#A8B3BD") }, idBox } });
-        form.Children.Add(new StackPanel { Margin = new Thickness(0, 0, 8, 0), Children = { new TextBlock { Text = "Contact (optional)", Foreground = Brush("#A8B3BD") }, contactBox } });
+        form.Children.Add(new StackPanel { Margin = new Thickness(0, 0, 8, 0), Children = { new TextBlock { Text = "Real name / handle", Foreground = Brush("#B4C0F0") }, nameBox } });
+        form.Children.Add(new StackPanel { Margin = new Thickness(0, 0, 8, 0), Children = { new TextBlock { Text = "GoSo Account ID", Foreground = Brush("#B4C0F0") }, idBox } });
+        form.Children.Add(new StackPanel { Margin = new Thickness(0, 0, 8, 0), Children = { new TextBlock { Text = "Contact (optional)", Foreground = Brush("#B4C0F0") }, contactBox } });
         sp.Children.Add(form);
         var addRow = new WrapPanel();
         addRow.Children.Add(ActionButton("Add Real Friend", (_, _) =>
@@ -1043,24 +1085,24 @@ public partial class MainWindow : Window
             if (_friends.Any(f => f.Name.Equals(name, StringComparison.OrdinalIgnoreCase) && f.AccountId.Equals(acct, StringComparison.OrdinalIgnoreCase))) { MessageBox.Show("Already added."); return; }
             _friends.Add(new FriendItem { Name = name, AccountId = acct, Contact = contact, Status = "Offline" });
             SaveJson(_friendsFile, _friends); ShowFriends();
-        }, "#107C10"));
+        }, "#5566F0"));
         addRow.Children.Add(ActionButton("On-Screen Keyboard", (_, _) => ToggleOsk()));
         sp.Children.Add(addRow);
         add.Child = sp;
         ContentPanel.Children.Add(add);
 
-        ContentPanel.Children.Add(new TextBlock { Text = "Friends: " + _friends.Count, Foreground = Brush("#F2F2F2"), FontSize = 18, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 8) });
+        ContentPanel.Children.Add(new TextBlock { Text = "Friends: " + _friends.Count, Foreground = Brush("#EEF2FF"), FontSize = 18, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 8) });
         if (_friends.Count == 0)
         {
-            ContentPanel.Children.Add(new TextBlock { Text = "Friends is at 0. Share your GoSo Account ID so real people can add you, then add theirs here.", Foreground = Brush("#A8B3BD"), Margin = new Thickness(4, 8, 0, 0), TextWrapping = TextWrapping.Wrap });
+            ContentPanel.Children.Add(new TextBlock { Text = "Friends is at 0. Share your GoSo Account ID so real people can add you, then add theirs here.", Foreground = Brush("#B4C0F0"), Margin = new Thickness(4, 8, 0, 0), TextWrapping = TextWrapping.Wrap });
             return;
         }
         foreach (var f in _friends.ToList())
         {
-            var card = new Border { Background = Brush("#1A1A1A"), CornerRadius = new CornerRadius(0), Padding = new Thickness(14), Margin = new Thickness(0, 0, 0, 8) };
+            var card = new Border { Background = Brush("#121A36"), CornerRadius = new CornerRadius(0), Padding = new Thickness(14), Margin = new Thickness(0, 0, 0, 8) };
             var s = new StackPanel();
-            s.Children.Add(new TextBlock { Text = (f.Status == "Online" ? "● " : "○ ") + f.Name, Foreground = f.Status == "Online" ? Brush("#6CCB5F") : Brush("#A8B3BD"), FontSize = 18, FontWeight = FontWeights.SemiBold });
-            s.Children.Add(new TextBlock { Text = f.Status + " - " + f.AccountId + " - " + (string.IsNullOrWhiteSpace(f.Contact) ? "No contact added" : f.Contact), Foreground = Brush("#A8B3BD"), Margin = new Thickness(0, 4, 0, 8) });
+            s.Children.Add(new TextBlock { Text = (f.Status == "Online" ? "● " : "○ ") + f.Name, Foreground = f.Status == "Online" ? Brush("#67E8F9") : Brush("#B4C0F0"), FontSize = 18, FontWeight = FontWeights.SemiBold });
+            s.Children.Add(new TextBlock { Text = f.Status + " - " + f.AccountId + " - " + (string.IsNullOrWhiteSpace(f.Contact) ? "No contact added" : f.Contact), Foreground = Brush("#B4C0F0"), Margin = new Thickness(0, 4, 0, 8) });
             var row = new WrapPanel();
             row.Children.Add(ActionButton("Online/Offline", (_, _) => { f.Status = f.Status == "Online" ? "Offline" : "Online"; SaveJson(_friendsFile, _friends); ShowFriends(); }));
             row.Children.Add(ActionButton("Copy Contact", (_, _) => { try { if (!string.IsNullOrWhiteSpace(f.Contact)) Clipboard.SetText(f.Contact); else Clipboard.SetText(f.AccountId); MessageBox.Show("Copied."); } catch { } }));
@@ -1083,27 +1125,27 @@ public partial class MainWindow : Window
     private void ShowSettings()
     {
         SetPage("Settings", "GoOS Gaming Console settings");
-        var card = new Border { Background = Brush("#1A1A1A"), CornerRadius = new CornerRadius(0), Padding = new Thickness(18), MaxWidth = 980, HorizontalAlignment = HorizontalAlignment.Left };
+        var card = new Border { Background = Brush("#121A36"), CornerRadius = new CornerRadius(0), Padding = new Thickness(18), MaxWidth = 980, HorizontalAlignment = HorizontalAlignment.Left };
         var sp = new StackPanel();
-        sp.Children.Add(new TextBlock { Text = "Console: GoOS Portable Gaming Console", Foreground = Brush("#F2F2F2"), Margin = new Thickness(0, 0, 0, 6) });
-        sp.Children.Add(new TextBlock { Text = "Version: 2.2.0  -  By GoSo Softwares", Foreground = Brush("#A8B3BD"), Margin = new Thickness(0, 0, 0, 6) });
-        sp.Children.Add(new TextBlock { Text = "USB Root: " + _root, Foreground = Brush("#A8B3BD"), Margin = new Thickness(0, 0, 0, 6), TextWrapping = TextWrapping.Wrap });
-        sp.Children.Add(new TextBlock { Text = "Mode: Portable (No Bootable USB)  -  Just Play. Play Anywhere.", Foreground = Brush("#A8B3BD"), Margin = new Thickness(0, 0, 0, 12) });
+        sp.Children.Add(new TextBlock { Text = "Console: GoOS Portable Gaming Console", Foreground = Brush("#EEF2FF"), Margin = new Thickness(0, 0, 0, 6) });
+        sp.Children.Add(new TextBlock { Text = "Version: 2.2.0  -  By GoSo Softwares", Foreground = Brush("#B4C0F0"), Margin = new Thickness(0, 0, 0, 6) });
+        sp.Children.Add(new TextBlock { Text = "USB Root: " + _root, Foreground = Brush("#B4C0F0"), Margin = new Thickness(0, 0, 0, 6), TextWrapping = TextWrapping.Wrap });
+        sp.Children.Add(new TextBlock { Text = "Mode: Portable (No Bootable USB)  -  Just Play. Play Anywhere.", Foreground = Brush("#B4C0F0"), Margin = new Thickness(0, 0, 0, 12) });
 
-        sp.Children.Add(new TextBlock { Text = "Auto-Open on Login", Foreground = Brush("#F2F2F2"), FontSize = 18, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 6) });
-        sp.Children.Add(new TextBlock { Text = "Status: " + (IsAutoStartEnabled() ? "ON - GoOS Watcher starts at Windows login" : "OFF"), Foreground = Brush("#6CCB5F"), Margin = new Thickness(0, 0, 0, 8) });
+        sp.Children.Add(new TextBlock { Text = "Auto-Open on Login", Foreground = Brush("#EEF2FF"), FontSize = 18, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 6) });
+        sp.Children.Add(new TextBlock { Text = "Status: " + (IsAutoStartEnabled() ? "ON - GoOS Watcher starts at Windows login" : "OFF"), Foreground = Brush("#67E8F9"), Margin = new Thickness(0, 0, 0, 8) });
         var autoRow = new WrapPanel();
-        autoRow.Children.Add(ActionButton("Enable Auto-Open on Login", (_, _) => SetAutoStart(true), "#107C10"));
+        autoRow.Children.Add(ActionButton("Enable Auto-Open on Login", (_, _) => SetAutoStart(true), "#5566F0"));
         autoRow.Children.Add(ActionButton("Disable Auto-Open on Login", (_, _) => SetAutoStart(false)));
         sp.Children.Add(autoRow);
 
-        sp.Children.Add(new TextBlock { Text = "Selection and Input", Foreground = Brush("#F2F2F2"), FontSize = 18, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 6, 0, 8) });
-        sp.Children.Add(new TextBlock { Text = "• White square outline = current selection. Move it with keyboard arrows, Xbox controller (D-pad / left stick), mouse or touch.", Foreground = Brush("#A8B3BD"), Margin = new Thickness(0, 0, 0, 4), TextWrapping = TextWrapping.Wrap });
-        sp.Children.Add(new TextBlock { Text = "• Select: Enter / Space / mouse click / tap / controller A.  Back: Esc / controller B.  Guide: Esc / controller Start.  Keyboard: F2 / controller X.  Search: controller Y.", Foreground = Brush("#A8B3BD"), Margin = new Thickness(0, 0, 0, 4), TextWrapping = TextWrapping.Wrap });
-        sp.Children.Add(new TextBlock { Text = "• On-screen keyboard: F2, top-bar Keyboard button, controller X, or tap the button on text fields. Supports Copy, Paste, Cut, Select All.", Foreground = Brush("#A8B3BD"), Margin = new Thickness(0, 0, 0, 8), TextWrapping = TextWrapping.Wrap });
+        sp.Children.Add(new TextBlock { Text = "Selection and Input", Foreground = Brush("#EEF2FF"), FontSize = 18, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 6, 0, 8) });
+        sp.Children.Add(new TextBlock { Text = "• White square outline = current selection. Move it with keyboard arrows, game controller (D-pad / left stick), mouse or touch.", Foreground = Brush("#B4C0F0"), Margin = new Thickness(0, 0, 0, 4), TextWrapping = TextWrapping.Wrap });
+        sp.Children.Add(new TextBlock { Text = "• Select: Enter / Space / mouse click / tap / controller A.  Back: Esc / controller B.  Guide: Esc / controller Start.  Keyboard: F2 / controller X.  Search: controller Y.", Foreground = Brush("#B4C0F0"), Margin = new Thickness(0, 0, 0, 4), TextWrapping = TextWrapping.Wrap });
+        sp.Children.Add(new TextBlock { Text = "• On-screen keyboard: F2, top-bar Keyboard button, controller X, or tap the button on text fields. Supports Copy, Paste, Cut, Select All.", Foreground = Brush("#B4C0F0"), Margin = new Thickness(0, 0, 0, 8), TextWrapping = TextWrapping.Wrap });
         var inputRow = new WrapPanel();
-        inputRow.Children.Add(ActionButton("Open On-Screen Keyboard", (_, _) => ToggleOsk(), "#107C10"));
-        inputRow.Children.Add(ActionButton("Run Self Test", (_, _) => RunSelfTest(), "#107C10"));
+        inputRow.Children.Add(ActionButton("Open On-Screen Keyboard", (_, _) => ToggleOsk(), "#5566F0"));
+        inputRow.Children.Add(ActionButton("Run Self Test", (_, _) => RunSelfTest(), "#5566F0"));
         inputRow.Children.Add(ActionButton("Open Data Folder", (_, _) => OpenFolder(_dataDir)));
         inputRow.Children.Add(ActionButton("Reset Demo Data", (_, _) =>
         {
@@ -1114,14 +1156,14 @@ public partial class MainWindow : Window
         }));
         sp.Children.Add(inputRow);
 
-        sp.Children.Add(new TextBlock { Text = "GoOS Runtime / Compatibility", Foreground = Brush("#F2F2F2"), FontSize = 18, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 6, 0, 8) });
-        sp.Children.Add(new TextBlock { Text = "• GoTon (Wine/Proton-style layer): included with GoOS Linux/GoTon package", Foreground = Brush("#A8B3BD"), Margin = new Thickness(0, 0, 0, 4) });
-        sp.Children.Add(new TextBlock { Text = "• Wine compatibility: supported via GoTon/Wine layer (Linux runtime)", Foreground = Brush("#A8B3BD"), Margin = new Thickness(0, 0, 0, 4) });
-        sp.Children.Add(new TextBlock { Text = "• CPU: " + RuntimeInformation.ProcessArchitecture + "  |  OS: " + RuntimeInformation.OSDescription, Foreground = Brush("#A8B3BD"), Margin = new Thickness(0, 0, 0, 4), TextWrapping = TextWrapping.Wrap });
-        sp.Children.Add(new TextBlock { Text = "• Targets: Intel / AMD / Snapdragon (ARM64) via GoOS builds & GoTon config", Foreground = Brush("#A8B3BD"), Margin = new Thickness(0, 0, 0, 4), TextWrapping = TextWrapping.Wrap });
-        sp.Children.Add(new TextBlock { Text = "• Wi-Fi game share: available on game cards (same network)", Foreground = Brush("#A8B3BD"), Margin = new Thickness(0, 0, 0, 4), TextWrapping = TextWrapping.Wrap });
-        sp.Children.Add(new TextBlock { Text = "• Voice chat: LAN voice channel over UDP 50555 (Voice Chat app)", Foreground = Brush("#A8B3BD"), Margin = new Thickness(0, 0, 0, 4), TextWrapping = TextWrapping.Wrap });
-        sp.Children.Add(new TextBlock { Text = "• Esc: Guide menu (desktop windows, shut down, restart, exit)", Foreground = Brush("#A8B3BD"), Margin = new Thickness(0, 0, 0, 4), TextWrapping = TextWrapping.Wrap });
+        sp.Children.Add(new TextBlock { Text = "GoOS Runtime / Compatibility", Foreground = Brush("#EEF2FF"), FontSize = 18, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 6, 0, 8) });
+        sp.Children.Add(new TextBlock { Text = "• GoTon (Wine/Proton-style layer): included with GoOS Linux/GoTon package", Foreground = Brush("#B4C0F0"), Margin = new Thickness(0, 0, 0, 4) });
+        sp.Children.Add(new TextBlock { Text = "• Wine compatibility: supported via GoTon/Wine layer (Linux runtime)", Foreground = Brush("#B4C0F0"), Margin = new Thickness(0, 0, 0, 4) });
+        sp.Children.Add(new TextBlock { Text = "• CPU: " + RuntimeInformation.ProcessArchitecture + "  |  OS: " + RuntimeInformation.OSDescription, Foreground = Brush("#B4C0F0"), Margin = new Thickness(0, 0, 0, 4), TextWrapping = TextWrapping.Wrap });
+        sp.Children.Add(new TextBlock { Text = "• Targets: Intel / AMD / Snapdragon (ARM64) via GoOS builds & GoTon config", Foreground = Brush("#B4C0F0"), Margin = new Thickness(0, 0, 0, 4), TextWrapping = TextWrapping.Wrap });
+        sp.Children.Add(new TextBlock { Text = "• Wi-Fi game share: available on game cards (same network)", Foreground = Brush("#B4C0F0"), Margin = new Thickness(0, 0, 0, 4), TextWrapping = TextWrapping.Wrap });
+        sp.Children.Add(new TextBlock { Text = "• Voice chat: LAN voice channel over UDP 50555 (Voice Chat app)", Foreground = Brush("#B4C0F0"), Margin = new Thickness(0, 0, 0, 4), TextWrapping = TextWrapping.Wrap });
+        sp.Children.Add(new TextBlock { Text = "• Esc: Guide menu (desktop windows, shut down, restart, exit)", Foreground = Brush("#B4C0F0"), Margin = new Thickness(0, 0, 0, 4), TextWrapping = TextWrapping.Wrap });
         card.Child = sp;
         ContentPanel.Children.Add(card);
     }
@@ -1395,6 +1437,78 @@ public partial class MainWindow : Window
         ShowFrame("https://www.youtube.com/", "YouTube");
     }
 
+    private void OpenChatGptApp()
+    {
+        ShowFrame("https://chatgpt.com/", "ChatGPT");
+    }
+
+    private void OpenChromeApp()
+    {
+        try
+        {
+            var candidates = new[]
+            {
+                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "Google", "Chrome", "Application", "chrome.exe"),
+                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), "Google", "Chrome", "Application", "chrome.exe"),
+                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Google", "Chrome", "Application", "chrome.exe"),
+            };
+            var chrome = candidates.FirstOrDefault(File.Exists);
+            if (chrome != null)
+            {
+                Process.Start(new ProcessStartInfo(chrome) { UseShellExecute = true });
+                return;
+            }
+            var edge = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), "Microsoft", "Edge", "Application", "msedge.exe");
+            if (File.Exists(edge)) { Process.Start(new ProcessStartInfo(edge, "https://www.google.com/") { UseShellExecute = true }); return; }
+            ShowFrame("https://www.google.com/", "Google Chrome");
+        }
+        catch (Exception ex) { MessageBox.Show("Could not open Chrome: " + ex.Message, "GoOS"); }
+    }
+
+    private FrameworkElement BuildHeroBanner()
+    {
+        var border = new Border
+        {
+            Height = 320, CornerRadius = new CornerRadius(10), Margin = new Thickness(0, 0, 0, 18), ClipToBounds = true,
+            Background = Brush("#0F1A3D"), BorderBrush = Brush("#4C5FE0"), BorderThickness = new Thickness(2)
+        };
+        var grid = new Grid();
+        try
+        {
+            var img = new Image { Source = new BitmapImage(new Uri("pack://application:,,,/Assets/hero-banner.png")), Stretch = Stretch.UniformToFill };
+            RenderOptions.SetBitmapScalingMode(img, BitmapScalingMode.HighQuality);
+            grid.Children.Add(img);
+        }
+        catch { }
+        var overlay = new Border
+        {
+            Background = new LinearGradientBrush
+            {
+                StartPoint = new Point(0, 0), EndPoint = new Point(1, 0),
+                GradientStops =
+                {
+                    new GradientStop(Color.FromArgb(240, 5, 8, 12), 0.0),
+                    new GradientStop(Color.FromArgb(150, 5, 8, 12), 0.5),
+                    new GradientStop(Color.FromArgb(0, 5, 8, 12), 1.0)
+                }
+            }
+        };
+        grid.Children.Add(overlay);
+        var sp = new StackPanel { VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(34, 0, 0, 0), MaxWidth = 760 };
+        sp.Children.Add(new TextBlock { Text = "GoOS", FontSize = 54, FontWeight = FontWeights.Bold, Foreground = Brushes.White });
+        sp.Children.Add(new TextBlock { Text = "Just Play. Play Anywhere.", FontSize = 22, FontWeight = FontWeights.SemiBold, Foreground = Brush("#A5C8FF"), Margin = new Thickness(0, 2, 0, 4) });
+        sp.Children.Add(new TextBlock { Text = "Gaming console dashboard by GoSo Softwares - games, YouTube, ChatGPT, store, voice chat and more.", FontSize = 14, Foreground = Brush("#DCE4FF"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 14) });
+        var row = new WrapPanel();
+        row.Children.Add(ActionButton("▶ Play Neon Drift 3D", (_, _) => LaunchGame(PreinstalledGames()[0]), "#5566F0"));
+        row.Children.Add(ActionButton("🛒 Open Store", (_, _) => ShowStore()));
+        row.Children.Add(ActionButton("📺 YouTube", (_, _) => OpenYouTubeApp()));
+        row.Children.Add(ActionButton("🤖 ChatGPT", (_, _) => OpenChatGptApp()));
+        sp.Children.Add(row);
+        grid.Children.Add(sp);
+        border.Child = grid;
+        return border;
+    }
+
     // ================= Wi-Fi share =================
     private string GetLocalIp()
     {
@@ -1462,13 +1576,13 @@ public partial class MainWindow : Window
     // ================= Store game templates (ES5 for IE iframe) =================
     // ================= Store game templates (ES5 for IE iframe) =================
     private const string PongHtml = """
-<!doctype html><html><head><meta charset="utf-8"/><meta http-equiv="X-UA-Compatible" content="IE=edge"/><title>Pong Classic</title><style>html,body{margin:0;height:100%;background:#071018;color:#eaf2f7;font-family:Segoe UI;overflow:hidden}canvas{display:block;width:100%;height:100%}</style></head><body><canvas id="c"></canvas><script>
+<!doctype html><html><head><meta charset="utf-8"/><meta http-equiv="X-UA-Compatible" content="IE=edge"/><title>Pong Classic</title><style>html,body{margin:0;height:100%;background:#0A1030;color:#eaf2f7;font-family:Segoe UI;overflow:hidden}canvas{display:block;width:100%;height:100%}</style></head><body><canvas id="c"></canvas><script>
 var c=document.getElementById('c'),ctx=c.getContext('2d');var W,H;function rs(){W=c.width=window.innerWidth;H=c.height=window.innerHeight;}window.addEventListener('resize',rs);rs();
 var py=0,ay=0,ball={x:0,y:0,vx:5,vy:3},ps=0,as=0,keys={};
 window.addEventListener('keydown',function(e){keys[e.keyCode]=true;});window.addEventListener('keyup',function(e){keys[e.keyCode]=false;});
 function reset(){ball.x=W/2;ball.y=H/2;ball.vx=(Math.random()>0.5?5:-5);ball.vy=(Math.random()*4-2);}
 reset();
-function loop(){requestAnimationFrame(loop);ctx.fillStyle='#071018';ctx.fillRect(0,0,W,H);
+function loop(){requestAnimationFrame(loop);ctx.fillStyle='#0A1030';ctx.fillRect(0,0,W,H);
 if(keys[38]||keys[87])py-=8;if(keys[40]||keys[83])py+=8;py=Math.max(0,Math.min(H-100,py));
 if(ball.y>ay+55)ay+=5;if(ball.y<ay+45)ay-=5;ay=Math.max(0,Math.min(H-100,ay));
 ball.x+=ball.vx;ball.y+=ball.vy;if(ball.y<0||ball.y>H)ball.vy*=-1;
@@ -1483,13 +1597,13 @@ loop();</script></body></html>
 """;
 
     private const string BrickHtml = """
-<!doctype html><html><head><meta charset="utf-8"/><meta http-equiv="X-UA-Compatible" content="IE=edge"/><title>Brick Quest</title><style>html,body{margin:0;height:100%;background:#071018;color:#eaf2f7;font-family:Segoe UI;overflow:hidden}canvas{display:block;width:100%;height:100%}</style></head><body><canvas id="c"></canvas><script>
+<!doctype html><html><head><meta charset="utf-8"/><meta http-equiv="X-UA-Compatible" content="IE=edge"/><title>Brick Quest</title><style>html,body{margin:0;height:100%;background:#0A1030;color:#eaf2f7;font-family:Segoe UI;overflow:hidden}canvas{display:block;width:100%;height:100%}</style></head><body><canvas id="c"></canvas><script>
 var c=document.getElementById('c'),ctx=c.getContext('2d');var W,H;function rs(){W=c.width=window.innerWidth;H=c.height=window.innerHeight;}window.addEventListener('resize',rs);rs();
 var px=0,ball={x:0,y:0,vx:4,vy:-4},bricks=[],keys={},score=0,won=false,dead=false;
 window.addEventListener('keydown',function(e){keys[e.keyCode]=true;});window.addEventListener('keyup',function(e){keys[e.keyCode]=false;});
 function init(){bricks=[];for(var r=0;r<5;r++)for(var q=0;q<9;q++)bricks.push({x:40+q*72,y:50+r*30,w:64,h:20,alive:true,color:['#ff6b6b','#ffd166','#6ccb5f','#4dd2ff','#c77dff'][r]});ball.x=W/2;ball.y=H-120;ball.vx=4;ball.vy=-4;score=0;won=false;dead=false;}
 init();
-function loop(){requestAnimationFrame(loop);ctx.fillStyle='#071018';ctx.fillRect(0,0,W,H);
+function loop(){requestAnimationFrame(loop);ctx.fillStyle='#0A1030';ctx.fillRect(0,0,W,H);
 if(keys[37]||keys[65])px-=9;if(keys[39]||keys[68])px+=9;px=Math.max(0,Math.min(W-130,px));
 if(!dead&&!won){
 ball.x+=ball.vx;ball.y+=ball.vy;if(ball.x<10||ball.x>W-10)ball.vx*=-1;if(ball.y<10)ball.vy*=-1;
@@ -1508,7 +1622,7 @@ loop();</script></body></html>
 """;
 
     private const string SnakeHtml = """
-<!doctype html><html><head><meta charset="utf-8"/><meta http-equiv="X-UA-Compatible" content="IE=edge"/><title>Snake Neon</title><style>html,body{margin:0;height:100%;background:#071018;color:#eaf2f7;font-family:Segoe UI;overflow:hidden}canvas{display:block;width:100%;height:100%}</style></head><body><canvas id="c"></canvas><script>
+<!doctype html><html><head><meta charset="utf-8"/><meta http-equiv="X-UA-Compatible" content="IE=edge"/><title>Snake Neon</title><style>html,body{margin:0;height:100%;background:#0A1030;color:#eaf2f7;font-family:Segoe UI;overflow:hidden}canvas{display:block;width:100%;height:100%}</style></head><body><canvas id="c"></canvas><script>
 var c=document.getElementById('c'),ctx=c.getContext('2d');var W,H;function rs(){W=c.width=window.innerWidth;H=c.height=window.innerHeight;}window.addEventListener('resize',rs);rs();
 var cell=24,cols=0,rows=0,snake=[],dir={x:1,y:0},food={x:0,y:0},score=0,dead=false,last=0,tick=110;
 function init(){cols=Math.floor(W/cell);rows=Math.floor(H/cell);snake=[{x:Math.floor(cols/2),y:Math.floor(rows/2)}];dir={x:1,y:0};score=0;dead=false;tick=110;placeFood();}
@@ -1520,7 +1634,7 @@ for(var i=0;i<snake.length;i++)if(snake[i].x===h.x&&snake[i].y===h.y){dead=true;
 snake.unshift(h);
 if(h.x===food.x&&h.y===food.y){score+=10;tick=Math.max(50,tick-2);placeFood();}else snake.pop();}
 function loop(ts){requestAnimationFrame(loop);if(!last)last=ts;if(ts-last>=tick){last=ts;step();}
-ctx.fillStyle='#071018';ctx.fillRect(0,0,W,H);
+ctx.fillStyle='#0A1030';ctx.fillRect(0,0,W,H);
 for(var i=0;i<snake.length;i++){var s=snake[i];ctx.fillStyle=i===0?'#6ccb5f':'#2f8f5b';ctx.fillRect(s.x*cell+1,s.y*cell+1,cell-2,cell-2);}
 ctx.fillStyle='#ff4d6d';ctx.fillRect(food.x*cell+3,food.y*cell+3,cell-6,cell-6);
 ctx.font='bold 26px Segoe UI';ctx.fillStyle='#fff';ctx.fillText('Score: '+score,20,32);
