@@ -436,6 +436,12 @@ public partial class MainWindow
         return card;
     }
 
+    private void OpenProcess(string target)
+    {
+        try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(target) { UseShellExecute = true }); }
+        catch (Exception ex) { System.Windows.MessageBox.Show(ex.Message, "GoOS", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Warning); }
+    }
+
     private void ShowConnectivity()
     {
         SetPage("Wi-Fi & Bluetooth", "Wi-Fi networks, Bluetooth devices and Bluetooth / XInput controller battery", false);
@@ -456,6 +462,9 @@ public partial class MainWindow
         wrow.Children.Add(ActionButton("🔄 Scan Networks", async (_, _) => await ScanWifiAsync(), "#5566F0"));
         wrow.Children.Add(ActionButton("🔐 Known Networks", async (_, _) => await LoadWifiProfilesAsync()));
         wrow.Children.Add(ActionButton("🪟 Windows Wi-Fi Settings", (_, _) => ConnectivityService.OpenWindowsWifiSettings()));
+        wrow.Children.Add(ActionButton("🛠 Device Manager", (_, _) => OpenProcess("devmgmt.msc")));
+        wrow.Children.Add(ActionButton("⬇ Windows Update (drivers)", (_, _) => OpenProcess("ms-settings:windowsupdate")));
+        wrow.Children.Add(ActionButton("🩺 Network Troubleshooter", (_, _) => OpenProcess("ms-settings:troubleshoot")));
         wb.Children.Add(wrow);
 
         if (_wifiProfiles.Count > 0)
@@ -514,6 +523,9 @@ public partial class MainWindow
         brow.Children.Add(ActionButton(bt.RadioOn ? "⏻ Turn Bluetooth Off" : "⏻ Turn Bluetooth On", async (_, _) => await ToggleBluetoothAsync(!_lastBt.RadioOn), "#5566F0"));
         brow.Children.Add(ActionButton("🔄 Refresh Bluetooth", async (_, _) => { await RefreshNetworkAsync(); if (_currentPage == "Wi-Fi & Bluetooth") ShowConnectivity(); }, "#5566F0"));
         brow.Children.Add(ActionButton("🪟 Windows Bluetooth Settings", (_, _) => ConnectivityService.OpenWindowsBluetoothSettings()));
+        brow.Children.Add(ActionButton("➕ Pair Device", (_, _) => OpenProcess("ms-settings:connecteddevices")));
+        brow.Children.Add(ActionButton("🛠 Device Manager", (_, _) => OpenProcess("devmgmt.msc")));
+        brow.Children.Add(ActionButton("⬇ Windows Update (drivers)", (_, _) => OpenProcess("ms-settings:windowsupdate")));
         bb.Children.Add(brow);
         if (bt.Devices.Count > 0)
         {
