@@ -147,17 +147,14 @@ public partial class MainWindow : Window
             grid.Children.Add(new TextBlock { Text = icon, Foreground = Brush("#FFFFFF"), FontSize = 34, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Left, Opacity = 0.95 });
         }
         var titleBlock = new TextBlock { Text = title, Foreground = Brush("#FFFFFF"), FontSize = fontSize, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Bottom };
-        Grid.SetRow(titleBlock, 1);
-        grid.Children.Add(titleBlock);
+        var bottom = new StackPanel { VerticalAlignment = VerticalAlignment.Bottom };
+        bottom.Children.Add(titleBlock);
         if (!string.IsNullOrEmpty(subtitle))
         {
-            var sub = new TextBlock { Text = subtitle, Foreground = Brush("#D6F5D6"), FontSize = 12, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(0, 0, 0, 2) };
-            var sp = new StackPanel();
-            sp.Children.Add(titleBlock);
-            sp.Children.Add(sub);
-            Grid.SetRow(sp, 1);
-            grid.Children.Add(sp);
+            bottom.Children.Add(new TextBlock { Text = subtitle, Foreground = Brush("#D6F5D6"), FontSize = 12, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2, 0, 0) });
         }
+        Grid.SetRow(bottom, 1);
+        grid.Children.Add(bottom);
         border.Child = grid;
         border.MouseLeftButtonUp += (_, _) => { try { onClick(); } catch (Exception ex) { MessageBox.Show(ex.Message); } };
         border.MouseEnter += (_, _) => border.Opacity = 0.85;
