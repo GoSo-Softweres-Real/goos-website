@@ -28,7 +28,7 @@ button{background:#1a252d;color:#eaf2f7;border:1px solid #2a3a45;padding:10px 14
     <div class="row">Mode: <span class="muted">Portable (No Bootable USB)</span></div>
     <div class="row">Last seen: <span id="lastSeen" class="muted">-</span></div>
     <div class="row">Location: <span id="loc" class="muted">Unknown</span></div>
-    <div class="row"><button onclick="refreshStatus()">Refresh</button><button onclick="locateMe()">Update Location</button></div>
+    <div class="row"><button id="btnRefresh">Refresh</button><button id="btnLocate">Update Location</button></div>
     <p class="muted small" style="margin-top:16px">Auto plug in opens GoOS.exe. Auto plug out closes GoOS.exe. Status is read from status.json on the USB.</p>
     <div id="log" class="muted small"></div>
   </div>
@@ -38,6 +38,7 @@ button{background:#1a252d;color:#eaf2f7;border:1px solid #2a3a45;padding:10px 14
 var canvas=document.getElementById('map');
 var ctx=canvas.getContext('2d');
 var marker={lat:39.5,lon:-98.35,label:'GoOS Console last known location'};
+var timer=null;
 function resize(){
   var r=canvas.getBoundingClientRect();
   canvas.width=Math.max(1,r.width|0);
@@ -93,29 +94,50 @@ function loadSavedLoc(){
   try{ var s=JSON.parse(localStorage.getItem('goos_loc')||'null'); if(s && s.lat && s.lon) applyLoc(s.lat,s.lon,false); }catch(e){}
 }
 function refreshStatus(){
-  fetch('status.json?_='+Date.now()).then(function(r){return r.json();}).then(function(d){
-    var ls=d.lastSeen||'';
-    document.getElementById('lastSeen').textContent=ls||'-';
-    var stale=false;
-    if(ls){var t=Date.parse(ls.replace(' ','T')); if(!isNaN(t)) stale=(Date.now()-t)>15000;}
-    setStatus(!!d.pluggedIn,stale);
-    if(d.lat!=null && d.lon!=null) applyLoc(Number(d.lat),Number(d.lon),true);
-    document.getElementById('log').textContent='Last check: '+new Date().toLocaleTimeString();
-  }).catch(function(){
-    var el=document.getElementById('status'); el.textContent='PLUGGED IN (local)'; el.className='pill in';
-    document.getElementById('lastSeen').textContent=new Date().toLocaleString();
-    document.getElementById('log').textContent='Could not read status.json (file restriction). Showing local state.';
-  });
+  try {
+    if (window.fetch) {
+      fetch('status.json?_='+Date.now()).then(function(r){return r.json();}).then(function(d){
+        var ls=d.lastSeen||'';
+        document.getElementById('lastSeen').textContent=ls||'-';
+        var stale=false;
+        if(ls){var t=Date.parse(ls.replace(' ','T')); if(!isNaN(t)) stale=(Date.now()-t)>15000;}
+        setStatus(!!d.pluggedIn,stale);
+        if(d.lat!=null && d.lon!=null) applyLoc(Number(d.lat),Number(d.lon),true);
+        document.getElementById('log').textContent='Last check: '+new Date().toLocaleTimeString();
+      }).catch(function(){
+        var el=document.getElementById('status'); el.textContent='PLUGGED IN (local)'; el.className='pill in';
+        document.getElementById('lastSeen').textContent=new Date().toLocaleString();
+        document.getElementById('log').textContent='Could not read status.json (file restriction). Showing local state.';
+      });
+    } else {
+      var el=document.getElementById('status'); el.textContent='PLUGGED IN (local)'; el.className='pill in';
+      document.getElementById('lastSeen').textContent=new Date().toLocaleString();
+      document.getElementById('log').textContent='Using local state (fetch unavailable).';
+    }
+  } catch(e) {}
 }
 function locateMe(){
-  if(!navigator.geolocation){alert('Geolocation not available');return;}
-  navigator.geolocation.getCurrentPosition(function(pos){
-    applyLoc(pos.coords.latitude,pos.coords.longitude,true);
-    document.getElementById('lastSeen').textContent=new Date().toLocaleString();
-  },function(err){alert('Location error: '+err.message);},{enableHighAccuracy:true,timeout:8000});
+  try {
+    if(!navigator.geolocation){alert('Geolocation not available');return;}
+    navigator.geolocation.getCurrentPosition(function(pos){
+      applyLoc(pos.coords.latitude,pos.coords.longitude,true);
+      document.getElementById('lastSeen').textContent=new Date().toLocaleString();
+    },function(err){alert('Location error: '+err.message);},{enableHighAccuracy:true,timeout:8000});
+  } catch(e) {}
 }
-addEventListener('resize',resize);
-resize(); loadSavedLoc(); refreshStatus(); setInterval(refreshStatus,5000);
+function init(){
+  try {
+    resize();
+    loadSavedLoc();
+    refreshStatus();
+    if(timer) clearInterval(timer);
+    timer=setInterval(refreshStatus,5000);
+    document.getElementById('btnRefresh').onclick=function(){ refreshStatus(); };
+    document.getElementById('btnLocate').onclick=function(){ locateMe(); };
+  } catch(e) {}
+}
+window.addEventListener('load', init);
+if(document.readyState==='complete' || document.readyState==='interactive'){ init(); }
 </script>
 </body>
 </html>
