@@ -1,0 +1,5 @@
+{
+  "name": "goos-payments",
+  "main": "src/index.js",
+  "compatibility_date": "2026-03-01"
+}

@@ -384,16 +384,22 @@ public partial class MainWindow
 
     private void ToggleMinimizeTab(WindowTab t)
     {
-        t.Minimized = !t.Minimized;
-        if (t.Minimized && _activeTabKey == t.Key)
+        // "-" minimizes the window: hide it and return to dashboard; tab disappears from strip.
+        _tabs.Remove(t);
+        if (_activeTabKey == t.Key)
         {
-            var next = _tabs.FirstOrDefault(x => !x.Minimized && x != t);
+            _activeTabKey = "";
+            var next = _tabs.LastOrDefault();
+            SaveExtras();
             if (next != null) { ActivateTab(next); return; }
             HideFrame(); ShowHome();
         }
-        else if (!t.Minimized) { ActivateTab(t); return; }
-        SaveExtras();
-        RefreshTabStrip();
+        else
+        {
+            SaveExtras();
+            RefreshTabStrip();
+            ApplyTabWindowState();
+        }
     }
 
     private void ToggleMaximizeTab(WindowTab t)
@@ -877,6 +883,46 @@ public partial class MainWindow
         return (true, "", digits.Substring(digits.Length - 4), CardBrand(digits));
     }
 
+    private async Task BuyWithStripeAsync(PremiumItem it)
+    {
+        try
+        {
+            var api = (_extras.PaymentApiUrl ?? "").Trim().TrimEnd('/');
+            if (string.IsNullOrWhiteSpace(api))
+            {
+                MessageBox.Show("Set your Payments Worker URL first (Cloudflare Worker /create-checkout-session). The Stripe secret key must be stored as a Worker secret, not in GoOS.", "Stripe Checkout");
+                return;
+            }
+            using var http = new System.Net.Http.HttpClient();
+            var payload = new
+            {
+                name = it.Name,
+                amountCents = (int)Math.Round(it.Price * 100),
+                currency = "usd",
+                quantity = 1,
+                itemId = it.Id,
+                accountId = _account?.AccountId ?? "",
+                successUrl = "https://goso-softweres-real.github.io/goos-website/?payment=success",
+                cancelUrl = "https://goso-softweres-real.github.io/goos-website/?payment=cancel"
+            };
+            var json = System.Text.Json.JsonSerializer.Serialize(payload);
+            var res = await http.PostAsync(api + "/create-checkout-session", new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json"));
+            var body = await res.Content.ReadAsStringAsync();
+            if (!res.IsSuccessStatusCode) { MessageBox.Show("Stripe checkout could not be created: " + body, "Stripe Checkout"); return; }
+            using var doc = System.Text.Json.JsonDocument.Parse(body);
+            var url = doc.RootElement.TryGetProperty("url", out var u) ? u.GetString() : null;
+            if (string.IsNullOrWhiteSpace(url)) { MessageBox.Show("No checkout URL returned: " + body, "Stripe Checkout"); return; }
+            _extras.WalletHistory.Insert(0, new WalletTx { Id = "CS" + DateTime.Now.Ticks, Description = "Stripe Checkout started: " + it.Name, Amount = -it.Price, Date = DateTime.Now.ToString("yyyy-MM-dd HH:mm"), Kind = "stripe", Method = "Stripe Checkout" });
+            SaveExtras();
+            Sys.Open(url);
+            Notify("Stripe Checkout", "Checkout opened in your browser for " + it.Name + ". After payment completes, your Stripe dashboard/webhook can fulfill the item.", "💳", GoSound.Notify);
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show("Stripe checkout failed: " + ex.Message, "Stripe Checkout");
+        }
+    }
+
     private void ShowGoSoPay()
     {
         SetPage("GoSo Pay", "GoSo Pay - GoOS store wallet, top-ups, premium purchases and receipts (safe test mode)");
@@ -941,6 +987,26 @@ public partial class MainWindow
         card.Child = csp;
         ContentPanel.Children.Add(card);
 
+        // ---- Stripe (real Checkout via Worker) ----
+        AddSection("Stripe Checkout (real payments)");
+        var stripeCard = new Border { Background = Brush("#141D42"), CornerRadius = new CornerRadius(12), Padding = new Thickness(16), Margin = new Thickness(0,0,0,12), MaxWidth = 1180, HorizontalAlignment = HorizontalAlignment.Left, BorderBrush = Brush("#334175"), BorderThickness = new Thickness(1) };
+        var ssp = new StackPanel();
+        ssp.Children.Add(new TextBlock { Text = "Real payments use Stripe Checkout through your GoOS Payments Worker (Cloudflare). The secret key stays in the Worker secret (never in the app).", Foreground = Brush("#B4C0F0"), FontSize = 13, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0,0,0,8) });
+        var srow = new WrapPanel();
+        var apiBox = new TextBox { Width = 420, Text = _extras.PaymentApiUrl ?? "", Margin = new Thickness(0,0,8,8) };
+        var pkBox = new TextBox { Width = 420, Text = _extras.StripePublishableKey ?? "", Margin = new Thickness(0,0,8,8) };
+        var apiLbl = new StackPanel(); apiLbl.Children.Add(new TextBlock{Text="Payments Worker URL (https://...workers.dev)", Foreground=Brush("#A9B6E6"), FontSize=12}); apiLbl.Children.Add(apiBox);
+        var pkLbl = new StackPanel(); pkLbl.Children.Add(new TextBlock{Text="Stripe publishable key (pk_test... / pk_live...)", Foreground=Brush("#A9B6E6"), FontSize=12}); pkLbl.Children.Add(pkBox);
+        srow.Children.Add(apiLbl); srow.Children.Add(pkLbl);
+        ssp.Children.Add(srow);
+        var sbtn = new WrapPanel();
+        sbtn.Children.Add(ActionButton("Save Stripe settings", (_,_) => { _extras.PaymentApiUrl = apiBox.Text.Trim(); _extras.StripePublishableKey = pkBox.Text.Trim(); SaveExtras(); Notify("Stripe", "Payment settings saved locally.", "💳"); }, "#5566F0"));
+        sbtn.Children.Add(ActionButton("Open payments worker docs", (_,_) => { var p = System.IO.Path.Combine(_root, "cloudflare", "payments-worker", "README.md"); if(System.IO.File.Exists(p)) Sys.Open(p); else Sys.Open("https://dashboard.stripe.com/test/apikeys"); }));
+        sbtn.Children.Add(ActionButton("Open Stripe dashboard", (_,_) => Sys.Open("https://dashboard.stripe.com/test/payments")));
+        ssp.Children.Add(sbtn);
+        stripeCard.Child = ssp;
+        ContentPanel.Children.Add(stripeCard);
+
         // ---- premium store ----
         AddSection("Premium Store");
         var grid = new WrapPanel();
@@ -954,7 +1020,7 @@ public partial class MainWindow
             top.Children.Add(new Border { Width = 44, Height = 44, CornerRadius = new CornerRadius(11), Background = new LinearGradientBrush((Color)ColorConverter.ConvertFromString("#38BDF8"), (Color)ColorConverter.ConvertFromString("#7C3AED"), 45), Child = new TextBlock { Text = it.Icon, FontFamily = new FontFamily("Segoe UI Emoji"), FontSize = 20, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center } });
             var tsp = new StackPanel { Margin = new Thickness(10, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
             tsp.Children.Add(new TextBlock { Text = it.Name, Foreground = Brush("#EEF2FF"), FontSize = 15, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap, MaxWidth = 260 });
-            tsp.Children.Add(new TextBlock { Text = "$" + it.Price.ToString("0.00") + " GoSo Credits", Foreground = Brush("#FDE68A"), FontSize = 12.5 });
+            tsp.Children.Add(new TextBlock { Text = "$" + it.Price.ToString("0.00"), Foreground = Brush("#FDE68A"), FontSize = 12.5 });
             top.Children.Add(tsp);
             sp.Children.Add(top);
             sp.Children.Add(new TextBlock { Text = it.Desc, Foreground = Brush("#B4C0F0"), FontSize = 12.5, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 8) });
@@ -962,7 +1028,9 @@ public partial class MainWindow
                 sp.Children.Add(new TextBlock { Text = "✔ Owned - receipt in your wallet history", Foreground = Brush("#4ADE80"), FontSize = 13, FontWeight = FontWeights.SemiBold });
             else
             {
-                var buy = ActionButton("💳 Buy now  -  $" + it.Price.ToString("0.00"), (_, _) =>
+                var buy = ActionButton("💳 Buy with Stripe Checkout", async (_, _) => await BuyWithStripeAsync(it), "#635BFF");
+                sp.Children.Add(buy);
+                var buyLocal = ActionButton("Use GoSo Credits (demo wallet)", (_, _) =>
                 {
                     if (_extras.WalletBalance < it.Price)
                     {
@@ -975,10 +1043,10 @@ public partial class MainWindow
                     _extras.WalletHistory.Insert(0, new WalletTx { Id = "TX" + DateTime.Now.Ticks, Description = "Purchase: " + it.Name, Amount = -it.Price, Date = DateTime.Now.ToString("yyyy-MM-dd HH:mm"), Kind = "debit", Method = "GoSo Wallet" });
                     SaveExtras();
                     PlaySnd(GoSound.Purchase);
-                    Notify("Purchase complete", it.Name + " added to your GoSo account. Balance: $" + _extras.WalletBalance.ToString("0.00"), "🧾", null);
+                    Notify("Purchase complete", it.Name + " added to your GoOS account. Balance: $" + _extras.WalletBalance.ToString("0.00"), "🧾", null);
                     ShowGoSoPay();
-                }, "#5566F0");
-                sp.Children.Add(buy);
+                }, "#334175");
+                sp.Children.Add(buyLocal);
             }
             pc.Child = sp;
             grid.Children.Add(pc);

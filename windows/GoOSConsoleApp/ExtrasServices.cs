@@ -66,6 +66,8 @@ public class ExtrasState
     public bool WifiWasConnected { get; set; }
     public bool NotifiedLowBattery { get; set; }
     public string LastSeenVersion { get; set; } = "";
+    public string StripePublishableKey { get; set; } = ""; // pk_test... (public). Never store secret keys.
+    public string PaymentApiUrl { get; set; } = ""; // Cloudflare Worker base URL, e.g. https://goos-payments.<subdomain>.workers.dev
 }
 
 public class PremiumItem
