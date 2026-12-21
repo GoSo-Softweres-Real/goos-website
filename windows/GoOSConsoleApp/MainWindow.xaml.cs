@@ -94,6 +94,7 @@ public partial class MainWindow : Window
         StartConnectivityWatch();
         UpdateInputStatus();
         ApplyWallpaper();
+        RenderDesktopIcons();
         ShowDesktop();
         try { var launchArgs = Environment.GetCommandLineArgs(); if (launchArgs.Length > 1 && File.Exists(launchArgs[1])) _launchFile = launchArgs[1]; } catch { }
         StartupAfterLoad();
@@ -585,7 +586,7 @@ public partial class MainWindow : Window
         ContentPanel.Children.Clear();
         PageGlass.Visibility = Visibility.Collapsed;
         PageHeader.Visibility = Visibility.Collapsed;
-        if (DesktopIconsPanel != null) DesktopIconsPanel.Visibility = Visibility.Visible;
+        if (DesktopIconsPanel != null) { DesktopIconsPanel.Visibility = Visibility.Visible; RenderDesktopIcons(); }
         if (TabStripHost != null) TabStripHost.Visibility = Visibility.Collapsed;
         RefreshTabStrip();
         ApplyResponsiveLayout();

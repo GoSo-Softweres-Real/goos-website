@@ -1689,6 +1689,125 @@ public partial class MainWindow
         return dlg.ShowDialog() == true ? dlg.Result : null;
     }
 
+
+    private record DesktopAppDef(string Id, string Name, string Icon, string Color, Action Open);
+
+    private List<DesktopAppDef> DesktopApps() => new()
+    {
+        new("goso-store","GoSo Store","🛍","#CC2563EB", () => ShowGoSoStore(true)),
+        new("games","Games","🎮","#CC7C3AED", ShowGamesDashboard),
+        new("playforge","PlayForge","🕹","#CC0EA5E9", ShowPlayForge),
+        new("youtube","YouTube","📺","#CCEF4444", OpenYouTubeApp),
+        new("chatgpt","ChatGPT","🤖","#CC10B981", OpenChatGptApp),
+        new("settings","Settings","⚙","#CC64748B", ShowSettings),
+        new("outlook","Outlook","📧","#CC0078D4", OpenOutlookApp),
+        new("copilot","Copilot","✨","#CC9333EA", OpenCopilotApp),
+        new("files","GoSo Files","📁","#CCF59E0B", () => ShowGoSoFileManager()),
+    };
+
+    private void RenderDesktopIcons()
+    {
+        if (DesktopIconsPanel == null) return;
+        DesktopIconsPanel.Children.Clear();
+        var apps = DesktopApps();
+        var inFolder = new HashSet<string>(_extras.DesktopFolders.SelectMany(f => f.AppIds), StringComparer.OrdinalIgnoreCase);
+        foreach (var folder in _extras.DesktopFolders.ToList())
+        {
+            var f = folder;
+            var btn = MakeDesktopIconButton("📂", f.Name, "#CC334155");
+            btn.AllowDrop = true;
+            btn.Click += (_,_) => OpenDesktopFolder(f);
+            btn.Drop += (_, e) => { if (e.Data.GetData(DataFormats.StringFormat) is string id) { AddAppToFolder(f, id); e.Handled=true; } };
+            btn.DragOver += (_, e) => { if (e.Data.GetDataPresent(DataFormats.StringFormat)) e.Effects = DragDropEffects.Move; e.Handled=true; };
+            DesktopIconsPanel.Children.Add(btn);
+        }
+        foreach (var app in apps.Where(a => !inFolder.Contains(a.Id)))
+        {
+            var a = app;
+            var btn = MakeDesktopIconButton(a.Icon, a.Name, a.Color);
+            btn.Tag = a.Id;
+            btn.Click += (_,_) => a.Open();
+            btn.MouseMove += (s,e) => {
+                if (e.LeftButton == MouseButtonState.Pressed && s is Button b && b.Tag is string id)
+                    DragDrop.DoDragDrop(b, new DataObject(DataFormats.StringFormat, id), DragDropEffects.Move);
+            };
+            btn.AllowDrop = true;
+            btn.Drop += (_, e) => {
+                if (e.Data.GetData(DataFormats.StringFormat) is string draggedId && !string.Equals(draggedId, a.Id, StringComparison.OrdinalIgnoreCase))
+                { CreateDesktopFolder(a.Id, draggedId); e.Handled = true; }
+            };
+            btn.DragOver += (_, e) => { if (e.Data.GetDataPresent(DataFormats.StringFormat)) e.Effects = DragDropEffects.Move; e.Handled=true; };
+            DesktopIconsPanel.Children.Add(btn);
+        }
+    }
+
+    private Button MakeDesktopIconButton(string icon, string name, string color)
+    {
+        var btn = new Button { Style = (Style)FindResource("TrayButton"), Width = 88, Height = 86, Margin = new Thickness(4), ToolTip = name, AllowDrop = true };
+        var sp = new StackPanel();
+        var border = new Border { Width = 44, Height = 44, CornerRadius = new CornerRadius(12), Background = Brush(color) };
+        border.Child = new TextBlock { Text = icon, FontFamily = new FontFamily("Segoe UI Emoji"), FontSize = 22, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+        sp.Children.Add(border);
+        sp.Children.Add(new TextBlock { Text = name, Foreground = Brushes.White, FontSize = 12, FontWeight = FontWeights.SemiBold, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0,6,0,0), TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center });
+        btn.Content = sp;
+        return btn;
+    }
+
+    private void CreateDesktopFolder(string targetId, string draggedId)
+    {
+        var apps = DesktopApps();
+        var target = apps.FirstOrDefault(a => a.Id.Equals(targetId, StringComparison.OrdinalIgnoreCase));
+        var dragged = apps.FirstOrDefault(a => a.Id.Equals(draggedId, StringComparison.OrdinalIgnoreCase));
+        if (target == null || dragged == null) return;
+        var existing = _extras.DesktopFolders.FirstOrDefault(f => f.AppIds.Contains(targetId, StringComparer.OrdinalIgnoreCase));
+        if (existing != null) { AddAppToFolder(existing, draggedId); return; }
+        var folder = new DesktopFolder { Name = "Folder", AppIds = new List<string>{ targetId, draggedId } };
+        _extras.DesktopFolders.Add(folder);
+        SaveExtras();
+        RenderDesktopIcons();
+        Notify("Folder", "Created folder. Drag more apps onto it.", "📂");
+    }
+
+    private void AddAppToFolder(DesktopFolder folder, string appId)
+    {
+        if (folder.AppIds.Contains(appId, StringComparer.OrdinalIgnoreCase)) return;
+        foreach (var f in _extras.DesktopFolders) f.AppIds.RemoveAll(x => x.Equals(appId, StringComparison.OrdinalIgnoreCase));
+        folder.AppIds.Add(appId);
+        _extras.DesktopFolders.RemoveAll(f => f.AppIds.Count == 0);
+        SaveExtras();
+        RenderDesktopIcons();
+    }
+
+    private void OpenDesktopFolder(DesktopFolder folder)
+    {
+        var apps = DesktopApps();
+        var win = new Window { Title = folder.Name, Width = 420, Height = 320, Owner = this, WindowStartupLocation = WindowStartupLocation.CenterOwner, Background = Brush("#0F1735") };
+        var root = new StackPanel { Margin = new Thickness(16) };
+        var nameBox = new TextBox { Text = folder.Name, Margin = new Thickness(0,0,0,10) };
+        nameBox.TextChanged += (_,_) => { folder.Name = nameBox.Text; SaveExtras(); RenderDesktopIcons(); };
+        root.Children.Add(new TextBlock { Text = "Folder name", Foreground = Brushes.White, Margin = new Thickness(0,0,0,4) });
+        root.Children.Add(nameBox);
+        var wrap = new WrapPanel();
+        void RenderFolder()
+        {
+            wrap.Children.Clear();
+            foreach (var id in folder.AppIds.ToList())
+            {
+                var app = apps.FirstOrDefault(a => a.Id.Equals(id, StringComparison.OrdinalIgnoreCase));
+                if (app == null) continue;
+                var b = MakeDesktopIconButton(app.Icon, app.Name, app.Color);
+                b.Click += (_,_) => app.Open();
+                b.MouseRightButtonUp += (_,_) => { folder.AppIds.RemoveAll(x=>x.Equals(id,StringComparison.OrdinalIgnoreCase)); if(folder.AppIds.Count==0){ _extras.DesktopFolders.Remove(folder); SaveExtras(); RenderDesktopIcons(); win.Close(); return; } SaveExtras(); RenderDesktopIcons(); RenderFolder(); };
+                wrap.Children.Add(b);
+            }
+        }
+        RenderFolder();
+        root.Children.Add(wrap);
+        root.Children.Add(new TextBlock { Text = "Tip: drag an app icon onto another app/folder on desktop to group. Right-click an app here to remove from folder.", Foreground = Brush("#A9B6E6"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0,12,0,0) });
+        win.Content = root;
+        win.Show();
+    }
+
     private void ApplyWallpaper()
     {
         var name = _extras.WallpaperName ?? "GoOS Wave";

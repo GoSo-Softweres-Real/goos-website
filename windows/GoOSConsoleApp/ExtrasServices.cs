@@ -20,6 +20,7 @@ public class TabGroupDef
     public string Color { get; set; } = "#2563EB";
 }
 
+public class DesktopFolder { public string Name { get; set; } = "Folder"; public List<string> AppIds { get; set; } = new(); }
 public class WindowTabState
 {
     public string Key { get; set; } = "";
@@ -69,7 +70,8 @@ public class ExtrasState
     public string StripePublishableKey { get; set; } = ""; // pk_test... (public). Never store secret keys.
     public string PaymentApiUrl { get; set; } = ""; // Cloudflare Worker base URL, e.g. https://goos-payments.<subdomain>.workers.dev
     public string StripePaymentLink { get; set; } = "https://buy.stripe.com/test_28E8wOewJ7MQdHO7Z58bS00";
-    public string WallpaperName { get; set; } = "GoOS Wave"; // Stripe Payment Link (simple no-backend option)
+    public string WallpaperName { get; set; } = "GoOS Wave";
+    public List<DesktopFolder> DesktopFolders { get; set; } = new(); // Stripe Payment Link (simple no-backend option)
 }
 
 public class PremiumItem
