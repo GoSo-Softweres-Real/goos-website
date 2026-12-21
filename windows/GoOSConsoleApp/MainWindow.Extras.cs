@@ -1705,10 +1705,14 @@ public partial class MainWindow
         new("files","GoSo Files","📁","#CCF59E0B", () => ShowGoSoFileManager()),
     };
 
+    private string? _copiedDesktopAppId;
+
     private void RenderDesktopIcons()
     {
         if (DesktopIconsPanel == null) return;
         DesktopIconsPanel.Children.Clear();
+        DesktopIconsPanel.Background = Brushes.Transparent;
+        DesktopIconsPanel.ContextMenu = BuildDesktopContextMenu();
         var apps = DesktopApps();
         var inFolder = new HashSet<string>(_extras.DesktopFolders.SelectMany(f => f.AppIds), StringComparer.OrdinalIgnoreCase);
         foreach (var folder in _extras.DesktopFolders.ToList())
@@ -1719,6 +1723,7 @@ public partial class MainWindow
             btn.Click += (_,_) => OpenDesktopFolder(f);
             btn.Drop += (_, e) => { if (e.Data.GetData(DataFormats.StringFormat) is string id) { AddAppToFolder(f, id); e.Handled=true; } };
             btn.DragOver += (_, e) => { if (e.Data.GetDataPresent(DataFormats.StringFormat)) e.Effects = DragDropEffects.Move; e.Handled=true; };
+            btn.ContextMenu = BuildFolderContextMenu(f);
             DesktopIconsPanel.Children.Add(btn);
         }
         foreach (var app in apps.Where(a => !inFolder.Contains(a.Id)))
@@ -1737,8 +1742,62 @@ public partial class MainWindow
                 { CreateDesktopFolder(a.Id, draggedId); e.Handled = true; }
             };
             btn.DragOver += (_, e) => { if (e.Data.GetDataPresent(DataFormats.StringFormat)) e.Effects = DragDropEffects.Move; e.Handled=true; };
+            btn.ContextMenu = BuildDesktopIconContextMenu(a);
             DesktopIconsPanel.Children.Add(btn);
         }
+    }
+
+    private ContextMenu BuildDesktopContextMenu()
+    {
+        var cm = new ContextMenu();
+        var paste = new MenuItem { Header = "Paste", IsEnabled = !string.IsNullOrWhiteSpace(_copiedDesktopAppId) };
+        paste.Click += (_,_) => PasteDesktopApp();
+        var newFolder = new MenuItem { Header = "New Folder" };
+        newFolder.Click += (_,_) => { _extras.DesktopFolders.Add(new DesktopFolder { Name = "New Folder", AppIds = new List<string>() }); SaveExtras(); RenderDesktopIcons(); };
+        var refresh = new MenuItem { Header = "Refresh" };
+        refresh.Click += (_,_) => RenderDesktopIcons();
+        cm.Items.Add(paste); cm.Items.Add(newFolder); cm.Items.Add(refresh);
+        return cm;
+    }
+
+    private ContextMenu BuildDesktopIconContextMenu(DesktopAppDef app)
+    {
+        var cm = new ContextMenu();
+        var open = new MenuItem { Header = "Open" }; open.Click += (_,_) => app.Open();
+        var copy = new MenuItem { Header = "Copy" }; copy.Click += (_,_) => { _copiedDesktopAppId = app.Id; Notify("Desktop", app.Name + " copied.", "📋"); };
+        var paste = new MenuItem { Header = "Paste", IsEnabled = !string.IsNullOrWhiteSpace(_copiedDesktopAppId) }; paste.Click += (_,_) => PasteDesktopApp();
+        var folder = new MenuItem { Header = "Add to new folder" }; folder.Click += (_,_) => { _extras.DesktopFolders.Add(new DesktopFolder { Name = "Folder", AppIds = new List<string>{ app.Id } }); SaveExtras(); RenderDesktopIcons(); };
+        cm.Items.Add(open); cm.Items.Add(copy); cm.Items.Add(paste); cm.Items.Add(folder);
+        return cm;
+    }
+
+    private ContextMenu BuildFolderContextMenu(DesktopFolder folder)
+    {
+        var cm = new ContextMenu();
+        var open = new MenuItem { Header = "Open folder" }; open.Click += (_,_) => OpenDesktopFolder(folder);
+        var rename = new MenuItem { Header = "Rename" }; rename.Click += (_,_) => { var n = Prompt("Rename folder","Folder name:", folder.Name, false); if(!string.IsNullOrWhiteSpace(n)){ folder.Name=n.Trim(); SaveExtras(); RenderDesktopIcons(); } };
+        var del = new MenuItem { Header = "Delete folder" }; del.Click += (_,_) => { _extras.DesktopFolders.Remove(folder); SaveExtras(); RenderDesktopIcons(); };
+        cm.Items.Add(open); cm.Items.Add(rename); cm.Items.Add(del);
+        return cm;
+    }
+
+    private void PasteDesktopApp()
+    {
+        if (string.IsNullOrWhiteSpace(_copiedDesktopAppId)) return;
+        // if copied app is in a folder, copy it into a new folder (desktop "duplicate" shortcut)
+        var folder = _extras.DesktopFolders.FirstOrDefault(f => f.AppIds.Contains(_copiedDesktopAppId, StringComparer.OrdinalIgnoreCase));
+        if (folder != null)
+        {
+            // create new folder containing the copied app (visible duplicate)
+            _extras.DesktopFolders.Add(new DesktopFolder { Name = "Folder", AppIds = new List<string>{ _copiedDesktopAppId } });
+            SaveExtras(); RenderDesktopIcons();
+            Notify("Desktop", "Pasted into a new folder.", "📋");
+            return;
+        }
+        // not in folder: create a folder as a visible "paste" result
+        _extras.DesktopFolders.Add(new DesktopFolder { Name = "Folder", AppIds = new List<string>{ _copiedDesktopAppId } });
+        SaveExtras(); RenderDesktopIcons();
+        Notify("Desktop", "Pasted as folder shortcut.", "📋");
     }
 
     private Button MakeDesktopIconButton(string icon, string name, string color)
