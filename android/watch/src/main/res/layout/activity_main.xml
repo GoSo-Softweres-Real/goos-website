@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="#0A1030" android:gravity="center" android:orientation="vertical" android:padding="16dp">
+    <TextView android:id="@+id/brand" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:text="GoOS" android:textColor="#67E8F9" android:textSize="14sp" android:textStyle="bold" />
+    <TextView android:id="@+id/timeText" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:text="00:00" android:textColor="#FFFFFF" android:textSize="42sp" android:textStyle="bold" />
+    <TextView android:id="@+id/secondsText" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:text="00" android:textColor="#A9B6E6" android:textSize="16sp" />
+    <TextView android:id="@+id/dateText" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:text="Mon, Jan 1" android:textColor="#DCE4FF" android:textSize="14sp" android:layout_marginTop="6dp" />
+    <TextView android:id="@+id/batteryText" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:text="GoOS Smart Watch" android:textColor="#7DD3FC" android:textSize="12sp" android:layout_marginTop="10dp" />
+</LinearLayout>
