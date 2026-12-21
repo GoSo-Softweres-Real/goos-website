@@ -1,77 +1,73 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<meta charset="utf-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=edge"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
 <title>Cube Runner 3D - GoOS</title>
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#05080c;color:#eaf2f7;font-family:Segoe UI,system-ui,sans-serif}
 #hud{position:fixed;left:16px;top:14px;z-index:5;font-weight:700}
-#center{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:6}
-.panel{background:rgba(10,16,20,.78);border:1px solid #2d6a44;padding:24px 28px;border-radius:14px;text-align:center}
+#center{position:fixed;left:0;top:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;z-index:6}
+.panel{background:rgba(10,16,20,.85);border:1px solid #2d6a44;padding:24px 28px;border-radius:14px;text-align:center}
 button{background:#107c10;color:#fff;border:0;padding:10px 18px;border-radius:8px;font-size:16px;cursor:pointer}
 canvas{display:block;width:100%;height:100%}
 </style>
 </head>
 <body>
-<div id="hud">Cube Runner 3D • Score: <span id="score">0</span></div>
+<div id="hud">Cube Runner 3D &bull; Score: <span id="score">0</span></div>
 <div id="center"><div class="panel" id="panel"><h1 style="margin:0 0 8px;color:#6ccb5f">Cube Runner 3D</h1><p style="margin:0 0 14px;color:#b8c6d1">GoOS Preinstalled 3D Game<br/>Move left/right and jump over gaps.</p><button id="start">Play</button></div></div>
 <canvas id="c"></canvas>
 <script>
-const c=document.getElementById('c'),ctx=c.getContext('2d'); let W,H; function resize(){W=c.width=innerWidth;H=c.height=innerHeight;} addEventListener('resize',resize); resize();
-let keys={}; addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true; if((e.key===' '||e.key==='ArrowUp')&&player.onGround){player.vy=-14;player.onGround=false;} if(e.key==='r') start();});
-addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
-let player,tiles,score,alive,t;
-function start(){player={x:0,y:0,vy:0,onGround:true,lane:0}; tiles=[]; score=0; alive=true; t=0; for(let i=0;i<18;i++) tiles.push({z:i*120,lane:(Math.random()*2-1)*120,gap:false}); panel.parentElement.style.display='none';}
+var c=document.getElementById('c'),ctx=c.getContext('2d');
+var panel=document.getElementById('panel'), centerEl=document.getElementById('center');
+var W,H; function resize(){W=c.width=window.innerWidth;H=c.height=window.innerHeight;} window.addEventListener('resize',resize); resize();
+var keys={}; window.addEventListener('keydown',function(e){keys[e.keyCode]=true; if((e.keyCode===32||e.keyCode===38)&&player&&player.onGround){player.vy=-14;player.onGround=false;} if(e.keyCode===82) start();});
+window.addEventListener('keyup',function(e){keys[e.keyCode]=false;});
+var player,tiles=[],score=0,alive=false,t=0;
+function start(){player={x:0,y:0,vy:0,onGround:true,lane:0}; tiles=[]; score=0; alive=true; t=0; for(var i=0;i<18;i++){tiles.push({z:i*120,lane:(Math.random()*2-1)*120,gap:false});} centerEl.style.display='none';}
 document.getElementById('start').onclick=start;
-const panel=document.getElementById('panel');
-function project(x,y,z){const f=420, s=f/(f+z); return {x:W/2+x*s,y:H*0.65+y*s,s};}
+function project(x,y,z){var f=420,s=f/(f+z); return {x:W/2+x*s,y:H*0.65+y*s,s:s};}
 function drawTile(x,y,z,w,d,colTop,colSide){
-  const p1=project(x-w,y,z), p2=project(x+w,y,z), p3=project(x+w,y,z+d), p4=project(x-w,y,z+d);
-  const p1b=project(x-w,y+40,z), p2b=project(x+w,y+40,z), p3b=project(x+w,y+40,z+d), p4b=project(x-w,y+40,z+d);
-  ctx.fillStyle=colTop; ctx.beginPath(); ctx.moveTo(p1.x,p1.y); ctx.lineTo(p2.x,p2.y); ctx.lineTo(p3.x,p3.y); ctx.lineTo(p4.x,p4.y); ctx.closePath(); ctx.fill();
-  ctx.fillStyle=colSide; ctx.beginPath(); ctx.moveTo(p4.x,p4.y); ctx.lineTo(p3.x,p3.y); ctx.lineTo(p3b.x,p3b.y); ctx.lineTo(p4b.x,p4b.y); ctx.closePath(); ctx.fill();
-  ctx.beginPath(); ctx.moveTo(p2.x,p2.y); ctx.lineTo(p3.x,p3.y); ctx.lineTo(p3b.x,p3b.y); ctx.lineTo(p2b.x,p2b.y); ctx.closePath(); ctx.fillStyle='#0d1a14'; ctx.fill();
-}
-function loop(){requestAnimationFrame(loop); ctx.clearRect(0,0,W,H);
-  const g=ctx.createLinearGradient(0,0,0,H); g.addColorStop(0,'#07131f'); g.addColorStop(1,'#09120f'); ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
-  if(alive){
-    t++; score++;
-    if(keys['arrowleft']||keys['a']) player.lane -= 6;
-    if(keys['arrowright']||keys['d']) player.lane += 6;
-    player.lane = Math.max(-180, Math.min(180, player.lane));
-    player.vy += 0.8; player.y += player.vy;
-    if(player.y>0){player.y=0; player.vy=0; player.onGround=true;}
-    for(const tile of tiles) tile.z -= 8 + Math.min(10, score/600);
-    if(tiles.length && tiles[0].z < -140) tiles.shift();
-    while(tiles.length < 20){
-      const lastZ = tiles.length?tiles[tiles.length-1].z:0;
-      const gap = Math.random() < 0.18;
-      tiles.push({z:lastZ+140, lane:(Math.random()*2-1)*120, gap});
-    }
-    // collision: if over a gap tile near player and on ground level
-    for(const tile of tiles){
-      if(tile.z > 20 && tile.z < 120){
-        const overX = Math.abs(player.lane - tile.lane) < 80;
-        if(tile.gap && overX && player.y > -5){ alive=false; panel.innerHTML='<h1 style="margin:0 0 8px;color:#ff7b7b">Fell!</h1><p style="margin:0 0 14px;color:#b8c6d1">Score: '+Math.floor(score/10)+'</p><button onclick="start()">Play Again</button>'; panel.parentElement.style.display='flex'; }
-      }
-    }
-  }
-  // draw tiles
-  tiles.slice().sort((a,b)=>b.z-a.z).forEach(tile=>{
-    if(tile.gap){ /* gap */ }
-    else drawTile(tile.lane,80,tile.z,90,120,'#214c35','#16271f');
-  });
-  // player
-  const py = 40 + player.y; drawBoxPlayer(player.lane, py, 60);
-  document.getElementById('score').textContent=Math.floor(score/10);
+  var p1=project(x-w,y,z),p2=project(x+w,y,z),p3=project(x+w,y,z+d),p4=project(x-w,y,z+d);
+  var p2b=project(x+w,y+40,z),p3b=project(x+w,y+40,z+d),p4b=project(x-w,y+40,z+d);
+  ctx.fillStyle=colTop; ctx.beginPath();ctx.moveTo(p1.x,p1.y);ctx.lineTo(p2.x,p2.y);ctx.lineTo(p3.x,p3.y);ctx.lineTo(p4.x,p4.y);ctx.closePath();ctx.fill();
+  ctx.fillStyle=colSide; ctx.beginPath();ctx.moveTo(p4.x,p4.y);ctx.lineTo(p3.x,p3.y);ctx.lineTo(p3b.x,p3b.y);ctx.lineTo(p4b.x,p4b.y);ctx.closePath();ctx.fill();
+  ctx.beginPath();ctx.moveTo(p2.x,p2.y);ctx.lineTo(p3.x,p3.y);ctx.lineTo(p3b.x,p3b.y);ctx.lineTo(p2b.x,p2b.y);ctx.closePath();ctx.fillStyle='#0d1a14';ctx.fill();
 }
 function drawBoxPlayer(x,y,z){
-  const s=420/(420+z); const bw=70*s, bh=70*s; const px=W/2+x*s, py=H*0.65 + y*s;
+  var s=420/(420+z), bw=70*s, bh=70*s, px=W/2+x*s, py=H*0.65+y*s;
   ctx.fillStyle='#6ccb5f'; ctx.fillRect(px-bw/2,py-bh,bw,bh);
   ctx.strokeStyle='rgba(255,255,255,.35)'; ctx.strokeRect(px-bw/2,py-bh,bw,bh);
   ctx.fillStyle='#1f7a45'; ctx.fillRect(px-bw/2,py-bh,bw,bh*0.3);
 }
-start(); alive=false; panel.parentElement.style.display='flex'; loop();
+function fail(){
+  alive=false; panel.innerHTML='<h1 style="margin:0 0 8px;color:#ff7b7b">Fell!</h1><p style="margin:0 0 14px;color:#b8c6d1">Score: '+Math.floor(score/10)+'</p><button id="again">Play Again</button>'; centerEl.style.display='flex'; document.getElementById('again').onclick=start;
+}
+function loop(){
+  requestAnimationFrame(loop); ctx.clearRect(0,0,W,H);
+  var g=ctx.createLinearGradient(0,0,0,H); g.addColorStop(0,'#07131f'); g.addColorStop(1,'#09120f'); ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+  if(alive){
+    t++; score++;
+    if(keys[37]||keys[65]) player.lane-=6;
+    if(keys[39]||keys[68]) player.lane+=6;
+    player.lane=Math.max(-180,Math.min(180,player.lane));
+    player.vy+=0.8; player.y+=player.vy;
+    if(player.y>0){player.y=0;player.vy=0;player.onGround=true;}
+    for(var i=0;i<tiles.length;i++) tiles[i].z-=8+Math.min(10,score/600);
+    if(tiles.length && tiles[0].z<-140) tiles.shift();
+    while(tiles.length<20){ var lastZ=tiles.length?tiles[tiles.length-1].z:0; var gap=Math.random()<0.18; tiles.push({z:lastZ+140,lane:(Math.random()*2-1)*120,gap:gap}); }
+    for(var j=0;j<tiles.length;j++){
+      var tile=tiles[j];
+      if(tile.z>20 && tile.z<120 && tile.gap && Math.abs(player.lane-tile.lane)<80 && player.y>-5){ fail(); break; }
+    }
+  }
+  var sorted=tiles.slice().sort(function(a,b){return b.z-a.z;});
+  for(var k=0;k<sorted.length;k++){ var tt=sorted[k]; if(!tt.gap) drawTile(tt.lane,80,tt.z,90,120,'#214c35','#16271f'); }
+  drawBoxPlayer(player.lane,40+player.y,60);
+  document.getElementById('score').textContent=Math.floor(score/10);
+}
+start(); alive=false; centerEl.style.display='flex'; loop();
 </script>
 </body>
 </html>

@@ -2,64 +2,59 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=edge"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
 <title>Neon Drift 3D - GoOS</title>
 <style>
-  html,body{margin:0;height:100%;overflow:hidden;background:#05080c;font-family:Segoe UI,system-ui,sans-serif;color:#eaf2f7}
-  #hud{position:fixed;left:16px;top:14px;z-index:5;font-weight:700;text-shadow:0 2px 8px #000}
-  #hint{position:fixed;left:16px;bottom:14px;z-index:5;color:#9ec7ad}
-  #center{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:6;pointer-events:none}
-  .panel{background:rgba(10,16,20,.78);border:1px solid #2d6a44;padding:24px 28px;border-radius:14px;text-align:center;pointer-events:auto}
-  button{background:#107c10;color:#fff;border:0;padding:10px 18px;border-radius:8px;font-size:16px;cursor:pointer}
-  canvas{display:block;width:100%;height:100%}
+html,body{margin:0;height:100%;overflow:hidden;background:#05080c;font-family:Segoe UI,system-ui,sans-serif;color:#eaf2f7}
+#hud{position:fixed;left:16px;top:14px;z-index:5;font-weight:700;text-shadow:0 2px 8px #000}
+#hint{position:fixed;left:16px;bottom:14px;z-index:5;color:#9ec7ad}
+#center{position:fixed;left:0;top:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;z-index:6}
+.panel{background:rgba(10,16,20,.85);border:1px solid #2d6a44;padding:24px 28px;border-radius:14px;text-align:center}
+button{background:#107c10;color:#fff;border:0;padding:10px 18px;border-radius:8px;font-size:16px;cursor:pointer}
+canvas{display:block;width:100%;height:100%}
 </style>
 </head>
 <body>
-<div id="hud">Neon Drift 3D • Score: <span id="score">0</span> • Speed: <span id="spd">1.0</span>x</div>
-<div id="hint">A/D or ←/→ to move • Space to boost • R to restart • Esc to pause</div>
+<div id="hud">Neon Drift 3D &bull; Score: <span id="score">0</span> &bull; Speed: <span id="spd">1.0</span>x</div>
+<div id="hint">A/D or Left/Right to move &bull; Space to boost &bull; R to restart &bull; Esc to pause</div>
 <div id="center"><div class="panel" id="panel"><h1 style="margin:0 0 8px;color:#6ccb5f">Neon Drift 3D</h1><p style="margin:0 0 14px;color:#b8c6d1">GoOS Preinstalled 3D Game<br/>Dodge traffic. Survive.</p><button id="start">Play</button></div></div>
 <canvas id="c"></canvas>
 <script>
-const c=document.getElementById('c'), ctx=c.getContext('2d');
-const scoreEl=document.getElementById('score'), spdEl=document.getElementById('spd'), panel=document.getElementById('panel');
-let W,H; function resize(){W=c.width=innerWidth;H=c.height=innerHeight;} addEventListener('resize',resize); resize();
-let keys={}; addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true; if(e.key==='r') reset(); if(e.key==='Escape') paused=!paused;});
-addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
-const lanes=[-1,0,1]; let player={lane:0,x:0,y:0,z:0,targetX:0}; let objs=[]; let t=0,score=0,speed=8,alive=false,paused=false,boost=0;
-function reset(){objs=[];t=0;score=0;speed=8;alive=true;paused=false;player.lane=0;player.targetX=0;player.x=0;boost=0;panel.parentElement.style.display='none';}
+var c=document.getElementById('c'), ctx=c.getContext('2d');
+var scoreEl=document.getElementById('score'), spdEl=document.getElementById('spd'), panel=document.getElementById('panel'), centerEl=document.getElementById('center');
+var W,H; function resize(){W=c.width=window.innerWidth;H=c.height=window.innerHeight;} window.addEventListener('resize',resize); resize();
+var keys={}; window.addEventListener('keydown',function(e){keys[e.keyCode]=true; if(e.keyCode===82) reset(); if(e.keyCode===27) paused=!paused;});
+window.addEventListener('keyup',function(e){keys[e.keyCode]=false;});
+var lanes=[-1,0,1]; var player={lane:0,x:0}; var objs=[]; var t=0,score=0,speed=8,alive=false,paused=false,boost=0;
+function reset(){objs=[];t=0;score=0;speed=8;alive=true;paused=false;player.lane=0;player.x=0;boost=0;centerEl.style.display='none';}
 document.getElementById('start').onclick=reset;
-function spawn(){const lane=lanes[Math.floor(Math.random()*3)]; objs.push({lane,z:1200,h:70+Math.random()*40,w:70,color:['#ff4d6d','#4dd2ff','#ffd166'][Math.floor(Math.random()*3)]});}
-function project(x,y,z){const f=420; const scale=f/(f+z); return {x:W/2 + x*scale, y:H*0.62 + y*scale, s:scale};}
+function spawn(){var lane=lanes[Math.floor(Math.random()*3)]; objs.push({lane:lane,z:1200,h:70+Math.random()*40,w:70,color:['#ff4d6d','#4dd2ff','#ffd166'][Math.floor(Math.random()*3)]});}
+function project(x,y,z){var f=420; var scale=f/(f+z); return {x:W/2+x*scale,y:H*0.62+y*scale,s:scale};}
 function drawRoad(){
-  ctx.fillStyle='#071018'; ctx.fillRect(0,0,W,H);
-  // sky glow
-  const g=ctx.createLinearGradient(0,0,0,H*0.7); g.addColorStop(0,'#08131d'); g.addColorStop(1,'#0b1e16'); ctx.fillStyle=g; ctx.fillRect(0,0,W,H*0.7);
-  // horizon
+  var g=ctx.createLinearGradient(0,0,0,H*0.7); g.addColorStop(0,'#08131d'); g.addColorStop(1,'#0b1e16'); ctx.fillStyle=g; ctx.fillRect(0,0,W,H*0.7);
   ctx.fillStyle='#0f2a20'; ctx.fillRect(0,H*0.58,W,H*0.5);
-  // road
-  for(let i=0;i<30;i++){
-    const z1=i*60 - (t*speed*2)%60; const z2=z1+60;
-    const p1=project(-260,120,z1), p2=project(260,120,z1), p3=project(260,120,z2), p4=project(-260,120,z2);
-    ctx.fillStyle = i%2? '#142029':'#111a22';
-    ctx.beginPath(); ctx.moveTo(p1.x,p1.y); ctx.lineTo(p2.x,p2.y); ctx.lineTo(p3.x,p3.y); ctx.lineTo(p4.x,p4.y); ctx.closePath(); ctx.fill();
+  for(var i=0;i<30;i++){
+    var z1=i*60-(t*speed*2)%60; var z2=z1+60;
+    var p1=project(-260,120,z1),p2=project(260,120,z1),p3=project(260,120,z2),p4=project(-260,120,z2);
+    ctx.fillStyle=(i%2)?'#142029':'#111a22';
+    ctx.beginPath();ctx.moveTo(p1.x,p1.y);ctx.lineTo(p2.x,p2.y);ctx.lineTo(p3.x,p3.y);ctx.lineTo(p4.x,p4.y);ctx.closePath();ctx.fill();
   }
-  // lane lines
-  for(let l=-1;l<=1;l++){
-    for(let i=0;i<28;i++){
-      const z1=i*80 - (t*speed*2.5)%80; const z2=z1+30;
-      const p1=project(l*85,118,z1), p2=project(l*85,118,z2);
-      ctx.strokeStyle = (l===0)?'#2f8f5b':'#33505f'; ctx.lineWidth=Math.max(1,p1.s*4);
-      ctx.beginPath(); ctx.moveTo(p1.x,p1.y); ctx.lineTo(p2.x,p2.y); ctx.stroke();
+  for(var l=-1;l<=1;l++){
+    for(var j=0;j<28;j++){
+      var zz1=j*80-(t*speed*2.5)%80; var zz2=zz1+30;
+      var a=project(l*85,118,zz1), b=project(l*85,118,zz2);
+      ctx.strokeStyle=(l===0)?'#2f8f5b':'#33505f'; ctx.lineWidth=Math.max(1,a.s*4);
+      ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
     }
   }
-  // side rails
-  for(const side of [-300,300]){
-    const a=project(side,120,0), b=project(side,120,1600);
-    ctx.strokeStyle='#1f9d63'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke();
+  for(var s=-1;s<=1;s+=2){
+    var sa=project(s*300,120,0), sb=project(s*300,120,1600);
+    ctx.strokeStyle='#1f9d63'; ctx.lineWidth=2; ctx.beginPath();ctx.moveTo(sa.x,sa.y);ctx.lineTo(sb.x,sb.y);ctx.stroke();
   }
 }
 function drawBox(x,y,z,w,h,col){
-  const p=project(x,y,z); const s=p.s; const bw=w*s, bh=h*s;
+  var p=project(x,y,z), sc=p.s, bw=w*sc, bh=h*sc;
   ctx.fillStyle=col; ctx.fillRect(p.x-bw/2,p.y-bh,bw,bh);
   ctx.fillStyle='rgba(255,255,255,.15)'; ctx.fillRect(p.x-bw/2,p.y-bh,bw,bh*0.25);
   ctx.strokeStyle='rgba(255,255,255,.25)'; ctx.strokeRect(p.x-bw/2,p.y-bh,bw,bh);
@@ -70,37 +65,31 @@ function loop(){
   drawRoad();
   if(alive && !paused){
     t++;
-    if(keys['arrowleft']||keys['a']) player.lane=Math.max(-1,player.lane-0.12);
-    if(keys['arrowright']||keys['d']) player.lane=Math.min(1,player.lane+0.12);
-    // snap lanes gently
-    if(!keys['arrowleft']&&!keys['a']&&!keys['arrowright']&&!keys['d']){
-      const target=Math.round(player.lane); player.lane += (target-player.lane)*0.2;
-    }
-    boost = (keys[' ']||keys['shift']) ? 1.8 : 1.0;
-    const curSpeed=speed*boost;
-    player.targetX = player.lane*120; player.x += (player.targetX-player.x)*0.25;
+    if(keys[37]||keys[65]) player.lane=Math.max(-1,player.lane-0.12);
+    if(keys[39]||keys[68]) player.lane=Math.min(1,player.lane+0.12);
+    if(!keys[37]&&!keys[65]&&!keys[39]&&!keys[68]){ var target=Math.round(player.lane); player.lane+=(target-player.lane)*0.2; }
+    boost=(keys[32])?1.8:1.0;
+    var curSpeed=speed*boost;
+    var targetX=player.lane*120; player.x+=(targetX-player.x)*0.25;
     if(t%Math.max(18,Math.floor(42-curSpeed))===0) spawn();
-    for(const o of objs) o.z -= curSpeed*6;
-    objs = objs.filter(o=>o.z>-120);
-    score += Math.floor(curSpeed);
-    speed = 8 + Math.min(18, score/2500);
-    // collision
-    for(const o of objs){
-      if(Math.abs(o.z) < 80 && Math.abs(o.lane*120 - player.x) < 75){ alive=false; panel.innerHTML='<h1 style="margin:0 0 8px;color:#ff7b7b">Crash!</h1><p style="margin:0 0 14px;color:#b8c6d1">Score: '+Math.floor(score/10)+'</p><button onclick="reset()">Play Again</button>'; panel.parentElement.style.display='flex'; }
+    for(var i=0;i<objs.length;i++) objs[i].z-=curSpeed*6;
+    var keep=[]; for(var k=0;k<objs.length;k++) if(objs[k].z>-120) keep.push(objs[k]); objs=keep;
+    score+=Math.floor(curSpeed);
+    speed=8+Math.min(18,score/2500);
+    for(var j=0;j<objs.length;j++){
+      var o=objs[j];
+      if(Math.abs(o.z)<80 && Math.abs(o.lane*120-player.x)<75){ alive=false; panel.innerHTML='<h1 style="margin:0 0 8px;color:#ff7b7b">Crash!</h1><p style="margin:0 0 14px;color:#b8c6d1">Score: '+Math.floor(score/10)+'</p><button id="again">Play Again</button>'; centerEl.style.display='flex'; document.getElementById('again').onclick=reset; }
     }
   }
-  // draw objects far to near
-  objs.slice().sort((a,b)=>b.z-a.z).forEach(o=>drawBox(o.lane*120,120,o.z,o.w,o.h,o.color));
-  // player car
+  var sorted=objs.slice().sort(function(a,b){return b.z-a.z;});
+  for(var m=0;m<sorted.length;m++){ var ob=sorted[m]; drawBox(ob.lane*120,120,ob.z,ob.w,ob.h,ob.color); }
   drawBox(player.x,120,40,90,55,'#6ccb5f');
   drawBox(player.x,92,35,70,20,'#1f7a45');
-  // headlights
-  const hl=project(player.x,120,30);
-  ctx.fillStyle='rgba(180,255,220,.25)'; ctx.fillRect(hl.x-50,hl.y-10,100,10);
+  var hl=project(player.x,120,30); ctx.fillStyle='rgba(180,255,220,.25)'; ctx.fillRect(hl.x-50,hl.y-10,100,10);
   scoreEl.textContent=Math.floor(score/10); spdEl.textContent=(speed*(boost||1)/8).toFixed(1);
   if(paused && alive){ ctx.fillStyle='rgba(0,0,0,.45)'; ctx.fillRect(0,0,W,H); ctx.fillStyle='#fff'; ctx.font='bold 42px Segoe UI'; ctx.textAlign='center'; ctx.fillText('Paused',W/2,H/2); }
 }
-reset(); alive=false; panel.parentElement.style.display='flex';
+reset(); alive=false; centerEl.style.display='flex';
 loop();
 </script>
 </body>

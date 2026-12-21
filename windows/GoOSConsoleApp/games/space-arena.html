@@ -1,78 +1,87 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<meta charset="utf-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=edge"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
 <title>Space Arena 3D - GoOS</title>
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#03060a;color:#eaf2f7;font-family:Segoe UI,system-ui,sans-serif}
 #hud{position:fixed;left:16px;top:14px;z-index:5;font-weight:700}
-#center{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:6}
-.panel{background:rgba(10,16,20,.78);border:1px solid #2d6a44;padding:24px 28px;border-radius:14px;text-align:center}
+#center{position:fixed;left:0;top:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;z-index:6}
+.panel{background:rgba(10,16,20,.85);border:1px solid #2d6a44;padding:24px 28px;border-radius:14px;text-align:center}
 button{background:#107c10;color:#fff;border:0;padding:10px 18px;border-radius:8px;font-size:16px;cursor:pointer}
 canvas{display:block;width:100%;height:100%}
 </style>
 </head>
 <body>
-<div id="hud">Space Arena 3D • Score: <span id="score">0</span> • Shield: <span id="shield">100</span></div>
-<div id="center"><div class="panel" id="panel"><h1 style="margin:0 0 8px;color:#6ccb5f">Space Arena 3D</h1><p style="margin:0 0 14px;color:#b8c6d1">GoOS Preinstalled 3D Game<br/>Fly through asteroids. Mouse/Arrow keys to steer. Click/Space to shoot.</p><button id="start">Play</button></div></div>
+<div id="hud">Space Arena 3D &bull; Score: <span id="score">0</span> &bull; Shield: <span id="shield">100</span></div>
+<div id="center"><div class="panel" id="panel"><h1 style="margin:0 0 8px;color:#6ccb5f">Space Arena 3D</h1><p style="margin:0 0 14px;color:#b8c6d1">GoOS Preinstalled 3D Game<br/>Fly through asteroids. Arrows/WASD to steer. Click/Space to shoot.</p><button id="start">Play</button></div></div>
 <canvas id="c"></canvas>
 <script>
-const c=document.getElementById('c'),ctx=c.getContext('2d'); let W,H; function resize(){W=c.width=innerWidth;H=c.height=innerHeight;} addEventListener('resize',resize); resize();
-let keys={}, mouse={x:0,y:0,down:false}; addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true; if(e.key===' ') shoot(); if(e.key==='r') start();});
-addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
-addEventListener('mousemove',e=>{mouse.x=(e.clientX/W-0.5)*2; mouse.y=(e.clientY/H-0.5)*2;});
-addEventListener('mousedown',()=>{mouse.down=true; shoot();}); addEventListener('mouseup',()=>mouse.down=false);
-let ship, ast, shots, stars, score, alive, t;
-function start(){ship={x:0,y:0}; ast=[]; shots=[]; stars=Array.from({length:180},()=>({x:(Math.random()*2-1)*1200,y:(Math.random()*2-1)*800,z:Math.random()*1600})); score=0; alive=true; t=0; panel.parentElement.style.display='none'; shield=100;}
-document.getElementById('start').onclick=start; const panel=document.getElementById('panel'); let shield=100;
-function project(x,y,z){const f=420,s=f/(f+z); return {x:W/2+x*s,y:H/2+y*s,s};}
+var c=document.getElementById('c'),ctx=c.getContext('2d');
+var panel=document.getElementById('panel'), centerEl=document.getElementById('center');
+var W,H; function resize(){W=c.width=window.innerWidth;H=c.height=window.innerHeight;} window.addEventListener('resize',resize); resize();
+var keys={}, mouse={x:0,y:0,down:false};
+window.addEventListener('keydown',function(e){keys[e.keyCode]=true; if(e.keyCode===32) shoot(); if(e.keyCode===82) start();});
+window.addEventListener('keyup',function(e){keys[e.keyCode]=false;});
+window.addEventListener('mousemove',function(e){mouse.x=(e.clientX/W-0.5)*2; mouse.y=(e.clientY/H-0.5)*2;});
+window.addEventListener('mousedown',function(){mouse.down=true; shoot();}); window.addEventListener('mouseup',function(){mouse.down=false;});
+var ship, ast=[], shots=[], stars=[], score=0, alive=false, t=0, shield=100;
+function start(){ship={x:0,y:0}; ast=[]; shots=[]; stars=[]; for(var i=0;i<180;i++) stars.push({x:(Math.random()*2-1)*1200,y:(Math.random()*2-1)*800,z:Math.random()*1600}); score=0; alive=true; t=0; shield=100; centerEl.style.display='none';}
+document.getElementById('start').onclick=start;
+function project(x,y,z){var f=420,s=f/(f+z); return {x:W/2+x*s,y:H/2+y*s,s:s};}
 function shoot(){ if(!alive) return; shots.push({x:ship.x,y:ship.y+20,z:80,v:35}); }
 function spawnAst(){ ast.push({x:(Math.random()*2-1)*500,y:(Math.random()*2-1)*260,z:1600,r:30+Math.random()*50,rot:Math.random()*6,vr:(Math.random()-0.5)*0.05}); }
-function loop(){requestAnimationFrame(loop); ctx.fillStyle='#03060a'; ctx.fillRect(0,0,W,H);
-  // stars
-  for(const s of stars){ s.z -= 6; if(s.z<10){s.z=1600;s.x=(Math.random()*2-1)*1200;s.y=(Math.random()*2-1)*800;} const p=project(s.x,s.y,s.z); const r=Math.max(0.5,p.s*2); ctx.fillStyle='rgba(180,220,255,'+(0.3+p.s)+')'; ctx.fillRect(p.x,p.y,r,r); }
+function fail(){
+  alive=false; panel.innerHTML='<h1 style="margin:0 0 8px;color:#ff7b7b">Destroyed!</h1><p style="margin:0 0 14px;color:#b8c6d1">Score: '+Math.floor(score/10)+'</p><button id="again">Play Again</button>'; centerEl.style.display='flex'; document.getElementById('again').onclick=start;
+}
+function loop(){
+  requestAnimationFrame(loop); ctx.fillStyle='#03060a'; ctx.fillRect(0,0,W,H);
+  for(var si=0;si<stars.length;si++){
+    var st=stars[si]; st.z-=6; if(st.z<10){st.z=1600;st.x=(Math.random()*2-1)*1200;st.y=(Math.random()*2-1)*800;}
+    var sp=project(st.x,st.y,st.z); var sr=Math.max(0.5,sp.s*2); ctx.fillStyle='rgba(180,220,255,'+(0.3+sp.s)+')'; ctx.fillRect(sp.x,sp.y,sr,sr);
+  }
   if(alive){
     t++; score++;
-    const kx=((keys['arrowright']||keys['d'])?1:0)-((keys['arrowleft']||keys['a'])?1:0);
-    const ky=((keys['arrowdown']||keys['s'])?1:0)-((keys['arrowup']||keys['w'])?1:0);
-    ship.x += kx*10 + mouse.x*2.2; ship.y += ky*8 + mouse.y*1.8;
+    var kx=((keys[39]||keys[68])?1:0)-((keys[37]||keys[65])?1:0);
+    var ky=((keys[40]||keys[83])?1:0)-((keys[38]||keys[87])?1:0);
+    ship.x+=kx*10+mouse.x*2.2; ship.y+=ky*8+mouse.y*1.8;
     ship.x=Math.max(-420,Math.min(420,ship.x)); ship.y=Math.max(-240,Math.min(240,ship.y));
     if(t%28===0) spawnAst();
-    for(const a of ast){ a.z -= 10 + Math.min(10,score/800); a.rot += a.vr; }
-    for(const sh of shots){ sh.z += sh.v; }
-    shots = shots.filter(sh=>sh.z<1700);
-    ast = ast.filter(a=>a.z>-120);
-    // collisions shots-ast
-    for(const sh of shots){ for(const a of ast){ if(Math.abs(sh.z-a.z)<60 && Math.abs(sh.x-a.x)<a.r && Math.abs(sh.y-a.y)<a.r){ a.dead=true; sh.dead=true; score+=200; } } }
-    ast = ast.filter(a=>!a.dead); shots = shots.filter(s=>!s.dead);
+    var ai; for(ai=0;ai<ast.length;ai++){ ast[ai].z-=10+Math.min(10,score/800); ast[ai].rot+=ast[ai].vr; }
+    for(ai=0;ai<shots.length;ai++) shots[ai].z+=shots[ai].v;
+    var keepShots=[]; for(ai=0;ai<shots.length;ai++) if(shots[ai].z<1700) keepShots.push(shots[ai]); shots=keepShots;
+    var keepAst=[]; for(ai=0;ai<ast.length;ai++) if(ast[ai].z>-120) keepAst.push(ast[ai]); ast=keepAst;
+    // shot collisions
+    for(var s1=0;s1<shots.length;s1++){ for(var a1=0;a1<ast.length;a1++){ if(!ast[a1].dead && Math.abs(shots[s1].z-ast[a1].z)<60 && Math.abs(shots[s1].x-ast[a1].x)<ast[a1].r && Math.abs(shots[s1].y-ast[a1].y)<ast[a1].r){ ast[a1].dead=true; shots[s1].dead=true; score+=200; } } }
+    var kA=[]; for(ai=0;ai<ast.length;ai++) if(!ast[ai].dead) kA.push(ast[ai]); ast=kA;
+    var kS=[]; for(ai=0;ai<shots.length;ai++) if(!shots[ai].dead) kS.push(shots[ai]); shots=kS;
     // ship collision
-    for(const a of ast){ if(a.z<120 && a.z>0 && Math.abs(a.x-ship.x)<a.r+30 && Math.abs(a.y-(ship.y+20))<a.r+20){ a.dead=true; shield-=25; if(shield<=0){ alive=false; panel.innerHTML='<h1 style="margin:0 0 8px;color:#ff7b7b">Destroyed!</h1><p style="margin:0 0 14px;color:#b8c6d1">Score: '+Math.floor(score/10)+'</p><button onclick="start()">Play Again</button>'; panel.parentElement.style.display='flex'; } } }
-    ast = ast.filter(a=>!a.dead);
+    for(var a2=0;a2<ast.length;a2++){ var aa=ast[a2]; if(aa.z<120 && aa.z>0 && Math.abs(aa.x-ship.x)<aa.r+30 && Math.abs(aa.y-(ship.y+20))<aa.r+20){ aa.dead=true; shield-=25; if(shield<=0) fail(); } }
+    var kA2=[]; for(ai=0;ai<ast.length;ai++) if(!ast[ai].dead) kA2.push(ast[ai]); ast=kA2;
   }
-  // draw asteroids
-  ast.slice().sort((a,b)=>b.z-a.z).forEach(a=>{
-    const p=project(a.x,a.y,a.z); const r=a.r*p.s;
+  var sorted=ast.slice().sort(function(a,b){return b.z-a.z;});
+  for(var d=0;d<sorted.length;d++){
+    var a=sorted[d]; var p=project(a.x,a.y,a.z); var r=a.r*p.s;
     ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(a.rot);
     ctx.fillStyle='#6b6f78'; ctx.beginPath();
-    for(let i=0;i<7;i++){ const ang=i/7*Math.PI*2; const rr=r*(0.7+0.3*Math.sin(i*2+a.rot)); ctx.lineTo(Math.cos(ang)*rr,Math.sin(ang)*rr); }
+    for(var i=0;i<7;i++){ var ang=i/7*Math.PI*2; var rr=r*(0.7+0.3*Math.sin(i*2+a.rot)); if(i===0)ctx.moveTo(Math.cos(ang)*rr,Math.sin(ang)*rr); else ctx.lineTo(Math.cos(ang)*rr,Math.sin(ang)*rr); }
     ctx.closePath(); ctx.fill(); ctx.strokeStyle='#9aa3ad'; ctx.stroke();
     ctx.restore();
-  });
-  // shots
-  for(const sh of shots){ const p=project(sh.x,sh.y,sh.z); ctx.strokeStyle='#7CFF8A'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.lineTo(p.x,p.y-18*p.s); ctx.stroke(); }
-  // ship
-  const p=project(ship.x,ship.y+30,40); const s=p.s;
-  ctx.save(); ctx.translate(p.x,p.y);
-  ctx.fillStyle='#6ccb5f'; ctx.beginPath(); ctx.moveTo(0,-40*s); ctx.lineTo(28*s,20*s); ctx.lineTo(0,8*s); ctx.lineTo(-28*s,20*s); ctx.closePath(); ctx.fill();
-  ctx.fillStyle='#2a8c55'; ctx.fillRect(-8*s,0,16*s,18*s);
+  }
+  for(var q=0;q<shots.length;q++){ var shp=project(shots[q].x,shots[q].y,shots[q].z); ctx.strokeStyle='#7CFF8A'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(shp.x,shp.y); ctx.lineTo(shp.x,shp.y-18*shp.s); ctx.stroke(); }
+  var pp=project(ship.x,ship.y+30,40); var sc=pp.s;
+  ctx.save(); ctx.translate(pp.x,pp.y);
+  ctx.fillStyle='#6ccb5f'; ctx.beginPath(); ctx.moveTo(0,-40*sc); ctx.lineTo(28*sc,20*sc); ctx.lineTo(0,8*sc); ctx.lineTo(-28*sc,20*sc); ctx.closePath(); ctx.fill();
+  ctx.fillStyle='#2a8c55'; ctx.fillRect(-8*sc,0,16*sc,18*sc);
   ctx.strokeStyle='#b9ffd0'; ctx.stroke();
   ctx.restore();
-  // crosshair
-  const cx=W/2+ship.x*0.3, cy=H/2+ship.y*0.3; ctx.strokeStyle='rgba(124,255,138,.5)'; ctx.beginPath(); ctx.arc(cx,cy,14,0,Math.PI*2); ctx.stroke(); ctx.beginPath(); ctx.moveTo(cx-20,cy); ctx.lineTo(cx+20,cy); ctx.moveTo(cx,cy-20); ctx.lineTo(cx,cy+20); ctx.stroke();
+  var cx=W/2+ship.x*0.3, cy=H/2+ship.y*0.3; ctx.strokeStyle='rgba(124,255,138,.5)'; ctx.beginPath(); ctx.arc(cx,cy,14,0,Math.PI*2); ctx.stroke(); ctx.beginPath(); ctx.moveTo(cx-20,cy); ctx.lineTo(cx+20,cy); ctx.moveTo(cx,cy-20); ctx.lineTo(cx,cy+20); ctx.stroke();
   document.getElementById('score').textContent=Math.floor(score/10);
   document.getElementById('shield').textContent=Math.max(0,shield);
 }
-start(); alive=false; panel.parentElement.style.display='flex'; loop();
+start(); alive=false; centerEl.style.display='flex'; loop();
 </script>
 </body>
 </html>

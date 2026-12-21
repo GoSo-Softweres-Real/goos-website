@@ -91,7 +91,6 @@ public partial class MainWindow : Window
             SaveJson(_accountFile, _account);
         }
         // friends start at 0, real only
-        if (_friends == null) { }
 
         if (_library.Count == 0)
         {
