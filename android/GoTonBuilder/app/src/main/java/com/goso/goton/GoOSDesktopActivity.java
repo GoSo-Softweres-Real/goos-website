@@ -18,6 +18,11 @@ public class GoOSDesktopActivity extends AppCompatActivity {
 
         TextView status = findViewById(R.id.desktopStatus);
         status.setText("GoOS Desktop (Linux Lite base) â€” GoOS features enabled");
+        String usbRoot = getIntent() != null ? getIntent().getStringExtra("usb_root") : null;
+        if (usbRoot != null && !usbRoot.isEmpty()) {
+            String usbName = getIntent().getStringExtra("usb_name");
+            status.setText("Connected to " + (usbName != null ? usbName : "GoSo Gaming Console USB") + "\nUSB root: " + usbRoot + "\nGoOS Desktop (Linux Lite base) â€” GoOS features enabled");
+        }
 
         Button games = findViewById(R.id.deskGames);
         Button goton = findViewById(R.id.deskGoTon);

@@ -1,0 +1,14 @@
+{
+  "id": "com.goso.mygame",
+  "name": "My GoOS Game",
+  "type": "game",
+  "version": "1.0.0",
+  "icon": "🎮",
+  "description": "Starter GoOS game template - collect the glowing targets",
+  "category": "Arcade",
+  "entry": "index.html",
+  "author": "GoSo Softweres",
+  "permissions": [
+    "storage"
+  ]
+}

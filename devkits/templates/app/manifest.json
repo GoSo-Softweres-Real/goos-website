@@ -1,0 +1,14 @@
+{
+  "id": "com.goso.myapp",
+  "name": "My GoOS App",
+  "type": "app",
+  "version": "1.0.0",
+  "icon": "🧩",
+  "description": "Starter GoOS app template",
+  "category": "Tools",
+  "entry": "index.html",
+  "author": "GoSo Softweres",
+  "permissions": [
+    "storage"
+  ]
+}

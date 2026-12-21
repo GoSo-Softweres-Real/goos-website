@@ -1,0 +1,58 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <meta http-equiv="X-UA-Compatible" content="IE=edge"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>My GoOS Game</title>
+  <style>
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #0a1030; font-family: 'Segoe UI', Arial, sans-serif; }
+    canvas { display: block; width: 100%; height: 100%; }
+    #hud { position: fixed; left: 18px; top: 14px; color: #eef2ff; font-size: 20px; font-weight: 700; text-shadow: 0 2px 8px #000; }
+  </style>
+</head>
+<body>
+  <canvas id="c"></canvas>
+  <div id="hud">Score: 0</div>
+  <script src="goos-sdk.js"></script>
+  <script>
+    (function () {
+      var c = document.getElementById("c"), ctx = c.getContext("2d"), W = 0, H = 0;
+      var player = { x: 0, y: 0, w: 54, h: 54, speed: 6 }, target = { x: 200, y: 150, r: 16 }, score = 0, keys = {};
+      function resize() { W = c.width = window.innerWidth; H = c.height = window.innerHeight; if (!player.x) { player.x = W / 2; player.y = H / 2; } }
+      window.addEventListener("resize", resize); resize();
+      window.addEventListener("keydown", function (e) { keys[e.keyCode] = true; });
+      window.addEventListener("keyup", function (e) { keys[e.keyCode] = false; });
+      function placeTarget() { target.x = 40 + Math.random() * Math.max(40, W - 80); target.y = 60 + Math.random() * Math.max(40, H - 120); }
+      placeTarget();
+      function loop() {
+        requestAnimationFrame(loop);
+        if (keys[37] || keys[65]) player.x -= player.speed;
+        if (keys[39] || keys[68]) player.x += player.speed;
+        if (keys[38] || keys[87]) player.y -= player.speed;
+        if (keys[40] || keys[83]) player.y += player.speed;
+        player.x = Math.max(0, Math.min(W - player.w, player.x));
+        player.y = Math.max(0, Math.min(H - player.h, player.y));
+        var cx = player.x + player.w / 2, cy = player.y + player.h / 2;
+        if (Math.abs(cx - target.x) < 30 && Math.abs(cy - target.y) < 30) {
+          score += 10; placeTarget();
+          document.getElementById("hud").textContent = "Score: " + score;
+          GoOS.data.set("highscore", Math.max(score, GoOS.data.get("highscore", 0)));
+        }
+        ctx.clearRect(0, 0, W, H);
+        var g = ctx.createLinearGradient(0, 0, W, H);
+        g.addColorStop(0, "#0a1030"); g.addColorStop(0.6, "#1e1b4b"); g.addColorStop(1, "#3b1d8f");
+        ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+        ctx.beginPath(); ctx.arc(target.x, target.y, target.r, 0, Math.PI * 2);
+        ctx.fillStyle = "#67e8f9"; ctx.shadowColor = "#67e8f9"; ctx.shadowBlur = 24; ctx.fill(); ctx.shadowBlur = 0;
+        var pg = ctx.createLinearGradient(player.x, player.y, player.x + player.w, player.y + player.h);
+        pg.addColorStop(0, "#3b82f6"); pg.addColorStop(1, "#8b5cf6");
+        ctx.fillStyle = pg; ctx.fillRect(player.x, player.y, player.w, player.h);
+        ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2; ctx.strokeRect(player.x, player.y, player.w, player.h);
+      }
+      GoOS.ready(function () { GoOS.openApp; GoOS.setTitle("My GoOS Game"); });
+      loop();
+    })();
+  </script>
+</body>
+</html>

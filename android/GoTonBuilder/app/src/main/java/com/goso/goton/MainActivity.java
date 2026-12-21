@@ -75,6 +75,7 @@ public class MainActivity extends AppCompatActivity {
         Button btnImport = findViewById(R.id.btnImportRuntime);
         Button btnOpenGoOS = findViewById(R.id.btnOpenGoOS);
         Button btnUpdate = findViewById(R.id.btnUpdate);
+        Button btnConnectUsb = findViewById(R.id.btnConnectUsb);
 
         btnAdd.setOnClickListener(v -> showAddDialog());
         btnRemove.setOnClickListener(v -> removeSelected());
@@ -84,6 +85,7 @@ public class MainActivity extends AppCompatActivity {
         btnImport.setOnClickListener(v -> importRuntimeSelf(true));
         if (btnOpenGoOS != null) btnOpenGoOS.setOnClickListener(v -> openGoOS());
         if (btnUpdate != null) btnUpdate.setOnClickListener(v -> checkForUpdates());
+        if (btnConnectUsb != null) btnConnectUsb.setOnClickListener(v -> startActivity(new Intent(this, ConnectGoOsUsbActivity.class)));
 
         loadGames();
         refreshList();

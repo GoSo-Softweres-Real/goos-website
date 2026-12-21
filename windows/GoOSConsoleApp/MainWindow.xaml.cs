@@ -69,11 +69,15 @@ public partial class MainWindow : Window
         _chatFile = Path.Combine(_dataDir, "chat.json");
         _settingsFile = Path.Combine(_dataDir, "settings.json");
         _accountFile = Path.Combine(_dataDir, "account.json");
+        _accountsFile = Path.Combine(_dataDir, "accounts.json");
+        _storeFile = Path.Combine(_dataDir, "store.json");
+        _aiHistoryFile = Path.Combine(_dataDir, "ai-history.json");
         Directory.CreateDirectory(_dataDir);
         Directory.CreateDirectory(Path.Combine(_root, "games"));
 
         LoadAll();
         EnsureDefaults();
+        EnsureSettingsDefaults();
         UpdateUserTile();
 
         _clock.Interval = TimeSpan.FromSeconds(1);
@@ -85,11 +89,13 @@ public partial class MainWindow : Window
         StartControllerPolling();
         UpdateInputStatus();
         ShowHome();
+        StartupAfterLoad();
+        if (_settings.SetupComplete && _settings.AutoUpdateCheck) StartupUpdateCheck();
     }
 
     private void Window_Loaded(object sender, RoutedEventArgs e)
     {
-        FocusFirstInPage();
+        if (_setupOverlay == null) FocusFirstInPage();
     }
 
     protected override void OnClosed(EventArgs e)
@@ -150,6 +156,21 @@ public partial class MainWindow : Window
         _friends.Clear(); _friends.AddRange(LoadJson(_friendsFile, new List<FriendItem>()));
         _chat.Clear(); _chat.AddRange(LoadJson(_chatFile, new List<ChatMessage>()));
         _account = LoadJson(_accountFile, new GoSoAccount());
+        _settings = LoadJson(_settingsFile, new AppSettings()) ?? new AppSettings();
+        _accounts = AccountStore.Load(_accountsFile);
+        _storeState = LoadJson(_storeFile, new StoreState()) ?? new StoreState();
+        _aiHistory.Clear();
+        _aiHistory.AddRange(LoadJson(_aiHistoryFile, new List<AiMessage>()));
+        if (_account != null && _account.SignedIn)
+        {
+            var stored = _accounts.FirstOrDefault(a => a.AccountId == _account.AccountId);
+            if (stored != null && !string.IsNullOrEmpty(stored.Username) && stored.PasswordHash == _account.PasswordHash)
+            {
+                stored.SignedIn = true;
+                _account = stored;
+            }
+            else _account.SignedIn = false;
+        }
     }
 
     private void EnsureDefaults()
@@ -174,6 +195,14 @@ public partial class MainWindow : Window
             _chat.Add(new ChatMessage { From = "System", Text = "Welcome to GoOS. Just Play. Play Anywhere.", Time = DateTime.Now.ToString("HH:mm") });
             SaveJson(_chatFile, _chat);
         }
+        if (_account == null) _account = new GoSoAccount();
+        if (_account.SignedIn && _accounts.All(a => a.AccountId != _account.AccountId)) _accounts.Add(_account);
+        EnsureSettingsDefaults();
+    }
+
+    private void EnsureDefaultsForFeatures()
+    {
+        EnsureSettingsDefaults();
     }
 
     private List<GameItem> PreinstalledGames() => new()
@@ -501,8 +530,12 @@ public partial class MainWindow : Window
         pins.Children.Add(Tile("Space Arena 3D", "3D Game", "#5566F0", () => LaunchGame(PreinstalledGames()[2]), icon: "🚀"));
         pins.Children.Add(Tile("Store", "Install more games", "#5566F0", ShowStore, icon: "🛒"));
         pins.Children.Add(Tile("YouTube", "Watch in GoOS", "#5B21B6", OpenYouTubeApp, icon: "📺"));
-        pins.Children.Add(Tile("Google Chrome", "Open Chrome browser", "#2563EB", OpenChromeApp, icon: "🌐"));
+        pins.Children.Add(Tile("Google Chrome", "Browse in GoOS frame", "#2563EB", OpenChromeApp, icon: "🌐"));
         pins.Children.Add(Tile("ChatGPT", "AI chat in GoOS frame", "#7C3AED", OpenChatGptApp, icon: "🤖"));
+        pins.Children.Add(Tile("GoSo Store", "3000 games + 3000 apps", "#5566F0", () => ShowGoSoStore(true), icon: "🛍"));
+        pins.Children.Add(Tile("AI Assistant", "Open apps/games by asking", "#5566F0", ShowAiAssistant, icon: "🤖"));
+        pins.Children.Add(Tile("Software Update", "Check for GoOS updates", "#5566F0", ShowSoftwareUpdate, icon: "🔄"));
+        pins.Children.Add(Tile("Profile", "Sign in / sign up / profile", "#5566F0", ShowProfile, icon: "👤"));
         pins.Children.Add(Tile("Tracker / Map", "Console location", "#5566F0", () => Tracker_Click(this, new RoutedEventArgs()), icon: "📍"));
         pins.Children.Add(Tile("Voice Chat", "LAN voice chat", "#5566F0", ShowVoiceChat, icon: "🎙"));
         pins.Children.Add(Tile("Settings", "Console settings", "#5566F0", ShowSettings, icon: "⚙"));
@@ -519,8 +552,14 @@ public partial class MainWindow : Window
         grid.Children.Add(Tile("Store", "Install more games", "#5566F0", ShowStore, icon: "🛒"));
         grid.Children.Add(Tile("Library", "All games and apps", "#5566F0", ShowLibrary, icon: "📚"));
         grid.Children.Add(Tile("YouTube", "Watch in GoOS", "#5B21B6", OpenYouTubeApp, icon: "📺"));
-        grid.Children.Add(Tile("Google Chrome", "Open Chrome browser", "#2563EB", OpenChromeApp, icon: "🌐"));
+        grid.Children.Add(Tile("Google Chrome", "Browse in GoOS frame", "#2563EB", OpenChromeApp, icon: "🌐"));
         grid.Children.Add(Tile("ChatGPT", "AI chat in GoOS frame", "#7C3AED", OpenChatGptApp, icon: "🤖"));
+        grid.Children.Add(Tile("GoSo Store", "3000 games + 3000 apps", "#5566F0", () => ShowGoSoStore(true), icon: "🛍"));
+        grid.Children.Add(Tile("AI Assistant", "Open apps/games by asking", "#5566F0", ShowAiAssistant, icon: "🤖"));
+        grid.Children.Add(Tile("Software Update", "Check for GoOS updates", "#5566F0", ShowSoftwareUpdate, icon: "🔄"));
+        grid.Children.Add(Tile("Profile & Account", "Sign in / sign up / profile", "#5566F0", ShowProfile, icon: "👤"));
+        grid.Children.Add(Tile("Data Store", "Local GoOS data", "#5566F0", ShowDataStore, icon: "🗄"));
+        grid.Children.Add(Tile("GoOS Dev Kit", "Build apps and games", "#5566F0", ShowDevKit, icon: "🛠"));
         grid.Children.Add(Tile("Tracker / Map", "Console location", "#5566F0", () => Tracker_Click(this, new RoutedEventArgs()), icon: "📍"));
         grid.Children.Add(Tile("Chat", "Text chat", "#5566F0", ShowChat, icon: "💬"));
         grid.Children.Add(Tile("Voice Chat", "LAN voice chat", "#5566F0", ShowVoiceChat, icon: "🎙"));
@@ -543,14 +582,7 @@ public partial class MainWindow : Window
 
     private void ShowLibrary()
     {
-        SetPage("Library", "Your games and apps");
-        var row = new WrapPanel { Margin = new Thickness(0, 0, 0, 12) };
-        row.Children.Add(ActionButton("Add Game/App", (_, _) => AddGame(), "#5566F0"));
-        row.Children.Add(ActionButton("Scan USB for Games", (_, _) => ScanGames()));
-        row.Children.Add(ActionButton("Open Games Folder", (_, _) => OpenFolder(Path.Combine(_root, "games"))));
-        ContentPanel.Children.Add(row);
-        foreach (var g in _library.OrderByDescending(x => x.Kind == "Preinstalled 3D").ThenBy(x => x.Name))
-            ContentPanel.Children.Add(GameCard(g));
+        ShowLibraryGrouped();
     }
 
     private Border GameCard(GameItem g)
@@ -585,6 +617,13 @@ public partial class MainWindow : Window
         grid.Children.Add(Tile("On-Screen Keyboard", "Type with mouse/touch/controller", "#5566F0", ToggleOsk, icon: "⌨"));
         grid.Children.Add(Tile("GoSo Account", "Your account ID", "#5566F0", ShowAccount, icon: "👤"));
         grid.Children.Add(Tile("Friends", "Real friends list", "#5566F0", ShowFriends, icon: "👥"));
+        grid.Children.Add(Tile("GoSo Store", "3000 games + 3000 apps", "#5566F0", () => ShowGoSoStore(true), icon: "🛍"));
+        grid.Children.Add(Tile("AI Assistant", "Open apps/games by asking", "#5566F0", ShowAiAssistant, icon: "🤖"));
+        grid.Children.Add(Tile("Profile & Sign In", "Profile, sign in / sign up", "#5566F0", ShowProfile, icon: "👤"));
+        grid.Children.Add(Tile("Software Update", "Check for GoOS updates", "#5566F0", ShowSoftwareUpdate, icon: "🔄"));
+        grid.Children.Add(Tile("Data Store", "Local GoOS data + backups", "#5566F0", ShowDataStore, icon: "🗄"));
+        grid.Children.Add(Tile("GoOS Dev Kit", "Build apps and games", "#5566F0", ShowDevKit, icon: "🛠"));
+        grid.Children.Add(Tile("Organize Library", "Groups + drag & drop sorting", "#5566F0", ShowOrganizeLibrary, icon: "🗂"));
         grid.Children.Add(Tile("Settings", "Console settings", "#5566F0", ShowSettings, icon: "⚙"));
         ContentPanel.Children.Add(grid);
     }
@@ -646,8 +685,18 @@ public partial class MainWindow : Window
         ("Tracker / Map", "Console location and status", () => Tracker_Click(this, new RoutedEventArgs())),
         ("Chat", "Text chat", ShowChat),
         ("YouTube", "Watch YouTube inside GoOS frame", OpenYouTubeApp),
-        ("Google Chrome", "Open Chrome browser", OpenChromeApp),
+        ("Google Chrome", "Browse the web inside the GoOS frame", OpenChromeApp),
         ("ChatGPT", "AI chat inside GoOS frame", OpenChatGptApp),
+        ("GoSo Store", "3000 games + 3000 apps - install free", () => ShowGoSoStore(true)),
+        ("AI Assistant", "Tell the assistant which app or game to open", ShowAiAssistant),
+        ("Profile & GoSo Account", "Profile, sign in / sign up", ShowProfile),
+        ("Sign In / Sign Up", "GoSo Account authentication", () => ShowAuthPage("signin")),
+        ("Software Update", "Check for GoOS updates via the Update API", ShowSoftwareUpdate),
+        ("Data Store", "View, back up and manage GoOS local data", ShowDataStore),
+        ("GoOS Dev Kit", "Build apps and games for GoOS", ShowDevKit),
+        ("Setup Wizard", "Run the 9-step GoOS setup again", () => ShowSetupWizard(0)),
+        ("Organize Library", "Reorder and group games/apps", ShowOrganizeLibrary),
+        ("GoSo Store - Classic", "Free classic GoOS games", ShowStore),
         ("Voice Chat", "LAN voice chat", ShowVoiceChat),
         ("Friends", "Real friends list (starts at 0)", ShowFriends),
         ("GoSo Account", "Account ID", ShowAccount),
@@ -686,6 +735,19 @@ public partial class MainWindow : Window
                 any = true;
             }
         }
+        int catShown = 0;
+        foreach (var ci in GoSoCatalog.Games.Concat(GoSoCatalog.Apps).Where(x => (x.Name + " " + x.Category + " " + x.Description).ToLowerInvariant().Contains(ql)))
+        {
+            if (catShown >= 12) break;
+            catShown++;
+            var item = ci;
+            bool owned = _library.Any(x => x.CatalogId == item.Id);
+            grid.Children.Add(Tile(item.Name, (owned ? "✔ Installed" : "GoSo Store " + item.Type) + " • " + item.Category + " • ⭐ " + item.Rating.ToString("0.0"), item.Type == "app" ? "#3B1D8F" : "#312E81", () => InstallAndOpenCatalogItem(item), 300, 150, item.Icon, 20));
+            any = true;
+        }
+        if (catShown > 0)
+            ContentPanel.Children.Add(new TextBlock { Text = "Showing " + catShown + " GoSo Store match(es). Open GoSo Store and search to browse all " + (GoSoCatalog.GamesCount + GoSoCatalog.AppsCount) + " items.", Foreground = Brush("#9AA6D4"), Margin = new Thickness(0, 0, 0, 8) });
+
         foreach (var app in AppEntries())
         {
             if ((app.Name + " " + app.Sub).ToLowerInvariant().Contains(ql))
@@ -889,18 +951,7 @@ public partial class MainWindow : Window
 
     private void ShowStore()
     {
-        SetPage("Store", "GoOS Store - free portable games (installed locally, works offline)");
-        var ownedCount = StoreCatalog().Count(i => File.Exists(Path.Combine(_root, "games", i.FileName)));
-        ContentPanel.Children.Add(new TextBlock { Text = "Installed from store: " + ownedCount + "/" + StoreCatalog().Count, Foreground = Brush("#A3AEE0"), Margin = new Thickness(0, 0, 0, 12) });
-        var grid = TileGrid();
-        foreach (var item in StoreCatalog())
-        {
-            var full = Path.Combine(_root, "games", item.FileName);
-            var owned = File.Exists(full);
-            grid.Children.Add(Tile(item.Name, owned ? "Owned - Installed" : item.Desc, owned ? "#1E3A8A" : "#5566F0", () => GetStoreItem(item), 300, 190, item.Icon, 24));
-        }
-        ContentPanel.Children.Add(grid);
-        ContentPanel.Children.Add(new TextBlock { Text = "Click a game tile to install it free. Installed games appear in Library and Pins.", Foreground = Brush("#A3AEE0"), Margin = new Thickness(0, 10, 0, 0) });
+        ShowGoSoStore(true);
     }
 
     private void GetStoreItem(StoreItem item)
@@ -914,7 +965,7 @@ public partial class MainWindow : Window
             {
                 File.WriteAllText(full, item.Html);
                 var existing = _library.FirstOrDefault(x => x.Name == item.Name);
-                if (existing == null) _library.Add(new GameItem { Name = item.Name, Path = full, Kind = "Store Game", Description = item.Desc });
+                if (existing == null) _library.Add(new GameItem { Name = item.Name, Path = full, Kind = "Store Game", Description = item.Desc, Group = "Games", Icon = "🕹", Order = (_library.Count == 0 ? 0 : _library.Max(x => x.Order)) + 1 });
                 else existing.Path = full;
                 SaveJson(_libraryFile, _library);
                 MessageBox.Show(item.Name + " installed! Find it in Library / Pins.", "GoOS Store");
@@ -1033,6 +1084,11 @@ public partial class MainWindow : Window
 
     private void ShowAccount()
     {
+        ShowProfile();
+    }
+
+    private void ShowAccountLegacy()
+    {
         SetPage("GoSo Account", "Real GoSo Softweres account (local profile) - no demo/fake");
         var card = new Border { Background = Brush("#121A36"), CornerRadius = new CornerRadius(0), Padding = new Thickness(18), MaxWidth = 720, HorizontalAlignment = HorizontalAlignment.Left };
         var sp = new StackPanel();
@@ -1128,9 +1184,20 @@ public partial class MainWindow : Window
         var card = new Border { Background = Brush("#121A36"), CornerRadius = new CornerRadius(0), Padding = new Thickness(18), MaxWidth = 980, HorizontalAlignment = HorizontalAlignment.Left };
         var sp = new StackPanel();
         sp.Children.Add(new TextBlock { Text = "Console: GoOS Portable Gaming Console", Foreground = Brush("#EEF2FF"), Margin = new Thickness(0, 0, 0, 6) });
-        sp.Children.Add(new TextBlock { Text = "Version: 2.2.0  -  By GoSo Softwares", Foreground = Brush("#B4C0F0"), Margin = new Thickness(0, 0, 0, 6) });
+        sp.Children.Add(new TextBlock { Text = "Version: " + GoOsVersion + "  -  By GoSo Softwares", Foreground = Brush("#B4C0F0"), Margin = new Thickness(0, 0, 0, 6) });
         sp.Children.Add(new TextBlock { Text = "USB Root: " + _root, Foreground = Brush("#B4C0F0"), Margin = new Thickness(0, 0, 0, 6), TextWrapping = TextWrapping.Wrap });
         sp.Children.Add(new TextBlock { Text = "Mode: Portable (No Bootable USB)  -  Just Play. Play Anywhere.", Foreground = Brush("#B4C0F0"), Margin = new Thickness(0, 0, 0, 12) });
+
+        sp.Children.Add(new TextBlock { Text = "GoOS Features", Foreground = Brush("#EEF2FF"), FontSize = 18, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 8) });
+        var featRow = new WrapPanel { Margin = new Thickness(0, 0, 0, 10) };
+        featRow.Children.Add(ActionButton("👤 Profile & Sign In", (_, _) => ShowProfile(), "#5566F0"));
+        featRow.Children.Add(ActionButton("🔄 Software Update", (_, _) => ShowSoftwareUpdate(), "#5566F0"));
+        featRow.Children.Add(ActionButton("🛍 GoSo Store", (_, _) => ShowGoSoStore(true), "#5566F0"));
+        featRow.Children.Add(ActionButton("🤖 AI Assistant", (_, _) => ShowAiAssistant(), "#5566F0"));
+        featRow.Children.Add(ActionButton("🗄 Data Store", (_, _) => ShowDataStore(), "#5566F0"));
+        featRow.Children.Add(ActionButton("🛠 GoOS Dev Kit", (_, _) => ShowDevKit(), "#5566F0"));
+        featRow.Children.Add(ActionButton("🧭 Setup Wizard (9 steps)", (_, _) => ShowSetupWizard(0), "#5566F0"));
+        sp.Children.Add(featRow);
 
         sp.Children.Add(new TextBlock { Text = "Auto-Open on Login", Foreground = Brush("#EEF2FF"), FontSize = 18, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 6) });
         sp.Children.Add(new TextBlock { Text = "Status: " + (IsAutoStartEnabled() ? "ON - GoOS Watcher starts at Windows login" : "OFF"), Foreground = Brush("#67E8F9"), Margin = new Thickness(0, 0, 0, 8) });
@@ -1204,6 +1271,12 @@ public partial class MainWindow : Window
         Check("Clipboard available", () => { try { Clipboard.ContainsText(); return true; } catch { return false; } });
         Check("XInput controller library", () => { try { XInputGetState(0, out _); return true; } catch { return false; } });
         Check("WebView2 runtime (YouTube/modern iframe)", () => { try { return !string.IsNullOrEmpty(CoreWebView2Environment.GetAvailableBrowserVersionString()); } catch { return false; } });
+        Check("GoSo Store catalog: 3000 games", () => GoSoCatalog.Games.Count == 3000);
+        Check("GoSo Store catalog: 3000 apps", () => GoSoCatalog.Apps.Count == 3000);
+        Check("Data store folder writable (settings.json)", () => { SaveSettings(); return File.Exists(_settingsFile); });
+        Check("Accounts store writable (accounts.json)", () => { AccountStore.Save(_accountsFile, _accounts); return File.Exists(_accountsFile); });
+        Check("AI history file", () => { SaveJson(_aiHistoryFile, _aiHistory); return true; });
+        Check("Setup wizard state", () => _setupStep >= 0 && _setupStep < SetupStepCount);
         var msg = string.Join("\n", checks);
         var fails = checks.Count(c => c.StartsWith("[FAIL]"));
         MessageBox.Show(msg + "\n\n" + (checks.Count - fails) + "/" + checks.Count + " passed", fails == 0 ? "Self Test Passed" : "Self Test");
@@ -1318,7 +1391,11 @@ public partial class MainWindow : Window
         if (dlg.ShowDialog() != true) return;
         var name = Path.GetFileNameWithoutExtension(dlg.FileName);
         if (_library.Any(x => x.Path.Equals(dlg.FileName, StringComparison.OrdinalIgnoreCase))) { MessageBox.Show("Already in library."); return; }
-        _library.Add(new GameItem { Name = name, Path = dlg.FileName, Kind = "Installed", Description = "Added by you" });
+        int nextOrder = (_library.Count == 0 ? 0 : _library.Max(x => x.Order)) + 1;
+        var ext = Path.GetExtension(dlg.FileName).ToLowerInvariant();
+        var kind = ext == ".html" || ext == ".htm" ? "Added Web App/Game" : "Installed App";
+        var isGame = ext == ".html" || ext == ".htm" ? name.Contains("game", StringComparison.OrdinalIgnoreCase) : false;
+        _library.Add(new GameItem { Name = name, Path = dlg.FileName, Kind = kind, Description = "Added by you", Group = isGame ? "Games" : "Apps", Icon = isGame ? "🎮" : "🧩", Order = nextOrder });
         SaveJson(_libraryFile, _library);
         ShowLibrary();
     }
@@ -1333,7 +1410,7 @@ public partial class MainWindow : Window
             {
                 var name = Path.GetFileNameWithoutExtension(f);
                 if (!_library.Any(x => x.Path.Equals(f, StringComparison.OrdinalIgnoreCase)))
-                { _library.Add(new GameItem { Name = name, Path = f, Kind = "Local Game", Description = "Found in games folder" }); added++; }
+                { _library.Add(new GameItem { Name = name, Path = f, Kind = "Local Game", Description = "Found in games folder", Group = "Games", Icon = "🎮", Order = (_library.Count == 0 ? 0 : _library.Max(x => x.Order)) + 1 }); added++; }
             }
         }
         SaveJson(_libraryFile, _library);
@@ -1444,25 +1521,8 @@ public partial class MainWindow : Window
 
     private void OpenChromeApp()
     {
-        try
-        {
-            var candidates = new[]
-            {
-                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "Google", "Chrome", "Application", "chrome.exe"),
-                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), "Google", "Chrome", "Application", "chrome.exe"),
-                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Google", "Chrome", "Application", "chrome.exe"),
-            };
-            var chrome = candidates.FirstOrDefault(File.Exists);
-            if (chrome != null)
-            {
-                Process.Start(new ProcessStartInfo(chrome) { UseShellExecute = true });
-                return;
-            }
-            var edge = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), "Microsoft", "Edge", "Application", "msedge.exe");
-            if (File.Exists(edge)) { Process.Start(new ProcessStartInfo(edge, "https://www.google.com/") { UseShellExecute = true }); return; }
-            ShowFrame("https://www.google.com/", "Google Chrome");
-        }
-        catch (Exception ex) { MessageBox.Show("Could not open Chrome: " + ex.Message, "GoOS"); }
+        // Runs inside the GoOS embedded frame (WebView2 Chromium engine, legacy WebBrowser fallback)
+        ShowFrame("https://www.google.com/", "Google Chrome");
     }
 
     private FrameworkElement BuildHeroBanner()
@@ -1644,11 +1704,45 @@ init();c.onclick=init;loop();</script></body></html>
 """;
 }
 
-public class GameItem { public string Name { get; set; } = ""; public string Path { get; set; } = ""; public string Kind { get; set; } = ""; public string Description { get; set; } = ""; }
+public class GameItem
+{
+    public string Name { get; set; } = "";
+    public string Path { get; set; } = "";
+    public string Kind { get; set; } = "";
+    public string Description { get; set; } = "";
+    public string Group { get; set; } = "";
+    public int Order { get; set; }
+    public string CatalogId { get; set; } = "";
+    public string Icon { get; set; } = "";
+}
 public class FriendItem { public string Name { get; set; } = ""; public string AccountId { get; set; } = ""; public string Contact { get; set; } = ""; public string Status { get; set; } = "Offline"; }
 public class ChatMessage { public string From { get; set; } = ""; public string Text { get; set; } = ""; public string Time { get; set; } = ""; }
-public class GoSoAccount { public string AccountId { get; set; } = ""; public string DisplayName { get; set; } = ""; public string Email { get; set; } = ""; }
-public class AppSettings { public bool VoiceEnabled { get; set; } }
+public class GoSoAccount
+{
+    public string AccountId { get; set; } = "";
+    public string DisplayName { get; set; } = "";
+    public string Email { get; set; } = "";
+    public string Username { get; set; } = "";
+    public string PasswordHash { get; set; } = "";
+    public string Salt { get; set; } = "";
+    public string Bio { get; set; } = "";
+    public string CreatedAt { get; set; } = "";
+    public bool SignedIn { get; set; }
+}
+public class AppSettings
+{
+    public bool VoiceEnabled { get; set; }
+    public bool SetupComplete { get; set; }
+    public string Language { get; set; } = "English (US)";
+    public string Region { get; set; } = "United States";
+    public string ThemeName { get; set; } = "Blue + Purple (GoOS)";
+    public string UpdateChannel { get; set; } = "stable";
+    public string UpdateApiUrl { get; set; } = "";
+    public bool AutoUpdateCheck { get; set; } = true;
+    public string LastUpdateCheck { get; set; } = "";
+    public string LastUpdateVersion { get; set; } = "";
+    public List<string> Groups { get; set; } = new();
+}
 public class StoreItem { public string Name { get; set; } = ""; public string Desc { get; set; } = ""; public string FileName { get; set; } = ""; public string Html { get; set; } = ""; public string Icon { get; set; } = ""; }
 
 [StructLayout(LayoutKind.Sequential)]

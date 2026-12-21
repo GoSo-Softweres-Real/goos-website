@@ -1,0 +1,60 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "GoOS Dev Kit package manifest",
+  "type": "object",
+  "required": [
+    "id",
+    "name",
+    "type",
+    "entry"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.-]{2,64}$",
+      "description": "Unique package id"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 48
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "app",
+        "game"
+      ]
+    },
+    "version": {
+      "type": "string",
+      "default": "1.0.0"
+    },
+    "icon": {
+      "type": "string",
+      "description": "Emoji shown on the tile"
+    },
+    "description": {
+      "type": "string"
+    },
+    "category": {
+      "type": "string"
+    },
+    "entry": {
+      "type": "string",
+      "description": "Relative path to HTML entry"
+    },
+    "author": {
+      "type": "string"
+    },
+    "permissions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "storage"
+        ]
+      }
+    }
+  }
+}
