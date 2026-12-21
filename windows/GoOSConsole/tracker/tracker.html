@@ -1,16 +1,16 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
 <title>GoOS Tracker - GoSo Softwares</title>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
 <style>
-body{margin:0;font-family:Segoe UI,system-ui,sans-serif;background:#0b1115;color:#eaf2f7}
+body{margin:0;font-family:'Segoe UI',system-ui,sans-serif;background:#0b1115;color:#eaf2f7}
 header{padding:18px 24px;background:#141c22;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #22303a}
 h1{margin:0;font-size:28px} h1 span{color:#7ed7a7}
 .wrap{display:grid;grid-template-columns:360px 1fr;gap:16px;padding:16px}
 .card{background:#141c22;border:1px solid #22303a;border-radius:12px;padding:16px}
-#map{height:72vh;border-radius:12px}
+#map{width:100%;height:72vh;background:#0b1115;border-radius:12px;display:block}
 .pill{display:inline-block;padding:6px 10px;border-radius:999px;font-weight:700}
 .in{background:#16351f;color:#7ed7a7}.out{background:#3a1d1d;color:#ff9a9a}
 .muted{color:#9aa8b3}.row{margin:10px 0}
@@ -19,76 +19,103 @@ button{background:#1a252d;color:#eaf2f7;border:1px solid #2a3a45;padding:10px 14
 </style>
 </head>
 <body>
-<header><h1><span>GoOS</span> Tracker</h1><div class="muted">GoSo Softwares • Gaming Console USB • Just Play. Play Anywhere.</div></header>
+<header><h1><span>GoOS</span> Tracker</h1><div class="muted">GoSo Softwares - Gaming Console USB - Just Play. Play Anywhere.</div></header>
 <div class="wrap">
   <div class="card">
     <h3 style="margin-top:0">Gaming Console USB</h3>
     <div class="row">Status: <span id="status" class="pill out">CHECKING...</span></div>
-    <div class="row">Device: <strong id="device">GoOS Portable Console</strong></div>
+    <div class="row">Device: <strong>GoOS Portable Console</strong></div>
     <div class="row">Mode: <span class="muted">Portable (No Bootable USB)</span></div>
     <div class="row">Last seen: <span id="lastSeen" class="muted">-</span></div>
     <div class="row">Location: <span id="loc" class="muted">Unknown</span></div>
     <div class="row"><button onclick="refreshStatus()">Refresh</button><button onclick="locateMe()">Update Location</button></div>
-    <p class="muted small" style="margin-top:16px">Auto plug in opens GoOS.exe. Auto plug out closes GoOS.exe. Status is read from <code>status.json</code> on the USB. If last seen is old, the console is likely unplugged.</p>
+    <p class="muted small" style="margin-top:16px">Auto plug in opens GoOS.exe. Auto plug out closes GoOS.exe. Status is read from status.json on the USB.</p>
     <div id="log" class="muted small"></div>
   </div>
-  <div class="card"><div id="map"></div></div>
+  <div class="card"><canvas id="map"></canvas></div>
 </div>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-let map=L.map('map').setView([39.5,-98.35],4);
-const tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-  maxZoom: 19,
-  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-  userAgent: 'GoOS-Tracker/2.0 (GoSo Softwares)',
-  crossOrigin: true
-});
-tiles.addTo(map);
-let marker=L.marker([39.5,-98.35]).addTo(map).bindPopup('GoOS Console last known location').openPopup();
-function setStatus(plugged, stale){
-  const el=document.getElementById('status');
-  if(plugged && !stale){ el.textContent='PLUGGED IN'; el.className='pill in'; }
-  else if(plugged && stale){ el.textContent='PLUGGED OUT (stale)'; el.className='pill out'; }
-  else { el.textContent='PLUGGED OUT'; el.className='pill out'; }
+var canvas=document.getElementById('map');
+var ctx=canvas.getContext('2d');
+var marker={lat:39.5,lon:-98.35,label:'GoOS Console last known location'};
+function resize(){
+  var r=canvas.getBoundingClientRect();
+  canvas.width=Math.max(1,r.width|0);
+  canvas.height=Math.max(1,r.height|0);
+  drawMap();
 }
-function loadSavedLoc(){
-  try{ const s=JSON.parse(localStorage.getItem('goos_loc')||'null'); if(s&&s.lat&&s.lon){ applyLoc(s.lat,s.lon,false); } }catch{}
+function ll2xy(lat,lon){ return {x:(lon+180)/360*canvas.width, y:(90-lat)/180*canvas.height}; }
+function drawGraticule(){
+  ctx.strokeStyle='#1b2a33'; ctx.lineWidth=1;
+  for(var lon=-180;lon<=180;lon+=30){var x=(lon+180)/360*canvas.width;ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,canvas.height);ctx.stroke();}
+  for(var lat=-90;lat<=90;lat+=30){var y=(90-lat)/180*canvas.height;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(canvas.width,y);ctx.stroke();}
+}
+var land=[
+ [-168,65,-160,71,-140,70,-125,70,-110,68,-95,72,-80,73,-60,70,-55,60,-65,50,-80,45,-95,48,-110,50,-125,49,-130,55,-150,60,-168,65],
+ [-170,-10,-155,-5,-140,-10,-120,-15,-100,-10,-80,-5,-70,10,-60,10,-50,0,-35,-5,-20,5,-10,15,0,20,10,35,20,32,30,30,35,28,40,40,45,40,50,45,55,50,60,55,70,55,80,60,90,70,100,75,110,70,120,65,130,60,140,55,150,60,160,65,170,68,180,68,180,-90,-180,-90,-170,-10],
+ [-10,35,0,36,10,37,20,32,30,31,32,31,35,36,40,40,40,45,30,42,20,42,10,45,0,44,-10,36],
+ [95,5,100,5,105,10,110,15,115,20,120,22,120,10,110,0,100,-5,95,5]
+];
+function drawLand(){
+  ctx.fillStyle='#1f3a2a'; ctx.strokeStyle='#2f6a4a'; ctx.lineWidth=1;
+  for(var p=0;p<land.length;p++){
+    var poly=land[p]; ctx.beginPath();
+    for(var i=0;i<poly.length;i+=2){var pt=ll2xy(poly[i+1],poly[i]); if(i===0)ctx.moveTo(pt.x,pt.y); else ctx.lineTo(pt.x,pt.y);}
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+  }
+}
+function drawMap(){
+  if(!canvas.width||!canvas.height) return;
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle='#0b1115'; ctx.fillRect(0,0,canvas.width,canvas.height);
+  drawGraticule(); drawLand();
+  var p=ll2xy(marker.lat,marker.lon);
+  ctx.fillStyle='#7ed7a7'; ctx.beginPath(); ctx.arc(p.x,p.y,8,0,Math.PI*2); ctx.fill();
+  ctx.strokeStyle='#0b1115'; ctx.lineWidth=2; ctx.stroke();
+  ctx.fillStyle='#7ed7a7'; ctx.font='13px Segoe UI';
+  ctx.fillText(marker.label, Math.min(p.x+12,canvas.width-220), Math.max(16,p.y-10));
+  ctx.fillStyle='#9aa8b3'; ctx.font='11px Segoe UI';
+  ctx.fillText('Self-contained map - no external tiles',10,canvas.height-10);
+}
+function setStatus(plugged,stale){
+  var el=document.getElementById('status');
+  if(plugged && !stale){el.textContent='PLUGGED IN';el.className='pill in';}
+  else if(plugged && stale){el.textContent='PLUGGED OUT (stale)';el.className='pill out';}
+  else {el.textContent='PLUGGED OUT';el.className='pill out';}
 }
 function applyLoc(lat,lon,save){
+  marker.lat=lat; marker.lon=lon;
   document.getElementById('loc').textContent=lat.toFixed(5)+', '+lon.toFixed(5);
-  marker.setLatLng([lat,lon]); map.setView([lat,lon],13);
-  if(save) try{ localStorage.setItem('goos_loc', JSON.stringify({lat,lon})); }catch{}
+  drawMap();
+  if(save){ try{localStorage.setItem('goos_loc',JSON.stringify({lat:lat,lon:lon}));}catch(e){} }
+}
+function loadSavedLoc(){
+  try{ var s=JSON.parse(localStorage.getItem('goos_loc')||'null'); if(s && s.lat && s.lon) applyLoc(s.lat,s.lon,false); }catch(e){}
 }
 function refreshStatus(){
-  fetch('status.json?_='+Date.now()).then(r=>r.json()).then(d=>{
-    const lastSeen = d.lastSeen || '';
-    document.getElementById('lastSeen').textContent = lastSeen || '-';
-    let stale=false;
-    if(lastSeen){
-      const t = Date.parse(lastSeen.replace(' ','T'));
-      if(!isNaN(t)) stale = (Date.now()-t) > 15000; // 15s stale = probably unplugged
-    }
-    const plugged = !!d.pluggedIn;
-    setStatus(plugged, stale);
-    if(d.lat!=null && d.lon!=null){ applyLoc(Number(d.lat), Number(d.lon), true); }
-    document.getElementById('log').textContent = 'Last check: ' + new Date().toLocaleTimeString();
-  }).catch(()=>{
-    // if opened locally from USB, file:// fetch may fail in some browsers; show local fallback
-    document.getElementById('status').textContent='PLUGGED IN (local)';
-    document.getElementById('status').className='pill in';
+  fetch('status.json?_='+Date.now()).then(function(r){return r.json();}).then(function(d){
+    var ls=d.lastSeen||'';
+    document.getElementById('lastSeen').textContent=ls||'-';
+    var stale=false;
+    if(ls){var t=Date.parse(ls.replace(' ','T')); if(!isNaN(t)) stale=(Date.now()-t)>15000;}
+    setStatus(!!d.pluggedIn,stale);
+    if(d.lat!=null && d.lon!=null) applyLoc(Number(d.lat),Number(d.lon),true);
+    document.getElementById('log').textContent='Last check: '+new Date().toLocaleTimeString();
+  }).catch(function(){
+    var el=document.getElementById('status'); el.textContent='PLUGGED IN (local)'; el.className='pill in';
     document.getElementById('lastSeen').textContent=new Date().toLocaleString();
-    document.getElementById('log').textContent='Could not read status.json (file:// restriction). Showing local state.';
+    document.getElementById('log').textContent='Could not read status.json (file restriction). Showing local state.';
   });
 }
 function locateMe(){
-  if(!navigator.geolocation){ alert('Geolocation not available'); return; }
-  navigator.geolocation.getCurrentPosition(pos=>{
+  if(!navigator.geolocation){alert('Geolocation not available');return;}
+  navigator.geolocation.getCurrentPosition(function(pos){
     applyLoc(pos.coords.latitude,pos.coords.longitude,true);
     document.getElementById('lastSeen').textContent=new Date().toLocaleString();
-    // try to write back by downloading? no - static page. Just show/save locally.
-  }, err=>alert('Location error: '+err.message), {enableHighAccuracy:true,timeout:8000});
+  },function(err){alert('Location error: '+err.message);},{enableHighAccuracy:true,timeout:8000});
 }
-loadSavedLoc(); refreshStatus(); setInterval(refreshStatus, 5000);
+addEventListener('resize',resize);
+resize(); loadSavedLoc(); refreshStatus(); setInterval(refreshStatus,5000);
 </script>
 </body>
 </html>
