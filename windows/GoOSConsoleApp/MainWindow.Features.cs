@@ -19,7 +19,7 @@ namespace GoOSConsoleApp;
 
 public partial class MainWindow
 {
-    public const string GoOsVersion = "2.3.0";
+    public const string GoOsVersion = "2.5.0";
 
     // ---- feature state ----
     private AppSettings _settings = new();
@@ -317,7 +317,9 @@ public partial class MainWindow
     // ============================================================
     private void StartupAfterLoad()
     {
+        if (!string.IsNullOrWhiteSpace(_launchFile)) { StartupExtras(_launchFile); return; }
         if (!_settings.SetupComplete) ShowSetupWizard(0);
+        else StartupExtras(null);
     }
 
     private void CompleteSetup(bool skipped = false)
@@ -330,6 +332,7 @@ public partial class MainWindow
             _setupOverlay = null;
         }
         ShowHome();
+        StartupExtras(null);
     }
 
     private static readonly string[] SetupLanguages = { "English (US)", "English (UK)", "Espa\u00f1ol", "Fran\u00e7ais", "Deutsch", "Portugu\u00eas", "\u7b80\u4f53\u4e2d\u6587", "\u65e5\u672c\u8a9e", "\ud55c\uad6d\uc5b4", "\u0627\u0644\u0639\u0631\u0628\u064a\u0629" };

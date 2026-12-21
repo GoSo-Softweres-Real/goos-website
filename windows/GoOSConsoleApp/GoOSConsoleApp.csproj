@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net8.0-windows</TargetFramework>
@@ -7,7 +7,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>GoOS</AssemblyName>
     <RootNamespace>GoOSConsoleApp</RootNamespace>
-    <Version>2.4.0</Version>
+    <Version>2.5.0</Version>
     <Company>GoSo Softwares</Company>
     <Product>GoOS Gaming Console</Product>
     <ApplicationIcon>Assets\goos.ico</ApplicationIcon>
@@ -20,3 +20,4 @@
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4402.50" />
   </ItemGroup>
 </Project>
+

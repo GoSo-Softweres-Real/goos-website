@@ -1,0 +1,22 @@
+{
+  "product": "GoOS Gaming Console",
+  "version": "2.5.0",
+  "channel": "stable",
+  "releaseDate": "2026-12-21",
+  "downloadUrl": "https://github.com/GoSo-Softweres-Real/goos-website/releases/latest/download/GoOS.exe",
+  "isoUrl": "https://github.com/GoSo-Softweres-Real/goos-website/releases/latest/download/GoOS-2.5.0.iso",
+  "notesUrl": "https://github.com/GoSo-Softweres-Real/goos-website",
+  "notes": [
+    "GoGaming Mode: fullscreen console dashboard game launcher with big tiles, clock, and quick exit.",
+    "Window tabs: drag to reorder, group into Work/Games/Social (and custom groups), minimize, maximize/restore, close.",
+    "Go to Desktop button plus PlayForge game (iframe) inside GoOS.",
+    "Boot splash with GoOS logo and synthesized sound effects; notification toasts with sounds.",
+    "GoSo Pay wallet (test mode) with card validation, receipts, and premium store items.",
+    "GoOS Installer Assistant: install to USB/Desktop, create ISO image, register .gox/.gos/.goapp file types.",
+    "GoOS executable formats: .gox package and .gos script with SDK templates and Dev Kit pack/open support.",
+    "Wi-Fi/Bluetooth/controller battery, volume slider, airplane mode, mobile hotspot settings, screen rotation, printer/USB/HDMI/driver pages.",
+    "Windows app launcher and Android APK/runtime support (ADB/emulator/WSA detection).",
+    "Performance fixes: cached wallpaper, less polling, leaner connectivity refresh."
+  ],
+  "minSupportedVersion": "2.0.0"
+}

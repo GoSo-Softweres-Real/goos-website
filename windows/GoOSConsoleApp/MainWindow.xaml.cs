@@ -40,6 +40,7 @@ public partial class MainWindow : Window
     private string _currentPage = "Home";
     private string _currentFramePath = "";
     private string _currentFrameUrl = "";
+    private string _launchFile = "";
     private bool _webReady;
     private bool _webFailed;
     private TextBox? _chatBox;
@@ -79,6 +80,7 @@ public partial class MainWindow : Window
         EnsureDefaults();
         EnsureSettingsDefaults();
         UpdateUserTile();
+        InitExtras();
 
         _clock.Interval = TimeSpan.FromSeconds(1);
         _clock.Tick += (_, _) => ClockText.Text = DateTime.Now.ToString("h:mm tt");
@@ -92,8 +94,10 @@ public partial class MainWindow : Window
         StartConnectivityWatch();
         UpdateInputStatus();
         ShowHome();
+        try { var launchArgs = Environment.GetCommandLineArgs(); if (launchArgs.Length > 1 && File.Exists(launchArgs[1])) _launchFile = launchArgs[1]; } catch { }
         StartupAfterLoad();
         if (_settings.SetupComplete && _settings.AutoUpdateCheck) StartupUpdateCheck();
+        RunBootSplash();
     }
 
     private void Window_Loaded(object sender, RoutedEventArgs e)
@@ -111,6 +115,8 @@ public partial class MainWindow : Window
             _voicePageTimer?.Stop();
             _voice.Dispose();
             StopShare();
+            try { _lockTimer?.Stop(); _gamingTimer?.Stop(); _bootTimer?.Stop(); } catch { }
+            SaveExtras();
         }
         catch { }
         base.OnClosed(e);
@@ -118,8 +124,10 @@ public partial class MainWindow : Window
 
     private void Window_KeyDown(object sender, KeyEventArgs e)
     {
+        if (e.Key == Key.B && _gamingMode) { ExitGamingMode(); e.Handled = true; return; }
         if (e.Key == Key.Escape)
         {
+            if (TryGlobalBack()) { e.Handled = true; return; }
             if (_oskOpen) { ToggleOsk(); e.Handled = true; return; }
             if (Keyboard.FocusedElement == SearchBox && !string.IsNullOrEmpty(SearchBox.Text)) { SearchBox.Text = ""; e.Handled = true; return; }
             ToggleGuide();
@@ -324,6 +332,7 @@ public partial class MainWindow : Window
         PageSubtitle.Text = subtitle;
         ApplyPageChrome(title == "Home");
         ContentPanel.Children.Clear();
+        OnPageShown(title);
         if (focusFirst) FocusFirstInPage();
     }
 
@@ -390,6 +399,7 @@ public partial class MainWindow : Window
 
     private void ControllerBack()
     {
+        if (TryGlobalBack()) return;
         if (_oskOpen) { ToggleOsk(); return; }
         if (GuideOverlay.Visibility == Visibility.Visible) { GuideOverlay.Visibility = Visibility.Collapsed; return; }
         if (FrameHost.Visibility == Visibility.Visible) { HideFrame(); ShowHome(); return; }
@@ -442,6 +452,7 @@ public partial class MainWindow : Window
             FrameHost.Visibility = Visibility.Visible;
             BackToDashboardBtn.Visibility = Visibility.Visible;
             PopOutBtn.Visibility = Visibility.Visible;
+            RegisterTab("frame:" + uri.AbsoluteUri, title, IconForApp(title), () => ShowFrame(path, title), target: path);
 
             var useWeb = await EnsureWebAsync();
             if (useWeb)
@@ -695,6 +706,16 @@ public partial class MainWindow : Window
         ("GoSo Account", "Account ID", ShowAccount),
         ("On-Screen Keyboard", "Type with mouse, touch or controller", ToggleOsk),
         ("Esc Guide Menu", "Desktop windows, shut down, restart, exit", ToggleGuide),
+        ("GoGaming Mode", "Fullscreen games console", () => ShowGamingMode()),
+        ("PlayForge", "PlayForge game inside the GoOS frame", () => ShowPlayForge()),
+        ("GoSo Pay", "Store wallet, top-ups and premium purchases", ShowGoSoPay),
+        ("Notifications", "Notification centre and test alerts", ShowNotifications),
+        ("GoOS Installer Assistant", "Install to USB, Desktop Mode, create ISO and register .gox files", ShowInstaller),
+        ("Devices, Drivers & Printers", "Printers, USB, HDMI displays, rotation and drivers", ShowDevices),
+        ("Windows Apps & Games", "Launch Windows 10/11 Start Menu apps and games", ShowWindowsApps),
+        ("Android Apps & Games", "Install APKs and connect Android through ADB / emulator", ShowAndroidApps),
+        ("Open .gox / .gos App", "Install a GoOS executable package or script", () => OpenGoxDialog()),
+        ("Lock Screen", "Lock GoOS with optional PIN", LockGoOS),
     };
 
     private void ShowSearchResults(string q, bool focusFirst)
@@ -1190,6 +1211,15 @@ public partial class MainWindow : Window
         featRow.Children.Add(ActionButton("🗄 Data Store", (_, _) => ShowDataStore(), "#5566F0"));
         featRow.Children.Add(ActionButton("🛠 GoOS Dev Kit", (_, _) => ShowDevKit(), "#5566F0"));
         featRow.Children.Add(ActionButton("🧭 Setup Wizard (9 steps)", (_, _) => ShowSetupWizard(0), "#5566F0"));
+        featRow.Children.Add(ActionButton("🚀 GoGaming Mode", (_, _) => ShowGamingMode(), "#7C3AED"));
+        featRow.Children.Add(ActionButton("🔔 Notifications", (_, _) => ShowNotifications(), "#5566F0"));
+        featRow.Children.Add(ActionButton("💳 GoSo Pay", (_, _) => ShowGoSoPay(), "#16A34A"));
+        featRow.Children.Add(ActionButton("💿 GoOS Installer Assistant", (_, _) => ShowInstaller(), "#5566F0"));
+        featRow.Children.Add(ActionButton("🖨 Devices, Drivers & Printers", (_, _) => ShowDevices(), "#5566F0"));
+        featRow.Children.Add(ActionButton("🪟 Windows Apps & Games", (_, _) => ShowWindowsApps(), "#5566F0"));
+        featRow.Children.Add(ActionButton("🤖 Android Apps & Games", (_, _) => ShowAndroidApps(), "#0E7490"));
+        featRow.Children.Add(ActionButton("🔒 Lock Screen", (_, _) => LockGoOS(), "#5566F0"));
+        featRow.Children.Add(ActionButton("🔊 Test Notification + Sound", (_, _) => Notify("GoOS notifications", "Notifications, toasts and sound effects are working.", "🔔", GoSound.Notify), "#5566F0"));
         sp.Children.Add(featRow);
 
         sp.Children.Add(new TextBlock { Text = "Auto-Open on Login", Foreground = Brush("#EEF2FF"), FontSize = 18, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 6) });

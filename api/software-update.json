@@ -1,10 +1,22 @@
 {
-  "version": "2.4.0",
+  "product": "GoOS Gaming Console",
+  "version": "2.5.0",
   "channel": "stable",
-  "notes": "GoOS 2.4.0\n- New floating glass dashboard: blue/purple GoOS wave wallpaper, top search pill + GoOS Assistant orb, Start-style launcher (account, alphabetical app list, Pinned apps, Recommended), floating glass taskbar with system tray\n- Wi-Fi support: live SSID + signal in the tray, scan nearby networks, connect to saved networks, turn adapter on/off, Windows Wi-Fi settings shortcut\n- Bluetooth support: radio status and on/off, Bluetooth device + controller list, Windows Bluetooth settings shortcut\n- Controller battery: tray battery gauge with controller icon and percentage (XInput / Bluetooth / wireless adapter), full battery meter on the Wi-Fi & Bluetooth page\n- Previous 2.3.0 features: GoSo Store (3000 games + 3000 apps), Chrome inside GoOS frame, Library grouping + Organize Library, AI Assistant, GoSo Accounts, setup wizard, Software Update API, Data Store, GoOS Dev Kit, Android Connect USB",
-  "downloadUrl": "https://github.com/GoSo-Softweres-Real/goos-website/releases/latest",
-  "sha256": "",
-  "sizeBytes": 0,
-  "publishedAt": "2026-12-21",
-  "mandatory": false
+  "releaseDate": "2026-12-21",
+  "downloadUrl": "https://github.com/GoSo-Softweres-Real/goos-website/releases/latest/download/GoOS.exe",
+  "isoUrl": "https://github.com/GoSo-Softweres-Real/goos-website/releases/latest/download/GoOS-2.5.0.iso",
+  "notesUrl": "https://github.com/GoSo-Softweres-Real/goos-website",
+  "notes": [
+    "GoGaming Mode: fullscreen console dashboard game launcher with big tiles, clock, and quick exit.",
+    "Window tabs: drag to reorder, group into Work/Games/Social (and custom groups), minimize, maximize/restore, close.",
+    "Go to Desktop button plus PlayForge game (iframe) inside GoOS.",
+    "Boot splash with GoOS logo and synthesized sound effects; notification toasts with sounds.",
+    "GoSo Pay wallet (test mode) with card validation, receipts, and premium store items.",
+    "GoOS Installer Assistant: install to USB/Desktop, create ISO image, register .gox/.gos/.goapp file types.",
+    "GoOS executable formats: .gox package and .gos script with SDK templates and Dev Kit pack/open support.",
+    "Wi-Fi/Bluetooth/controller battery, volume slider, airplane mode, mobile hotspot settings, screen rotation, printer/USB/HDMI/driver pages.",
+    "Windows app launcher and Android APK/runtime support (ADB/emulator/WSA detection).",
+    "Performance fixes: cached wallpaper, less polling, leaner connectivity refresh."
+  ],
+  "minSupportedVersion": "2.0.0"
 }

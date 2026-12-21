@@ -28,6 +28,7 @@ public partial class MainWindow
     private List<string> _wifiProfiles = new();
     private bool _connectivityBusy;
     private bool _connectivityRefreshing;
+    private bool _connectivityPageLoaded;
     private int _launcherBuild;
 
     // ===================== navigation helpers (top bar + taskbar) =====================
@@ -212,6 +213,10 @@ public partial class MainWindow
             ("Data Store", "🗄", ShowDataStore),
             ("Dev Kit", "🛠", ShowDevKit),
             ("Settings", "⚙", ShowSettings),
+            ("GoGaming Mode", "🚀", ShowGamingMode),
+            ("PlayForge", "🕹", ShowPlayForge),
+            ("GoSo Pay", "💳", ShowGoSoPay),
+            ("Notifications", "🔔", ShowNotifications),
         };
         for (int i = 0; i < pinned.Length; i++)
             pinnedWrap.Children.Add(PinnedBtn(pinned[i].Name, pinned[i].Icon, pinned[i].Act, i));
@@ -287,7 +292,7 @@ public partial class MainWindow
             _batteryTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
             _batteryTimer.Tick += (_, _) => RefreshBattery();
             _batteryTimer.Start();
-            _netTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(15) };
+            _netTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(30) };
             _netTimer.Tick += (_, _) => RefreshNetworkAsync();
             _netTimer.Start();
             RefreshNetworkAsync();
@@ -304,6 +309,7 @@ public partial class MainWindow
     {
         try
         {
+            if (WindowState == WindowState.Minimized) return;
             var hint = _lastBt.Controllers.FirstOrDefault()?.Name ?? "";
             var b = ConnectivityService.GetControllerBattery(hint);
             _lastBattery = b;
@@ -335,7 +341,7 @@ public partial class MainWindow
 
     private async Task RefreshNetworkAsync()
     {
-        if (_connectivityBusy) return;
+        if (_connectivityBusy || WindowState == WindowState.Minimized) return;
         _connectivityBusy = true;
         try
         {
@@ -382,6 +388,7 @@ public partial class MainWindow
     private void ShowConnectivity()
     {
         SetPage("Wi-Fi & Bluetooth", "Wi-Fi networks, Bluetooth devices and Bluetooth / XInput controller battery", false);
+        if (!_connectivityPageLoaded) { _connectivityPageLoaded = true; _ = RefreshConnectivityPageAsync(); }
         ContentPanel.Children.Add(new TextBlock { Text = "GoOS connectivity - live status updates every few seconds. Tray icons (bottom right) also show Wi-Fi, Bluetooth and controller battery.", Foreground = Brush("#67E8F9"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(2, 0, 0, 12) });
 
         // ---- Wi-Fi card ----
@@ -491,20 +498,27 @@ public partial class MainWindow
         cb.Children.Add(batRow);
         ContentPanel.Children.Add(batCard);
 
-        if (!_connectivityRefreshing)
+        ContentPanel.Children.Add(BuildNetworkExtrasCard());
+
+        var links = ConnCard("More GoOS devices & apps", "🧰", out var lb);
+        var lrow = new WrapPanel();
+        lrow.Children.Add(ActionButton("🖨 Devices, Drivers & Printers", (_, _) => ShowDevices(), "#5566F0"));
+        lrow.Children.Add(ActionButton("🪟 Windows Apps & Games", (_, _) => ShowWindowsApps(), "#5566F0"));
+        lrow.Children.Add(ActionButton("🤖 Android Apps & Games", (_, _) => ShowAndroidApps(), "#0E7490"));
+        lrow.Children.Add(ActionButton("⬆ Software Update", (_, _) => ShowSoftwareUpdate(), "#5566F0"));
+        lb.Children.Add(lrow);
+        ContentPanel.Children.Add(links);
+    }
+
+    private async Task RefreshConnectivityPageAsync()
+    {
+        try
         {
-            _connectivityRefreshing = true;
-            _ = Dispatcher.BeginInvoke(new Action(async () =>
-            {
-                try
-                {
-                    await RefreshNetworkAsync();
-                    RefreshBattery();
-                    if (_currentPage == "Wi-Fi & Bluetooth") ShowConnectivity();
-                }
-                finally { _connectivityRefreshing = false; }
-            }), DispatcherPriority.Background);
+            await RefreshNetworkAsync();
+            RefreshBattery();
+            if (_currentPage == "Wi-Fi & Bluetooth") ShowConnectivity();
         }
+        catch { }
     }
 
     private async Task ToggleWifiAsync(bool enable)

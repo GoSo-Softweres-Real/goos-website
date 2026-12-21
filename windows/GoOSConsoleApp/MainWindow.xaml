@@ -424,7 +424,7 @@
 
   <Grid x:Name="RootGrid" ClipToBounds="True">
     <!-- ============ abstract blue / purple wave wallpaper (GoOS) ============ -->
-    <Grid x:Name="Wallpaper" ClipToBounds="True">
+    <Grid x:Name="Wallpaper" ClipToBounds="True" CacheMode="BitmapCache">
       <Grid.Background>
         <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
           <GradientStop Color="#1D4ED8" Offset="0"/>
@@ -507,10 +507,10 @@
         <RowDefinition Height="Auto"/>
       </Grid.RowDefinitions>
 
-      <!-- top centered search pill + GoOS assistant orb -->
-      <StackPanel Grid.Row="0" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,12,0,0">
-        <Border Width="500" Height="40" CornerRadius="20" Background="#CCEAF2FF" BorderBrush="#66FFFFFF" BorderThickness="2">
-          <Border.Effect><DropShadowEffect BlurRadius="24" ShadowDepth="4" Opacity="0.22" Color="#0B1230"/></Border.Effect>
+      <!-- top centered search pill + GoOS assistant orb + window tab strip -->
+      <StackPanel x:Name="TopSearchBar" Grid.Row="0" HorizontalAlignment="Center" Margin="0,12,0,0">
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+        <Border Width="500" Height="40" CornerRadius="20" Background="#DCEAF2FF" BorderBrush="#88FFFFFF" BorderThickness="2">
           <Grid>
             <Grid.ColumnDefinitions>
               <ColumnDefinition Width="*"/>
@@ -527,12 +527,17 @@
           <Image Source="Assets/goos-icon.png" Width="26" Height="26" RenderOptions.BitmapScalingMode="HighQuality"/>
         </Button>
       </StackPanel>
+      <!-- window tabs: drag to reorder, drop on a group chip to group, – minimize / □ maximize / × close -->
+      <Border x:Name="TabStripHost" Visibility="Collapsed" HorizontalAlignment="Center" Margin="0,8,0,0" MaxWidth="1240"
+              Background="#77070B1C" BorderBrush="#44FFFFFF" BorderThickness="1" CornerRadius="13" Padding="6,5,6,5">
+        <StackPanel x:Name="TabStripPanel" Orientation="Horizontal"/>
+      </Border>
+      </StackPanel>
 
       <!-- glass page panel (Start launcher on Home, deep glass on pages) -->
       <Grid Grid.Row="1" Margin="0,6,0,0">
         <Border x:Name="PageGlass" Width="880" HorizontalAlignment="Center" VerticalAlignment="Stretch" Margin="0,0,0,88"
                 CornerRadius="16" BorderThickness="1" Background="#E60A1030" BorderBrush="#40FFFFFF">
-          <Border.Effect><DropShadowEffect BlurRadius="44" ShadowDepth="12" Opacity="0.38" Color="#0B1230"/></Border.Effect>
           <Grid>
             <Grid.RowDefinitions>
               <RowDefinition Height="Auto"/>
@@ -570,8 +575,7 @@
 
       <!-- floating taskbar with app icons + system tray (Wi-Fi, Bluetooth, controller battery, clock) -->
       <Border x:Name="Taskbar" Grid.Row="2" Width="780" Height="54" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,12"
-              CornerRadius="14" Background="#CCEAF2FF" BorderBrush="#66FFFFFF" BorderThickness="1.5">
-        <Border.Effect><DropShadowEffect BlurRadius="28" ShadowDepth="6" Opacity="0.3" Color="#0B1230"/></Border.Effect>
+              CornerRadius="14" Background="#E6EAF2FF" BorderBrush="#88FFFFFF" BorderThickness="1.5">
         <Grid Margin="10,0,10,0">
           <Grid.ColumnDefinitions>
             <ColumnDefinition Width="Auto"/>
@@ -603,6 +607,12 @@
             <Button Style="{StaticResource TaskbarButton}" Click="Nav_Click" Tag="music" ToolTip="Music">
               <TextBlock Text="🎵" FontFamily="Segoe UI Emoji" FontSize="15" Foreground="#0F172A"/>
             </Button>
+            <Button Style="{StaticResource TaskbarButton}" Click="ShowGamingMode_Click" ToolTip="GoGaming Mode - fullscreen games dashboard (B / Esc to exit)">
+              <TextBlock Text="🚀" FontFamily="Segoe UI Emoji" FontSize="15" Foreground="#0F172A"/>
+            </Button>
+            <Button Style="{StaticResource TaskbarButton}" Click="GoToDesktop_Click" ToolTip="Go to Desktop - minimize GoOS to the Windows desktop">
+              <TextBlock Text="🖥" FontFamily="Segoe UI Emoji" FontSize="15" Foreground="#0F172A"/>
+            </Button>
             <Button Style="{StaticResource TaskbarButton}" Click="ShowConnectivity_Click" ToolTip="Wi-Fi, Bluetooth &amp; controller battery">
               <TextBlock Text="📶" FontFamily="Segoe UI Emoji" FontSize="14" Foreground="#0F172A"/>
             </Button>
@@ -632,6 +642,12 @@
                 </Grid>
                 <TextBlock x:Name="BatteryText" Text="—" Foreground="#0F172A" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center"/>
               </StackPanel>
+            </Button>
+            <Button x:Name="TrayBellButton" Style="{StaticResource TrayButton}" Click="Bell_Click" ToolTip="Notifications">
+              <TextBlock Text="🔔" FontFamily="Segoe UI Emoji" FontSize="12.5" VerticalAlignment="Center"/>
+            </Button>
+            <Button x:Name="TrayVolumeButton" Style="{StaticResource TrayButton}" Click="OpenVolumePopup_Click" ToolTip="Volume - click for the volume slider">
+              <TextBlock x:Name="TrayVolumeGlyph" Text="🔊" FontFamily="Segoe UI Emoji" FontSize="12.5" VerticalAlignment="Center"/>
             </Button>
             <Border Width="1" Height="22" Background="#330F172A" Margin="5,0"/>
             <TextBlock x:Name="ClockText" Text="" Foreground="#0F172A" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center" Margin="6,0,6,0"/>
@@ -690,5 +706,117 @@
         </StackPanel>
       </Border>
     </Border>
+
+    <!-- ============ notifications (top-right toasts) ============ -->
+    <StackPanel x:Name="NotifyPanel" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,14,16,0" Panel.ZIndex="80"/>
+
+    <!-- ============ volume flyout ============ -->
+    <Border x:Name="VolumePopup" Visibility="Collapsed" Panel.ZIndex="70" Width="320" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,24,88"
+            Background="#F20C1330" CornerRadius="16" BorderBrush="#66FFFFFF" BorderThickness="1" Padding="18,14,18,14">
+      <StackPanel>
+        <Grid Margin="0,0,0,8">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="Auto"/>
+          </Grid.ColumnDefinitions>
+          <TextBlock x:Name="VolumeMuteGlyph" Grid.Column="0" Text="🔊" FontFamily="Segoe UI Emoji" FontSize="18" VerticalAlignment="Center"/>
+          <TextBlock Grid.Column="1" Text="Volume" Foreground="#EEF2FF" FontSize="16" FontWeight="SemiBold" Margin="10,0,0,0" VerticalAlignment="Center"/>
+          <TextBlock x:Name="VolumeLabel" Grid.Column="2" Text="50%" Foreground="#67E8F9" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center"/>
+        </Grid>
+        <Slider x:Name="VolumeSlider" Minimum="0" Maximum="100" Value="50" IsMoveToPointEnabled="True" ValueChanged="VolumeSlider_ValueChanged" Foreground="#67E8F9" Margin="0,4,0,8"/>
+        <StackPanel Orientation="Horizontal">
+          <Button Content="🔇 Mute / Unmute" Click="Mute_Click" Padding="10,6" FontSize="12.5" Margin="0,0,8,0"/>
+          <Button Content="Close" Click="OpenVolumePopup_Click" Padding="10,6" FontSize="12.5"/>
+        </StackPanel>
+      </StackPanel>
+    </Border>
+
+    <!-- ============ GoGaming Mode (fullscreen games console) ============ -->
+    <Grid x:Name="GamingOverlay" Visibility="Collapsed" Panel.ZIndex="85" Background="#F5070B1C">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="*"/>
+      </Grid.RowDefinitions>
+      <Grid Grid.Row="0" Margin="36,26,36,6">
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+          <Border Width="46" Height="46" CornerRadius="14">
+            <Border.Background>
+              <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#38BDF8" Offset="0"/>
+                <GradientStop Color="#2563EB" Offset="0.5"/>
+                <GradientStop Color="#7C3AED" Offset="1"/>
+              </LinearGradientBrush>
+            </Border.Background>
+            <TextBlock Text="🚀" FontFamily="Segoe UI Emoji" FontSize="22" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+          <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
+            <TextBlock Text="GoGaming Mode" Foreground="#FFFFFF" FontSize="28" FontWeight="Bold"/>
+            <TextBlock Text="Fullscreen console - pick a game with mouse, touch, keyboard or controller (A).  Exit: B / Esc / the button on the right." Foreground="#A5B4FC" FontSize="13"/>
+          </StackPanel>
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+          <TextBlock x:Name="GamingClockText" Foreground="#EEF2FF" FontSize="26" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,20,0"/>
+          <Button Content="⏻  Exit to Dashboard" Click="GamingExit_Click" Background="#DC2626" Foreground="#FFFFFF" BorderBrush="#FCA5A5" BorderThickness="1" Padding="18,10" FontSize="15" FontWeight="SemiBold"/>
+        </StackPanel>
+      </Grid>
+      <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" PanningMode="VerticalOnly" Focusable="False">
+        <WrapPanel x:Name="GamingPanel" Margin="26,10,26,28" HorizontalAlignment="Center" MaxWidth="1760"/>
+      </ScrollViewer>
+    </Grid>
+
+    <!-- ============ Lock screen ============ -->
+    <Grid x:Name="LockOverlay" Visibility="Collapsed" Panel.ZIndex="90">
+      <Grid.Background>
+        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+          <GradientStop Color="#0B1030" Offset="0"/>
+          <GradientStop Color="#1D4ED8" Offset="0.55"/>
+          <GradientStop Color="#7C3AED" Offset="1"/>
+        </LinearGradientBrush>
+      </Grid.Background>
+      <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+        <Image Source="Assets/goos-icon.png" Width="74" Height="74" RenderOptions.BitmapScalingMode="HighQuality" Margin="0,0,0,8"/>
+        <TextBlock x:Name="LockClockText" Text="9:41" Foreground="#FFFFFF" FontSize="84" FontWeight="Light" HorizontalAlignment="Center"/>
+        <TextBlock x:Name="LockDateText" Text="Monday, 1 January 2026" Foreground="#DBEAFE" FontSize="20" HorizontalAlignment="Center" Margin="0,0,0,26"/>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,14">
+          <Border Width="46" Height="46" CornerRadius="23" Background="#66FFFFFF" VerticalAlignment="Center">
+            <TextBlock x:Name="LockUserText" Text="Guest" Foreground="#FFFFFF" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="40" TextTrimming="CharacterEllipsis"/>
+          </Border>
+        </StackPanel>
+        <PasswordBox x:Name="LockPinBox" Width="280" Height="40" FontSize="16" HorizontalAlignment="Center" Background="#CC111834" Foreground="#FFFFFF" BorderBrush="#88FFFFFF" BorderThickness="1.5" Padding="10,7" KeyDown="LockPinBox_KeyDown" ToolTip="Enter your GoOS lock PIN"/>
+        <TextBlock x:Name="LockPinError" Text="Wrong PIN - try again." Foreground="#FCA5A5" FontSize="13" HorizontalAlignment="Center" Margin="0,6,0,0" Visibility="Collapsed"/>
+        <Button Content="🔓  Unlock GoOS" Click="UnlockLock_Click" HorizontalAlignment="Center" Margin="0,16,0,0" Padding="34,12" FontSize="17" FontWeight="SemiBold" Background="#2563EB" Foreground="#FFFFFF" BorderBrush="#BFDBFE" BorderThickness="1.5"/>
+        <TextBlock Text="Lock screen - set or clear your PIN in Settings (Lock Screen &amp; PIN)" Foreground="#BFDBFE" FontSize="12.5" HorizontalAlignment="Center" Margin="0,16,0,0"/>
+      </StackPanel>
+    </Grid>
+
+    <!-- ============ Boot splash (GoOS logo + startup sound + progress) ============ -->
+    <Grid x:Name="BootOverlay" Panel.ZIndex="200" MouseLeftButtonDown="BootOverlay_Click">
+      <Grid.Background>
+        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+          <GradientStop Color="#0B1030" Offset="0"/>
+          <GradientStop Color="#1E3A8A" Offset="0.5"/>
+          <GradientStop Color="#5B21B6" Offset="1"/>
+        </LinearGradientBrush>
+      </Grid.Background>
+      <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+        <Image Source="Assets/goos-icon.png" Width="132" Height="132" RenderOptions.BitmapScalingMode="HighQuality"/>
+        <TextBlock Text="GoOS" Foreground="#FFFFFF" FontSize="68" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,10,0,0"/>
+        <TextBlock Text="Just Play. Play Anywhere." Foreground="#A5C8FF" FontSize="20" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,0,0,26"/>
+        <Border Width="300" Height="5" CornerRadius="2.5" Background="#55334175" HorizontalAlignment="Center">
+          <Border x:Name="BootProgress" Width="30" Height="5" CornerRadius="2.5" HorizontalAlignment="Left">
+            <Border.Background>
+              <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                <GradientStop Color="#38BDF8" Offset="0"/>
+                <GradientStop Color="#A78BFA" Offset="0.5"/>
+                <GradientStop Color="#F0ABFC" Offset="1"/>
+              </LinearGradientBrush>
+            </Border.Background>
+          </Border>
+        </Border>
+        <TextBlock x:Name="BootStatusText" Text="Starting GoOS..." Foreground="#DBEAFE" FontSize="14" HorizontalAlignment="Center" Margin="0,16,0,0"/>
+        <TextBlock x:Name="BootVersionText" Text="GoOS 2.5.0  -  GoSo Softwares" Foreground="#93C5FD" FontSize="12" HorizontalAlignment="Center" Margin="0,6,0,0"/>
+      </StackPanel>
+    </Grid>
   </Grid>
 </Window>

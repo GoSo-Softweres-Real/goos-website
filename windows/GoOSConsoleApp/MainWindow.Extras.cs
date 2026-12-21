@@ -1,0 +1,1640 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Text.RegularExpressions;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Animation;
+using System.Windows.Threading;
+using Microsoft.Win32;
+
+namespace GoOSConsoleApp;
+
+public partial class MainWindow
+{
+    public const string AppVersion = "2.5.0";
+
+    private string _extrasFile = "";
+    private ExtrasState _extras = new();
+    private readonly List<WindowTab> _tabs = new();
+    private string _activeTabKey = "";
+    private string _dragTabKey = "";
+    private Point _dragStart;
+    private bool _suppressTabClick;
+    private bool _gamingMode;
+    private bool _volumeSyncing;
+    private bool _locked;
+    private DispatcherTimer? _lockTimer;
+    private DispatcherTimer? _gamingTimer;
+    private DispatcherTimer? _bootTimer;
+    private DispatcherTimer? _bootStatusTimer;
+    private readonly List<(string Title, string Message, string Icon)> _notifHistory = new();
+    private int _devicesLoading; // 0 = none, 1 = busy, 2 = loaded
+    private List<PrinterInfo> _printers = new();
+    private List<UsbDeviceInfo> _usbDevices = new();
+    private List<GpuInfo> _gpus = new();
+    private List<ProblemDeviceInfo> _problemDevices = new();
+    private List<WindowsAppInfo>? _winApps;
+    private AndroidSupportInfo? _androidInfo;
+    private int _androidLoading;
+
+    private class WindowTab
+    {
+        public string Key = "";
+        public string Title = "";
+        public string Icon = "📄";
+        public string Group = "";
+        public string Target = "";
+        public bool Minimized;
+        public bool Maximized;
+        public Action? Show;
+    }
+
+    // ===================== init / persistence =====================
+    private void InitExtras()
+    {
+        _extrasFile = Path.Combine(_dataDir, "extras.json");
+        _extras = LoadJson(_extrasFile, new ExtrasState()) ?? new ExtrasState();
+        if (_extras.Groups == null) _extras.Groups = new();
+        if (_extras.Tabs == null) _extras.Tabs = new();
+        if (_extras.WalletHistory == null) _extras.WalletHistory = new();
+        if (_extras.OwnedPremium == null) _extras.OwnedPremium = new();
+        SoundService.Enabled = _extras.SoundEnabled;
+
+        // restore saved tabs (lazy - resolved when activated)
+        foreach (var ts in _extras.Tabs)
+        {
+            if (string.IsNullOrWhiteSpace(ts.Key) || _tabs.Any(t => t.Key == ts.Key)) continue;
+            _tabs.Add(new WindowTab { Key = ts.Key, Title = ts.Title, Icon = string.IsNullOrEmpty(ts.Icon) ? IconForApp(ts.Title) : ts.Icon, Group = ts.Group, Target = ts.Target, Minimized = ts.Minimized, Maximized = ts.Maximized });
+        }
+        EnsureGoxAppsInLibrary();
+
+        AddHandler(ButtonBase.ClickEvent, new RoutedEventHandler((_, e) =>
+        {
+            try
+            {
+                if (e.OriginalSource is DependencyObject d && Window.GetWindow(d) == this)
+                    SoundService.Play(GoSound.Click);
+            }
+            catch { }
+        }), true);
+    }
+
+    private void SaveExtras()
+    {
+        try
+        {
+            _extras.Tabs = _tabs.Select(t => new WindowTabState { Key = t.Key, Title = t.Title, Icon = t.Icon, Group = t.Group, Minimized = t.Minimized, Maximized = t.Maximized, Target = t.Target }).ToList();
+            SaveJson(_extrasFile, _extras);
+        }
+        catch { }
+    }
+
+    private void StartupExtras(string? externalFile)
+    {
+        try
+        {
+            SoundService.Enabled = _extras.SoundEnabled;
+            if (_extras.LastSeenVersion != AppVersion)
+            {
+                _extras.LastSeenVersion = AppVersion;
+                SaveExtras();
+                SoundService.Play(GoSound.Startup);
+                Dispatcher.BeginInvoke(new Action(() => Notify("Welcome to GoOS " + AppVersion, "GoGaming Mode, window tabs, GoSo Pay, installer assistant, ISO, notifications and more are ready.", "✨", GoSound.Notify)), DispatcherPriority.ApplicationIdle);
+            }
+            if (!string.IsNullOrWhiteSpace(externalFile)) Dispatcher.BeginInvoke(new Action(() => HandleExternalFile(externalFile)), DispatcherPriority.ApplicationIdle);
+            RefreshTabStrip();
+        }
+        catch { }
+    }
+
+    private void PlaySnd(GoSound s) => SoundService.Play(s);
+
+    // ===================== navigation / handlers =====================
+    private void ShowGamingMode_Click(object sender, RoutedEventArgs e) => ShowGamingMode();
+    private void ShowPlayForge() => ShowFrame("https://goso-softweres-real.github.io/PlayForge/", "PlayForge");
+
+    private static string DefaultGroupFor(string title)
+    {
+        var t = (title ?? "").ToLowerInvariant();
+        if (t.Contains("chat") || t.Contains("friend") || t.Contains("voice")) return "Social";
+        if (t.Contains("game") || t.Contains("store") || t.Contains("library") || t.Contains("apps") || t.Contains("playforge")) return "Games";
+        if (t.Contains("settings") || t.Contains("update") || t.Contains("dev") || t.Contains("installer") || t.Contains("data") || t.Contains("device") || t.Contains("notification") || t.Contains("profile") || t.Contains("sign") || t.Contains("account") || t.Contains("pay") || t.Contains("organize")) return "Work";
+        return "";
+    }
+
+    // ===================== boot splash (GoOS logo, progress and startup sound) =====================
+    private void RunBootSplash()
+    {
+        try
+        {
+            BootVersionText.Text = "GoOS " + AppVersion + "  -  GoSo Softwares";
+            BootStatusText.Text = "Starting GoOS " + AppVersion + "...";
+            BootOverlay.Opacity = 1;
+            BootOverlay.Visibility = Visibility.Visible;
+            if (_extras.SoundEnabled) SoundService.Play(GoSound.Startup);
+            BootProgress.Width = 30;
+            var grow = new DoubleAnimation(30, 300, TimeSpan.FromMilliseconds(2350)) { EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseInOut } };
+            BootProgress.BeginAnimation(FrameworkElement.WidthProperty, grow);
+            _bootTimer?.Stop();
+            _bootTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(2650) };
+            _bootTimer.Tick += (_, _) => { _bootTimer?.Stop(); DismissBootSplash(); };
+            _bootTimer.Start();
+            _bootStatusTimer?.Stop();
+            _bootStatusTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(900) };
+            _bootStatusTimer.Tick += (_, _) => { _bootStatusTimer?.Stop(); try { BootStatusText.Text = "Loading dashboard, GoSo Store and connectivity..."; } catch { } };
+            _bootStatusTimer.Start();
+        }
+        catch { try { BootOverlay.Visibility = Visibility.Collapsed; } catch { } }
+    }
+
+    private void DismissBootSplash()
+    {
+        try
+        {
+            _bootTimer?.Stop();
+            if (BootOverlay.Visibility != Visibility.Visible) return;
+            var fade = new DoubleAnimation(1, 0, TimeSpan.FromMilliseconds(280));
+            fade.Completed += (_, _) => { try { BootOverlay.Visibility = Visibility.Collapsed; BootOverlay.Opacity = 1; BootOverlay.BeginAnimation(UIElement.OpacityProperty, null); } catch { } };
+            BootOverlay.BeginAnimation(UIElement.OpacityProperty, fade);
+        }
+        catch { try { BootOverlay.Visibility = Visibility.Collapsed; } catch { } }
+    }
+
+    private void BootOverlay_Click(object sender, MouseButtonEventArgs e) => DismissBootSplash();
+
+    // ===================== global back / lock guard (controller + keyboard) =====================
+    private bool TryGlobalBack()
+    {
+        if (_locked) { return true; }
+        if (_gamingMode) { ExitGamingMode(); return true; }
+        if (VolumePopup.Visibility == Visibility.Visible) { VolumePopup.Visibility = Visibility.Collapsed; return true; }
+        if (LockOverlay.Visibility == Visibility.Visible) return true;
+        return false;
+    }
+
+    // ===================== notifications =====================
+    private void Notify(string title, string message, string icon = "🔔", GoSound? sound = GoSound.Notify)
+    {
+        try
+        {
+            if (sound.HasValue) SoundService.Play(sound.Value);
+            _notifHistory.Insert(0, (title, message, icon));
+            while (_notifHistory.Count > 40) _notifHistory.RemoveAt(_notifHistory.Count - 1);
+            while (NotifyPanel.Children.Count >= 4) NotifyPanel.Children.RemoveAt(NotifyPanel.Children.Count - 1);
+
+            var card = new Border
+            {
+                Width = 360, Margin = new Thickness(0, 0, 0, 8), CornerRadius = new CornerRadius(14), Padding = new Thickness(14, 10, 14, 10),
+                Background = Brush("#F2121B3C"), BorderBrush = Brush("#66FFFFFF"), BorderThickness = new Thickness(1), Opacity = 0,
+                Effect = new System.Windows.Media.Effects.DropShadowEffect { BlurRadius = 22, ShadowDepth = 6, Opacity = 0.35, Color = (Color)ColorConverter.ConvertFromString("#0B1230") }
+            };
+            var g = new Grid();
+            g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(42) });
+            g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            var icBox = new Border { Width = 34, Height = 34, CornerRadius = new CornerRadius(10), Background = new LinearGradientBrush((Color)ColorConverter.ConvertFromString("#38BDF8"), (Color)ColorConverter.ConvertFromString("#7C3AED"), 45), VerticalAlignment = VerticalAlignment.Center };
+            icBox.Child = new TextBlock { Text = icon, FontFamily = new FontFamily("Segoe UI Emoji"), FontSize = 17, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+            g.Children.Add(icBox);
+            var sp = new StackPanel { Margin = new Thickness(10, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
+            sp.Children.Add(new TextBlock { Text = title, Foreground = Brushes.White, FontSize = 13.5, FontWeight = FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis });
+            sp.Children.Add(new TextBlock { Text = message, Foreground = Brush("#C7D2FE"), FontSize = 12, TextWrapping = TextWrapping.Wrap, MaxHeight = 46, TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(0, 2, 0, 0) });
+            Grid.SetColumn(sp, 1);
+            g.Children.Add(sp);
+            card.Child = g;
+            NotifyPanel.Children.Insert(0, card);
+
+            var fadeIn = new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(220));
+            card.BeginAnimation(UIElement.OpacityProperty, fadeIn);
+            var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(5.5) };
+            timer.Tick += (_, _) =>
+            {
+                timer.Stop();
+                var fadeOut = new DoubleAnimation(card.Opacity, 0, TimeSpan.FromMilliseconds(350));
+                fadeOut.Completed += (_, _) => { try { NotifyPanel.Children.Remove(card); } catch { } };
+                card.BeginAnimation(UIElement.OpacityProperty, fadeOut);
+            };
+            timer.Start();
+        }
+        catch { }
+    }
+
+    private void Bell_Click(object sender, RoutedEventArgs e) => ShowNotifications();
+
+    private void ShowNotifications()
+    {
+        SetPage("Notifications", "GoOS notification centre - alerts from Wi-Fi, Bluetooth, battery, store and updates");
+        var row = new WrapPanel { Margin = new Thickness(0, 0, 0, 10) };
+        row.Children.Add(ActionButton("🔔 Test Notification", (_, _) => Notify("GoOS notifications", "This is a test notification from GoOS " + AppVersion + ".", "🔔"), "#5566F0"));
+        row.Children.Add(ActionButton("🔊 Test Sound", (_, _) => SoundService.Play(GoSound.Notify), "#7C3AED"));
+        row.Children.Add(ActionButton("🧹 Clear History", (_, _) => { _notifHistory.Clear(); ShowNotifications(); }));
+        ContentPanel.Children.Add(row);
+        if (_notifHistory.Count == 0)
+            ContentPanel.Children.Add(new TextBlock { Text = "No notifications yet.", Foreground = Brush("#9AA6D4"), FontSize = 14 });
+        foreach (var n in _notifHistory.Take(30))
+        {
+            var card = new Border { Background = Brush("#141D42"), CornerRadius = new CornerRadius(10), Padding = new Thickness(14, 10, 14, 10), Margin = new Thickness(0, 0, 0, 8), BorderBrush = Brush("#334175"), BorderThickness = new Thickness(1) };
+            var sp = new StackPanel();
+            sp.Children.Add(new TextBlock { Text = n.Icon + "  " + n.Title, Foreground = Brush("#EEF2FF"), FontSize = 15, FontWeight = FontWeights.SemiBold });
+            sp.Children.Add(new TextBlock { Text = n.Message, Foreground = Brush("#B4C0F0"), FontSize = 13, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2, 0, 0) });
+            card.Child = sp;
+            ContentPanel.Children.Add(card);
+        }
+    }
+
+    // ===================== window tabs (drag, groups, – □ ×) =====================
+    private WindowTab? TabByKey(string key) => _tabs.FirstOrDefault(t => t.Key == key);
+    private WindowTab? CurrentTab() => string.IsNullOrEmpty(_activeTabKey) ? null : TabByKey(_activeTabKey);
+
+    private void OnPageShown(string title)
+    {
+        try
+        {
+            if (_gamingMode) return;
+            if (title != "Wi-Fi & Bluetooth") _connectivityPageLoaded = false;
+            if (title == "Home" || title == "Search")
+            {
+                if (title == "Home") _activeTabKey = "";
+                RefreshTabStrip();
+                ApplyTabWindowState();
+                return;
+            }
+            var active = CurrentTab();
+            if (active != null && !FrameHost.IsVisible && active.Title == title) { RefreshTabStrip(); return; }
+            RegisterTab("page:" + title, title, IconForApp(title), () => OpenPageByTitle(title), target: title);
+        }
+        catch { }
+    }
+
+    private void RegisterTab(string key, string title, string icon, Action show, string target = "", string? group = null)
+    {
+        var t = TabByKey(key);
+        if (t == null)
+        {
+            t = new WindowTab { Key = key, Title = title, Icon = icon, Target = target, Group = group ?? DefaultGroupFor(title) };
+            _tabs.Add(t);
+        }
+        else
+        {
+            t.Title = title; t.Icon = string.IsNullOrEmpty(icon) ? t.Icon : icon; t.Target = target;
+            if (group != null) t.Group = group;
+            t.Show = show;
+        }
+        t.Minimized = false;
+        _activeTabKey = key;
+        // if the same tab was already the active and is already shown, keep its window state
+        SaveExtras();
+        RefreshTabStrip();
+        ApplyTabWindowState();
+    }
+
+    private void OpenPageByTitle(string title)
+    {
+        try
+        {
+            switch (title)
+            {
+                case "Home": ShowHome(); break;
+                case "Pins": ShowPins(); break;
+                case "Games": ShowGamesDashboard(); break;
+                case "Library": ShowLibrary(); break;
+                case "Store": ShowStore(); break;
+                case "GoSo Store": ShowGoSoStore(true); break;
+                case "GoSo Store - Classic": ShowStore(); break;
+                case "Apps": ShowApps(); break;
+                case "Music": ShowMusic(); break;
+                case "Settings": ShowSettings(); break;
+                case "Chat": ShowChat(); break;
+                case "Voice Chat": ShowVoiceChat(); break;
+                case "Friends": ShowFriends(); break;
+                case "Tracker / Map": Tracker_Click(this, new RoutedEventArgs()); break;
+                case "AI Assistant": ShowAiAssistant(); break;
+                case "Software Update": ShowSoftwareUpdate(); break;
+                case "Data Store": ShowDataStore(); break;
+                case "GoOS Dev Kit": ShowDevKit(); break;
+                case "Organize Library": ShowOrganizeLibrary(); break;
+                case "Sign In / Sign Up": ShowAuthPage("signin"); break;
+                case "Profile & GoSo Account": ShowProfile(); break;
+                case "Wi-Fi & Bluetooth": ShowConnectivity(); break;
+                case "GoSo Pay": ShowGoSoPay(); break;
+                case "GoOS Installer Assistant": ShowInstaller(); break;
+                case "Devices, Drivers & Printers": ShowDevices(); break;
+                case "Windows Apps & Games": ShowWindowsApps(); break;
+                case "Android Apps & Games": ShowAndroidApps(); break;
+                case "Notifications": ShowNotifications(); break;
+                case "Open .gox / .gos App": OpenGoxDialog(); break;
+                case "GoGaming Mode": ShowGamingMode(); break;
+                case "PlayForge": ShowPlayForge(); break;
+                case "Lock Screen": LockGoOS(); break;
+                default: ShowHome(); break;
+            }
+        }
+        catch (Exception ex) { MessageBox.Show(ex.Message, "GoOS"); }
+    }
+
+    private void ActivateTab(WindowTab t)
+    {
+        if (_suppressTabClick) return;
+        if (_gamingMode) ExitGamingMode();
+        t.Minimized = false;
+        _activeTabKey = t.Key;
+        try
+        {
+            if (t.Show == null)
+            {
+                if (t.Key.StartsWith("frame:"))
+                {
+                    var target = t.Target;
+                    var title = t.Title;
+                    if (string.IsNullOrWhiteSpace(target)) { CloseTab(t); return; }
+                    t.Show = () => ShowFrame(target, title);
+                }
+                else t.Show = () => OpenPageByTitle(t.Title);
+            }
+            t.Show();
+        }
+        catch (Exception ex) { MessageBox.Show(ex.Message, "GoOS"); }
+        SaveExtras();
+        RefreshTabStrip();
+        ApplyTabWindowState();
+    }
+
+    private void CloseTab(WindowTab t)
+    {
+        int idx = _tabs.IndexOf(t);
+        _tabs.Remove(t);
+        if (_activeTabKey == t.Key)
+        {
+            _activeTabKey = "";
+            var next = _tabs.Skip(Math.Max(0, idx - 1)).FirstOrDefault(x => !x.Minimized) ?? _tabs.FirstOrDefault(x => !x.Minimized);
+            SaveExtras();
+            if (next != null) ActivateTab(next);
+            else { HideFrame(); ShowHome(); }
+        }
+        SaveExtras();
+        RefreshTabStrip();
+        ApplyTabWindowState();
+    }
+
+    private void ToggleMinimizeTab(WindowTab t)
+    {
+        t.Minimized = !t.Minimized;
+        if (t.Minimized && _activeTabKey == t.Key)
+        {
+            var next = _tabs.FirstOrDefault(x => !x.Minimized && x != t);
+            if (next != null) { ActivateTab(next); return; }
+            HideFrame(); ShowHome();
+        }
+        else if (!t.Minimized) { ActivateTab(t); return; }
+        SaveExtras();
+        RefreshTabStrip();
+    }
+
+    private void ToggleMaximizeTab(WindowTab t)
+    {
+        t.Maximized = !t.Maximized;
+        if (_activeTabKey != t.Key) { ActivateTab(t); return; }
+        ApplyTabWindowState();
+        SaveExtras();
+        RefreshTabStrip();
+        Notify(t.Title, t.Maximized ? "Window maximized. Press □ to restore." : "Window restored.", t.Maximized ? "□" : "❐", null);
+    }
+
+    private void ApplyTabWindowState()
+    {
+        try
+        {
+            if (_gamingMode) return;
+            var active = CurrentTab();
+            bool max = active?.Maximized == true;
+            TopSearchBar.Visibility = Visibility.Visible;
+            if (max)
+            {
+                PageGlass.Width = Math.Max(700, ActualWidth - 16);
+                PageGlass.Margin = new Thickness(0, 4, 0, 76);
+            }
+            else
+            {
+                PageGlass.Margin = new Thickness(0, 6, 0, 88);
+                ApplyResponsiveLayout();
+            }
+        }
+        catch { }
+    }
+
+    private void MoveTab(string dragKey, string targetKey)
+    {
+        var drag = TabByKey(dragKey); var target = TabByKey(targetKey);
+        if (drag == null || target == null || drag == target) return;
+        int from = _tabs.IndexOf(drag), to = _tabs.IndexOf(target);
+        _tabs.RemoveAt(from);
+        to = _tabs.IndexOf(target);
+        _tabs.Insert(from < to ? to + 1 : to, drag);
+        SaveExtras();
+        RefreshTabStrip();
+    }
+
+    private void AssignGroup(string key, string group)
+    {
+        var t = TabByKey(key);
+        if (t == null) return;
+        t.Group = group ?? "";
+        SaveExtras();
+        RefreshTabStrip();
+    }
+
+    private string GroupColor(string group)
+    {
+        if (string.IsNullOrEmpty(group)) return "#94A3B8";
+        var g = _extras.Groups.FirstOrDefault(x => x.Name.Equals(group, StringComparison.OrdinalIgnoreCase));
+        return g?.Color ?? "#2563EB";
+    }
+
+    private void RefreshTabStrip()
+    {
+        try
+        {
+            if (TabStripPanel == null) return;
+            TabStripPanel.Children.Clear();
+            bool show = _extras.ShowTabBar && _tabs.Count > 0 && !_gamingMode;
+            TabStripHost.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+            if (!show) return;
+
+            // ---- group chips (drop targets) ----
+            StackPanel chipStack = new() { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(2, 0, 6, 0) };
+            void AddChip(string group, string color, string label, string tip)
+            {
+                var chip = new Border
+                {
+                    AllowDrop = true, CornerRadius = new CornerRadius(10), Background = Brush("#77000000"), BorderBrush = Brush(color), BorderThickness = new Thickness(1.5),
+                    Padding = new Thickness(8, 4, 8, 4), Margin = new Thickness(0, 0, 4, 0), Cursor = Cursors.Hand, ToolTip = tip, VerticalAlignment = VerticalAlignment.Center
+                };
+                var cg = new StackPanel { Orientation = Orientation.Horizontal };
+                cg.Children.Add(new Border { Width = 8, Height = 8, CornerRadius = new CornerRadius(4), Background = Brush(color), VerticalAlignment = VerticalAlignment.Center });
+                cg.Children.Add(new TextBlock { Text = " " + label, Foreground = Brush("#EEF2FF"), FontSize = 11.5, FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center });
+                chip.Child = cg;
+                chip.DragOver += (_, e) => { if (e.Data.GetDataPresent("GoOSTab")) { e.Effects = DragDropEffects.Move; e.Handled = true; } };
+                chip.Drop += (_, e) =>
+                {
+                    if (!e.Data.GetDataPresent("GoOSTab")) return;
+                    var key = e.Data.GetData("GoOSTab") as string ?? "";
+                    AssignGroup(key, group);
+                    e.Handled = true;
+                };
+                chipStack.Children.Add(chip);
+            }
+            AddChip("", "#94A3B8", "All", "Drop a tab here to remove it from its group");
+            foreach (var g in _extras.Groups)
+            {
+                var grp = g;
+                AddChip(grp.Name, grp.Color, grp.Name, "Drop a tab here to put it in the \"" + grp.Name + "\" group");
+            }
+            var addChip = new Button
+            {
+                Content = "＋", ToolTip = "Create a new tab group", Width = 26, Height = 24, Padding = new Thickness(0), Margin = new Thickness(2, 0, 0, 0),
+                Background = Brush("#77000000"), Foreground = Brush("#EEF2FF"), BorderBrush = Brush("#66FFFFFF"), BorderThickness = new Thickness(1), FontSize = 13, VerticalAlignment = VerticalAlignment.Center
+            };
+            addChip.Click += (_, _) =>
+            {
+                var name = Prompt("New tab group", "Group name:", "My Group");
+                if (string.IsNullOrWhiteSpace(name)) return;
+                name = name.Trim();
+                if (_extras.Groups.Any(g => g.Name.Equals(name, StringComparison.OrdinalIgnoreCase))) return;
+                var palette = new[] { "#2563EB", "#9333EA", "#EC4899", "#0EA5E9", "#16A34A", "#F59E0B", "#EF4444" };
+                _extras.Groups.Add(new TabGroupDef { Name = name, Color = palette[_extras.Groups.Count % palette.Length] });
+                SaveExtras();
+                RefreshTabStrip();
+            };
+            chipStack.Children.Add(addChip);
+            TabStripPanel.Children.Add(chipStack);
+            TabStripPanel.Children.Add(new Border { Width = 1, Height = 22, Background = Brush("#55FFFFFF"), Margin = new Thickness(2, 0, 6, 0), VerticalAlignment = VerticalAlignment.Center });
+
+            // ---- tabs ----
+            foreach (var tab in _tabs)
+            {
+                var t = tab;
+                bool active = t.Key == _activeTabKey;
+                var border = new Border
+                {
+                    AllowDrop = true, CornerRadius = new CornerRadius(9), Margin = new Thickness(0, 0, 5, 0), Padding = new Thickness(0), VerticalAlignment = VerticalAlignment.Center,
+                    Background = active ? Brush("#E62563EB") : Brush("#77000000"), BorderBrush = active ? Brush("#FFFFFF") : Brush("#44FFFFFF"), BorderThickness = new Thickness(active ? 1.5 : 1),
+                    Opacity = t.Minimized ? 0.5 : 1.0,
+                    ToolTip = t.Title + (string.IsNullOrEmpty(t.Group) ? "" : "   -   Group: " + t.Group) + "\nDrag the tab to reorder it, or drop it on a group chip to group it.\n–  minimize      □  maximize / restore      ×  close"
+                };
+                var g = new Grid();
+                g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(4) });
+                g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+                if (!string.IsNullOrEmpty(t.Group))
+                {
+                    var bar = new Border { Width = 4, CornerRadius = new CornerRadius(2), Background = Brush(GroupColor(t.Group)), Margin = new Thickness(4, 5, 0, 5) };
+                    g.Children.Add(bar);
+                }
+
+                // title (drag handle + activate)
+                var titleBtn = new Button
+                {
+                    Background = Brushes.Transparent, BorderThickness = new Thickness(0), Padding = new Thickness(7, 4, 6, 4), Cursor = Cursors.Hand,
+                    ToolTip = border.ToolTip, FocusVisualStyle = null
+                };
+                var tsp = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+                tsp.Children.Add(new TextBlock { Text = t.Icon, FontFamily = new FontFamily("Segoe UI Emoji"), FontSize = 12, VerticalAlignment = VerticalAlignment.Center });
+                tsp.Children.Add(new TextBlock { Text = t.Title, Foreground = Brush("#EEF2FF"), FontSize = 12.5, FontWeight = active ? FontWeights.SemiBold : FontWeights.Normal, Margin = new Thickness(5, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, MaxWidth = 150, TextTrimming = TextTrimming.CharacterEllipsis });
+                titleBtn.Content = tsp;
+                Grid.SetColumn(titleBtn, 1);
+                titleBtn.Click += (_, _) => ActivateTab(t);
+                titleBtn.PreviewMouseLeftButtonDown += (_, e) => { _dragTabKey = t.Key; _dragStart = e.GetPosition(this); };
+                titleBtn.PreviewMouseMove += (_, e) =>
+                {
+                    if (e.LeftButton != MouseButtonState.Pressed || _dragTabKey != t.Key) return;
+                    var pos = e.GetPosition(this);
+                    if (Math.Abs(pos.X - _dragStart.X) < 8 && Math.Abs(pos.Y - _dragStart.Y) < 8) return;
+                    _dragTabKey = "";
+                    _suppressTabClick = true;
+                    var data = new DataObject("GoOSTab", t.Key);
+                    try { DragDrop.DoDragDrop(titleBtn, data, DragDropEffects.Move); } catch { }
+                    Dispatcher.BeginInvoke(new Action(() => _suppressTabClick = false), DispatcherPriority.Input);
+                };
+                g.Children.Add(titleBtn);
+
+                Button SmallBtn(string glyph, string tip, Action act)
+                {
+                    var b = new Button { Content = glyph, ToolTip = tip, Width = 22, Height = 22, Padding = new Thickness(0), Margin = new Thickness(0, 0, 2, 0), FontSize = 11, Background = Brushes.Transparent, BorderThickness = new Thickness(0), Foreground = Brush("#EEF2FF"), FocusVisualStyle = null, VerticalAlignment = VerticalAlignment.Center };
+                    b.Click += (_, _) => { act(); };
+                    return b;
+                }
+                var minBtn = SmallBtn("–", "Minimize window", () => ToggleMinimizeTab(t));
+                Grid.SetColumn(minBtn, 2); g.Children.Add(minBtn);
+                var maxBtn = SmallBtn(t.Maximized ? "❐" : "□", "Maximize / restore window", () => ToggleMaximizeTab(t));
+                Grid.SetColumn(maxBtn, 3); g.Children.Add(maxBtn);
+                var closeBtn = SmallBtn("×", "Close window", () => CloseTab(t));
+                Grid.SetColumn(closeBtn, 4); g.Children.Add(closeBtn);
+
+                border.Child = g;
+                border.DragOver += (_, e) => { if (e.Data.GetDataPresent("GoOSTab")) { e.Effects = DragDropEffects.Move; e.Handled = true; } };
+                border.Drop += (_, e) =>
+                {
+                    if (!e.Data.GetDataPresent("GoOSTab")) return;
+                    var key = e.Data.GetData("GoOSTab") as string ?? "";
+                    MoveTab(key, t.Key);
+                    e.Handled = true;
+                };
+                TabStripPanel.Children.Add(border);
+            }
+        }
+        catch { }
+    }
+
+    // ===================== GoGaming Mode (fullscreen) =====================
+    private void ShowGamingMode()
+    {
+        _activeTabKey = "";
+        EnterGamingMode();
+    }
+
+    private void EnterGamingMode()
+    {
+        if (_gamingMode) return;
+        _gamingMode = true;
+        try
+        {
+            if (LockOverlay.Visibility == Visibility.Visible) return;
+            GuideOverlay.Visibility = Visibility.Collapsed;
+            OskOverlay.Visibility = Visibility.Collapsed; _oskOpen = false;
+            VolumePopup.Visibility = Visibility.Collapsed;
+            TopSearchBar.Visibility = Visibility.Collapsed;
+            PageGlass.Visibility = Visibility.Collapsed;
+            Taskbar.Visibility = Visibility.Collapsed;
+            NotifyPanel.Visibility = Visibility.Collapsed;
+            GamingOverlay.Visibility = Visibility.Visible;
+            if (_extras.GamingPerfMode)
+            {
+                Wallpaper.Visibility = Visibility.Collapsed; // dark flat background, save GPU/CPU
+                try { _netTimer?.Stop(); } catch { }
+            }
+            BuildGamingPanel();
+            _gamingTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
+            _gamingTimer.Tick += (_, _) => { GamingClockText.Text = DateTime.Now.ToString("h:mm tt"); };
+            _gamingTimer.Start();
+            GamingClockText.Text = DateTime.Now.ToString("h:mm tt");
+            SoundService.Enabled = _extras.SoundEnabled;
+            PlaySnd(GoSound.Toggle);
+        }
+        catch { }
+    }
+
+    private void ExitGamingMode()
+    {
+        if (!_gamingMode) return;
+        _gamingMode = false;
+        try
+        {
+            _gamingTimer?.Stop();
+            GamingOverlay.Visibility = Visibility.Collapsed;
+            Wallpaper.Visibility = Visibility.Visible;
+            Taskbar.Visibility = Visibility.Visible;
+            PageGlass.Visibility = Visibility.Visible;
+            NotifyPanel.Visibility = Visibility.Visible;
+            TopSearchBar.Visibility = Visibility.Visible;
+            try { if (_netTimer != null && !_netTimer.IsEnabled) _netTimer.Start(); } catch { }
+            ApplyPageChrome(_currentPage == "Home");
+            ApplyTabWindowState();
+            RefreshTabStrip();
+            PlaySnd(GoSound.Unlock);
+        }
+        catch { }
+    }
+
+    private void GamingExit_Click(object sender, RoutedEventArgs e) => ExitGamingMode();
+
+    private void BuildGamingPanel()
+    {
+        GamingPanel.Children.Clear();
+        var games = new List<(string Name, string Sub, string Icon, Action Act)>();
+        foreach (var g in PreinstalledGames()) games.Add((g.Name, "Preinstalled 3D", g.Name.Contains("Neon") ? "🏎" : g.Name.Contains("Cube") ? "🏃" : "🚀", () => LaunchGame(g)));
+        foreach (var g0 in _library)
+        {
+            var g = g0;
+            if (games.Any(x => x.Name.Equals(g.Name, StringComparison.OrdinalIgnoreCase))) continue;
+            games.Add((g.Name, g.Kind, string.IsNullOrEmpty(g.Icon) ? "🎮" : g.Icon, () => LaunchGame(g)));
+        }
+        var colors = new[] { "#1D4ED8", "#6D28D9", "#0E7490", "#BE185D", "#4338CA", "#0F766E", "#7C3AED", "#B91C1C" };
+        int ci = 0;
+        var res = new Border { Width = 270, Height = 150, CornerRadius = new CornerRadius(18), Margin = new Thickness(10), Cursor = Cursors.Hand, Background = new LinearGradientBrush((Color)ColorConverter.ConvertFromString("#F59E0B"), (Color)ColorConverter.ConvertFromString("#DC2626"), 45), BorderBrush = Brush("#66FFFFFF"), BorderThickness = new Thickness(1.5), ToolTip = "Leave GoGaming Mode and return to the GoOS dashboard" };
+        res.Child = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(20, 0, 0, 0), Children = { new TextBlock { Text = "⏻", FontFamily = new FontFamily("Segoe UI Emoji"), FontSize = 32, Foreground = Brushes.White }, new TextBlock { Text = "Exit GoGaming Mode", Foreground = Brushes.White, FontSize = 20, FontWeight = FontWeights.Bold, Margin = new Thickness(0, 6, 0, 0) }, new TextBlock { Text = "Back to dashboard (B / Esc)", Foreground = Brush("#FFE4E6"), FontSize = 12 } } };
+        res.MouseLeftButtonUp += (_, _) => ExitGamingMode();
+        GamingPanel.Children.Add(res);
+        foreach (var gm in games)
+        {
+            var it = gm;
+            var bg = colors[ci++ % colors.Length];
+            var card = new Border
+            {
+                Width = 270, Height = 150, CornerRadius = new CornerRadius(18), Margin = new Thickness(10), Cursor = Cursors.Hand,
+                Background = new LinearGradientBrush((Color)ColorConverter.ConvertFromString(bg), (Color)ColorConverter.ConvertFromString("#0B1030"), 35),
+                BorderBrush = Brush("#55FFFFFF"), BorderThickness = new Thickness(1.5), ToolTip = "Play " + it.Name + " - full-size tile for controller, keyboard, mouse and touch"
+            };
+            var g = new Grid { Margin = new Thickness(20, 14, 16, 14) };
+            g.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            g.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+            g.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            g.Children.Add(new TextBlock { Text = it.Icon, FontFamily = new FontFamily("Segoe UI Emoji"), FontSize = 34 });
+            var nm = new TextBlock { Text = it.Name, Foreground = Brushes.White, FontSize = 21, FontWeight = FontWeights.Bold, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center, MaxHeight = 54, TextTrimming = TextTrimming.CharacterEllipsis };
+            Grid.SetRow(nm, 1); g.Children.Add(nm);
+            var sb = new TextBlock { Text = it.Sub + "   -   Play ▶", Foreground = Brush("#C7D2FE"), FontSize = 12.5 };
+            Grid.SetRow(sb, 2); g.Children.Add(sb);
+            card.Child = g;
+            card.MouseLeftButtonUp += (_, _) => { try { it.Act(); } catch (Exception ex) { MessageBox.Show(ex.Message, "GoOS"); } };
+            GamingPanel.Children.Add(card);
+        }
+        // quick actions
+        foreach (var (name, sub, ic, act) in new (string, string, string, Action)[]
+        {
+            ("GoSo Store", "Install more games", "🛍", () => { ExitGamingMode(); ShowGoSoStore(true); }),
+            ("Library", "All games and apps", "📚", () => { ExitGamingMode(); ShowLibrary(); }),
+            ("Notifications", "Alerts and messages", "🔔", () => { ExitGamingMode(); ShowNotifications(); }),
+            ("Settings", "Console settings", "⚙", () => { ExitGamingMode(); ShowSettings(); }),
+        })
+        {
+            var a = act;
+            var card = new Border { Width = 150, Height = 150, CornerRadius = new CornerRadius(18), Margin = new Thickness(10), Cursor = Cursors.Hand, Background = Brush("#AA111A3A"), BorderBrush = Brush("#44FFFFFF"), BorderThickness = new Thickness(1.5), ToolTip = name };
+            card.Child = new StackPanel { VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center, Children = { new TextBlock { Text = ic, FontFamily = new FontFamily("Segoe UI Emoji"), FontSize = 30, HorizontalAlignment = HorizontalAlignment.Center }, new TextBlock { Text = name, Foreground = Brushes.White, FontSize = 15, FontWeight = FontWeights.SemiBold, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 8, 0, 0) }, new TextBlock { Text = sub, Foreground = Brush("#A5B4FC"), FontSize = 11, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 2, 0, 0) } } };
+            card.MouseLeftButtonUp += (_, _) => a();
+            GamingPanel.Children.Add(card);
+        }
+    }
+
+    // ===================== lock screen =====================
+    private void LockGoOS()
+    {
+        if (_gamingMode) ExitGamingMode();
+        try
+        {
+            GuideOverlay.Visibility = Visibility.Collapsed; VolumePopup.Visibility = Visibility.Collapsed;
+            if (_oskOpen) ToggleOsk();
+            _locked = true;
+            LockOverlay.Visibility = Visibility.Visible;
+            LockClockText.Text = DateTime.Now.ToString("h:mm");
+            LockDateText.Text = DateTime.Now.ToString("dddd, d MMMM yyyy");
+            LockUserText.Text = string.IsNullOrWhiteSpace(_account.DisplayName) ? "Guest" : _account.DisplayName;
+            bool pin = _extras.LockPinEnabled && !string.IsNullOrWhiteSpace(_extras.LockPin);
+            LockPinBox.Visibility = pin ? Visibility.Visible : Visibility.Collapsed;
+            LockPinBox.Password = "";
+            LockPinError.Visibility = Visibility.Collapsed;
+            _lockTimer?.Stop();
+            _lockTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
+            _lockTimer.Tick += (_, _) => { LockClockText.Text = DateTime.Now.ToString("h:mm"); LockDateText.Text = DateTime.Now.ToString("dddd, d MMMM yyyy"); };
+            _lockTimer.Start();
+            PlaySnd(GoSound.Lock);
+            if (pin) Dispatcher.BeginInvoke(new Action(() => { try { LockPinBox.Focus(); } catch { } }), DispatcherPriority.Input);
+        }
+        catch { }
+    }
+
+    private void Lock_Click(object sender, RoutedEventArgs e) => LockGoOS();
+
+    private void UnlockLock_Click(object sender, RoutedEventArgs e)
+    {
+        if (!_locked) return;
+        bool pin = _extras.LockPinEnabled && !string.IsNullOrWhiteSpace(_extras.LockPin);
+        if (pin && LockPinBox.Password != _extras.LockPin)
+        {
+            LockPinError.Visibility = Visibility.Visible;
+            PlaySnd(GoSound.Error);
+            LockPinBox.Password = "";
+            return;
+        }
+        _locked = false;
+        _lockTimer?.Stop();
+        LockOverlay.Visibility = Visibility.Collapsed;
+        PlaySnd(GoSound.Unlock);
+        Notify("Lock screen", "Welcome back, " + (string.IsNullOrWhiteSpace(_account.DisplayName) ? "Guest" : _account.DisplayName) + ".", "🔓", null);
+        RefreshTabStrip();
+    }
+
+    private void LockPinBox_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Enter) { UnlockLock_Click(sender, e); e.Handled = true; }
+    }
+
+    // ===================== volume popup =====================
+    private void OpenVolumePopup_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            if (VolumePopup.Visibility == Visibility.Visible) { VolumePopup.Visibility = Visibility.Collapsed; return; }
+            _volumeSyncing = true;
+            var (pct, muted) = VolumeService.GetState();
+            VolumeSlider.Value = pct;
+            VolumeMuteGlyph.Text = muted ? "🔇" : pct == 0 ? "🔇" : pct < 40 ? "🔉" : "🔊";
+            VolumeLabel.Text = muted ? "Muted" : pct + "%";
+            _volumeSyncing = false;
+            VolumePopup.Visibility = Visibility.Visible;
+            UpdateTrayVolume(pct, muted);
+            VolumeSlider.Focus();
+        }
+        catch { }
+    }
+
+    private void VolumeSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+    {
+        try
+        {
+            if (VolumeLabel == null) return;
+            if (_volumeSyncing) return;
+            int pct = (int)Math.Round(VolumeSlider.Value);
+            VolumeService.SetPercent(pct);
+            VolumeLabel.Text = pct + "%";
+            VolumeMuteGlyph.Text = pct == 0 ? "🔇" : pct < 40 ? "🔉" : "🔊";
+            UpdateTrayVolume(pct, false);
+        }
+        catch { }
+    }
+
+    private void Mute_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var (pct, muted) = VolumeService.GetState();
+            VolumeService.SetMuted(!muted);
+            SoundService.Play(GoSound.Toggle);
+            var now = VolumeService.GetState();
+            VolumeLabel.Text = now.Muted ? "Muted" : now.Percent + "%";
+            VolumeMuteGlyph.Text = now.Muted || now.Percent == 0 ? "🔇" : now.Percent < 40 ? "🔉" : "🔊";
+            UpdateTrayVolume(now.Percent, now.Muted);
+        }
+        catch { }
+    }
+
+    private void UpdateTrayVolume(int pct, bool muted)
+    {
+        try
+        {
+            TrayVolumeGlyph.Text = muted || pct == 0 ? "🔇" : pct < 40 ? "🔉" : "🔊";
+            TrayVolumeButton.ToolTip = "Volume: " + (muted ? "muted" : pct + "%") + "\nClick for the volume slider";
+        }
+        catch { }
+    }
+
+    // ===================== Go to Desktop =====================
+    private void GoToDesktop_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            if (_gamingMode) ExitGamingMode();
+            WindowState = WindowState.Minimized;
+        }
+        catch { }
+    }
+
+    // ===================== GoSo Pay (store payment system, test mode) =====================
+    private string _payNo = "", _payExp = "", _payCvc = "", _payName = "";
+
+    private static string CardBrand(string digits)
+    {
+        if (digits.StartsWith("4")) return "Visa";
+        if (Regex.IsMatch(digits, "^5[1-5]")) return "Mastercard";
+        if (Regex.IsMatch(digits, "^3[47]")) return "Amex";
+        if (digits.StartsWith("6")) return "Discover";
+        return "Card";
+    }
+
+    private static bool LuhnOk(string digits)
+    {
+        int sum = 0; bool alt = false;
+        for (int i = digits.Length - 1; i >= 0; i--)
+        {
+            int n = digits[i] - '0';
+            if (alt) { n *= 2; if (n > 9) n -= 9; }
+            sum += n; alt = !alt;
+        }
+        return digits.Length >= 13 && sum % 10 == 0;
+    }
+
+    private (bool Ok, string Message, string Last4, string Brand) ValidateCard()
+    {
+        var digits = new string((_payNo ?? "").Where(char.IsDigit).ToArray());
+        if (!LuhnOk(digits)) return (false, "Card number is not valid. Use a test card such as 4242 4242 4242 4242.", "", "");
+        var exp = (_payExp ?? "").Trim();
+        var m = Regex.Match(exp, @"^(\d{1,2})\s*/\s*(\d{2,4})$");
+        if (!m.Success) return (false, "Expiry must be in MM/YY format.", "", "");
+        int mm = int.Parse(m.Groups[1].Value);
+        int yy = m.Groups[2].Value.Length == 4 ? int.Parse(m.Groups[2].Value) : 2000 + int.Parse(m.Groups[2].Value);
+        if (mm < 1 || mm > 12) return (false, "Expiry month must be 01-12.", "", "");
+        var now = DateTime.Now;
+        if (yy < now.Year || (yy == now.Year && mm < now.Month)) return (false, "This card has expired.", "", "");
+        if (!Regex.IsMatch((_payCvc ?? "").Trim(), @"^\d{3,4}$")) return (false, "CVC must be 3 or 4 digits.", "", "");
+        if (string.IsNullOrWhiteSpace(_payName)) return (false, "Enter the name on the card.", "", "");
+        return (true, "", digits.Substring(digits.Length - 4), CardBrand(digits));
+    }
+
+    private void ShowGoSoPay()
+    {
+        SetPage("GoSo Pay", "GoSo Pay - GoOS store wallet, top-ups, premium purchases and receipts (safe test mode)");
+        var head = new Border { Background = new LinearGradientBrush((Color)ColorConverter.ConvertFromString("#2563EB"), (Color)ColorConverter.ConvertFromString("#7C3AED"), 45), CornerRadius = new CornerRadius(14), Padding = new Thickness(20, 16, 20, 16), Margin = new Thickness(0, 0, 0, 12), MaxWidth = 1180, HorizontalAlignment = HorizontalAlignment.Left };
+        var hg = new Grid();
+        hg.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        hg.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        var hsp = new StackPanel();
+        hsp.Children.Add(new TextBlock { Text = "GoSo Wallet", Foreground = Brush("#DBEAFE"), FontSize = 13, FontWeight = FontWeights.SemiBold });
+        hsp.Children.Add(new TextBlock { Text = "$" + _extras.WalletBalance.ToString("0.00"), Foreground = Brushes.White, FontSize = 34, FontWeight = FontWeights.Bold });
+        hsp.Children.Add(new TextBlock { Text = "GoSo Credits  -  " + _extras.OwnedPremium.Count + " premium purchase(s)  -  test mode (no real money is charged)", Foreground = Brush("#E0E7FF"), FontSize = 12 });
+        Grid.SetColumn(hsp, 0); hg.Children.Add(hsp);
+        var badge = new Border { Background = Brush("#33000000"), CornerRadius = new CornerRadius(10), Padding = new Thickness(12, 8, 12, 8), VerticalAlignment = VerticalAlignment.Center };
+        badge.Child = new TextBlock { Text = "💳  GoSo Pay", Foreground = Brushes.White, FontSize = 15, FontWeight = FontWeights.SemiBold };
+        Grid.SetColumn(badge, 1); hg.Children.Add(badge);
+        head.Child = hg;
+        ContentPanel.Children.Add(head);
+
+        var note = new TextBlock { Text = "Add funds with the card form below, then buy premium titles. Payments are processed by GoSo Pay in test mode on this console - every card is validated (Luhn, expiry, CVC) and only the last 4 digits are ever stored.", Foreground = Brush("#67E8F9"), FontSize = 12.5, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 10) };
+        ContentPanel.Children.Add(note);
+
+        // ---- card form ----
+        var card = new Border { Background = Brush("#141D42"), CornerRadius = new CornerRadius(12), Padding = new Thickness(18), Margin = new Thickness(0, 0, 0, 12), MaxWidth = 1180, HorizontalAlignment = HorizontalAlignment.Left, BorderBrush = Brush("#334175"), BorderThickness = new Thickness(1) };
+        var csp = new StackPanel();
+        csp.Children.Add(new TextBlock { Text = "💳  Card details", Foreground = Brush("#EEF2FF"), FontSize = 18, FontWeight = FontWeights.Bold, Margin = new Thickness(0, 0, 0, 8) });
+        var form = new WrapPanel();
+        TextBox Field(string label, string value, double width, Action<string> set)
+        {
+            var sp = new StackPanel { Margin = new Thickness(0, 0, 12, 8) };
+            sp.Children.Add(new TextBlock { Text = label, Foreground = Brush("#A9B6E6"), FontSize = 12, Margin = new Thickness(0, 0, 0, 3) });
+            var tb = new TextBox { Width = width, Text = value, FontSize = 14 };
+            tb.TextChanged += (_, _) => set(tb.Text);
+            sp.Children.Add(tb);
+            form.Children.Add(sp);
+            return tb;
+        }
+        Field("Name on card", _payName, 220, v => _payName = v);
+        Field("Card number (try 4242 4242 4242 4242)", _payNo, 290, v => _payNo = v);
+        Field("Expiry MM/YY", _payExp, 100, v => _payExp = v);
+        Field("CVC", _payCvc, 80, v => _payCvc = v);
+        csp.Children.Add(form);
+        var payRow = new WrapPanel();
+        void TopUp(double amount)
+        {
+            var v = ValidateCard();
+            if (!v.Ok) { PlaySnd(GoSound.Error); MessageBox.Show(v.Message, "GoSo Pay"); return; }
+            _extras.WalletBalance += amount;
+            _extras.WalletHistory.Insert(0, new WalletTx { Id = "TX" + DateTime.Now.Ticks, Description = "Wallet top-up", Amount = amount, Date = DateTime.Now.ToString("yyyy-MM-dd HH:mm"), Kind = "topup", Method = v.Brand + " •••• " + v.Last4 });
+            SaveExtras();
+            PlaySnd(GoSound.Purchase);
+            Notify("GoSo Pay", "$" + amount.ToString("0.00") + " added using " + v.Brand + " •••• " + v.Last4 + ". New balance: $" + _extras.WalletBalance.ToString("0.00"), "💳", null);
+            _payCvc = "";
+            ShowGoSoPay();
+        }
+        foreach (var amt in new[] { 10.0, 25.0, 50.0 })
+        {
+            var a = amt;
+            payRow.Children.Add(ActionButton("＋ Add $" + a.ToString("0"), (_, _) => TopUp(a), "#16A34A"));
+        }
+        payRow.Children.Add(ActionButton("🧪 Fill test card", (_, _) => { _payName = "Alex Console"; _payNo = "4242 4242 4242 4242"; _payExp = "12/29"; _payCvc = "123"; ShowGoSoPay(); }, "#64748B"));
+        csp.Children.Add(payRow);
+        card.Child = csp;
+        ContentPanel.Children.Add(card);
+
+        // ---- premium store ----
+        AddSection("Premium Store");
+        var grid = new WrapPanel();
+        foreach (var item in PremiumStore.Items)
+        {
+            var it = item;
+            bool owned = _extras.OwnedPremium.Contains(it.Id);
+            var pc = new Border { Width = 360, Background = Brush("#141D42"), CornerRadius = new CornerRadius(12), Padding = new Thickness(14), Margin = new Thickness(0, 0, 12, 12), BorderBrush = owned ? Brush("#22C55E") : Brush("#334175"), BorderThickness = new Thickness(1) };
+            var sp = new StackPanel();
+            var top = new StackPanel { Orientation = Orientation.Horizontal };
+            top.Children.Add(new Border { Width = 44, Height = 44, CornerRadius = new CornerRadius(11), Background = new LinearGradientBrush((Color)ColorConverter.ConvertFromString("#38BDF8"), (Color)ColorConverter.ConvertFromString("#7C3AED"), 45), Child = new TextBlock { Text = it.Icon, FontFamily = new FontFamily("Segoe UI Emoji"), FontSize = 20, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center } });
+            var tsp = new StackPanel { Margin = new Thickness(10, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
+            tsp.Children.Add(new TextBlock { Text = it.Name, Foreground = Brush("#EEF2FF"), FontSize = 15, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap, MaxWidth = 260 });
+            tsp.Children.Add(new TextBlock { Text = "$" + it.Price.ToString("0.00") + " GoSo Credits", Foreground = Brush("#FDE68A"), FontSize = 12.5 });
+            top.Children.Add(tsp);
+            sp.Children.Add(top);
+            sp.Children.Add(new TextBlock { Text = it.Desc, Foreground = Brush("#B4C0F0"), FontSize = 12.5, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 8) });
+            if (owned)
+                sp.Children.Add(new TextBlock { Text = "✔ Owned - receipt in your wallet history", Foreground = Brush("#4ADE80"), FontSize = 13, FontWeight = FontWeights.SemiBold });
+            else
+            {
+                var buy = ActionButton("💳 Buy now  -  $" + it.Price.ToString("0.00"), (_, _) =>
+                {
+                    if (_extras.WalletBalance < it.Price)
+                    {
+                        PlaySnd(GoSound.Error);
+                        MessageBox.Show("Not enough GoSo Credits. Add funds with the card form above (you need $" + (it.Price - _extras.WalletBalance).ToString("0.00") + " more).", "GoSo Pay");
+                        return;
+                    }
+                    _extras.WalletBalance -= it.Price;
+                    _extras.OwnedPremium.Add(it.Id);
+                    _extras.WalletHistory.Insert(0, new WalletTx { Id = "TX" + DateTime.Now.Ticks, Description = "Purchase: " + it.Name, Amount = -it.Price, Date = DateTime.Now.ToString("yyyy-MM-dd HH:mm"), Kind = "debit", Method = "GoSo Wallet" });
+                    SaveExtras();
+                    PlaySnd(GoSound.Purchase);
+                    Notify("Purchase complete", it.Name + " added to your GoSo account. Balance: $" + _extras.WalletBalance.ToString("0.00"), "🧾", null);
+                    ShowGoSoPay();
+                }, "#5566F0");
+                sp.Children.Add(buy);
+            }
+            pc.Child = sp;
+            grid.Children.Add(pc);
+        }
+        ContentPanel.Children.Add(grid);
+
+        // ---- receipts ----
+        AddSection("Transactions");
+        if (_extras.WalletHistory.Count == 0)
+            ContentPanel.Children.Add(new TextBlock { Text = "No transactions yet. Add funds or buy a premium title above.", Foreground = Brush("#9AA6D4"), FontSize = 13.5 });
+        foreach (var tx in _extras.WalletHistory.Take(15))
+        {
+            var row = new Border { Background = Brush("#0F1735"), CornerRadius = new CornerRadius(8), Padding = new Thickness(12, 8, 12, 8), Margin = new Thickness(0, 0, 0, 6), MaxWidth = 1180, HorizontalAlignment = HorizontalAlignment.Left };
+            var rg = new Grid();
+            rg.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            rg.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            var info = new StackPanel();
+            info.Children.Add(new TextBlock { Text = tx.Description + "   -   " + tx.Method, Foreground = Brush("#EEF2FF"), FontSize = 13.5 });
+            info.Children.Add(new TextBlock { Text = tx.Date + "   -   " + tx.Id, Foreground = Brush("#8A97C8"), FontSize = 11.5 });
+            rg.Children.Add(info);
+            var amt = new TextBlock { Text = (tx.Amount >= 0 ? "+" : "-") + "$" + Math.Abs(tx.Amount).ToString("0.00"), Foreground = Brush(tx.Amount >= 0 ? "#4ADE80" : "#FCA5A5"), FontSize = 14, FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(12, 0, 0, 0) };
+            Grid.SetColumn(amt, 1); rg.Children.Add(amt);
+            row.Child = rg;
+            ContentPanel.Children.Add(row);
+        }
+    }
+
+    // ===================== GoOS Installer Assistant =====================
+    private static void CopyDir(string src, string dst)
+    {
+        if (!Directory.Exists(src)) return;
+        Directory.CreateDirectory(dst);
+        foreach (var f in Directory.GetFiles(src))
+        {
+            try { File.Copy(f, Path.Combine(dst, Path.GetFileName(f)), true); } catch { }
+        }
+        foreach (var d in Directory.GetDirectories(src))
+        {
+            var name = Path.GetFileName(d);
+            if (name.Equals("bin", StringComparison.OrdinalIgnoreCase) || name.Equals("obj", StringComparison.OrdinalIgnoreCase) || name.Equals("publish", StringComparison.OrdinalIgnoreCase)) continue;
+            CopyDir(d, Path.Combine(dst, name));
+        }
+    }
+
+    private string? FindWorkspaceRoot()
+    {
+        try
+        {
+            var cur = new DirectoryInfo(_root);
+            for (int i = 0; i < 7 && cur != null; i++)
+            {
+                if (Directory.Exists(Path.Combine(cur.FullName, "devkits")) && File.Exists(Path.Combine(cur.FullName, "README-GoOS.txt"))) return cur.FullName;
+                cur = cur.Parent;
+            }
+            if (Directory.Exists(Path.Combine(_root, "devkits"))) return _root;
+        }
+        catch { }
+        return null;
+    }
+
+    private (int Copied, int Failed) CopyPayload(string targetRoot, bool includeDataSkeleton = true)
+    {
+        int copied = 0, failed = 0;
+        Directory.CreateDirectory(targetRoot);
+        foreach (var f in new[] { "GoOS.exe", "GoOS-Watch.exe", "README-GoOS.txt", "START-GOOS.bat", "autorun.inf", "Install-AutoStart.ps1", "Remove-AutoStart.ps1" })
+        {
+            var src = Path.Combine(_root, f);
+            if (!File.Exists(src)) continue;
+            try { File.Copy(src, Path.Combine(targetRoot, f), true); copied++; } catch { failed++; }
+        }
+        foreach (var dir in new[] { "devkits", "drivers" })
+        {
+            var src = Path.Combine(_root, dir);
+            if (!Directory.Exists(src))
+            {
+                var ws = FindWorkspaceRoot();
+                if (ws != null) src = Path.Combine(ws, dir);
+            }
+            if (Directory.Exists(src))
+            {
+                try { CopyDir(src, Path.Combine(targetRoot, dir)); copied++; } catch { failed++; }
+            }
+        }
+        if (includeDataSkeleton)
+        {
+            foreach (var d in new[] { "data", "games", "tracker" })
+                try { Directory.CreateDirectory(Path.Combine(targetRoot, d)); } catch { failed++; }
+        }
+        return (copied, failed);
+    }
+
+    private void InstallToDrive(string root)
+    {
+        try
+        {
+            var (copied, failed) = CopyPayload(root);
+            Notify("GoOS installed", "GoOS " + AppVersion + " copied to " + root + " (" + copied + " items). Plug in the drive and run GoOS.exe or START-GOOS.bat.", "🎮", GoSound.Purchase);
+            MessageBox.Show("GoOS " + AppVersion + " is ready on " + root + "\n\nCopied: " + copied + " items" + (failed > 0 ? " (" + failed + " skipped)" : "") + "\n\nStart it from the drive with GoOS.exe (portable, no boot needed).", "GoOS Installer Assistant");
+            ShowInstaller();
+        }
+        catch (Exception ex) { MessageBox.Show("Install failed: " + ex.Message, "GoOS Installer Assistant"); }
+    }
+
+    private void CreateShortcut(string lnkPath, string target, string args, string description)
+    {
+        try
+        {
+            var shellType = Type.GetTypeFromProgID("WScript.Shell");
+            if (shellType == null) return;
+            var shell = Activator.CreateInstance(shellType);
+            if (shell == null) return;
+            var lnk = shellType.InvokeMember("CreateShortcut", BindingFlags.InvokeMethod, null, shell, new object[] { lnkPath });
+            if (lnk == null) return;
+            var t = lnk.GetType();
+            t.InvokeMember("TargetPath", BindingFlags.SetProperty, null, lnk, new object[] { target });
+            t.InvokeMember("Arguments", BindingFlags.SetProperty, null, lnk, new object[] { args ?? "" });
+            t.InvokeMember("WorkingDirectory", BindingFlags.SetProperty, null, lnk, new object[] { Path.GetDirectoryName(target) ?? _root });
+            t.InvokeMember("Description", BindingFlags.SetProperty, null, lnk, new object[] { description ?? "GoOS Gaming Console" });
+            t.InvokeMember("IconLocation", BindingFlags.SetProperty, null, lnk, new object[] { target + ",0" });
+            t.InvokeMember("Save", BindingFlags.InvokeMethod, null, lnk, null);
+        }
+        catch { }
+    }
+
+    private void InstallDesktopMode()
+    {
+        try
+        {
+            var dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "GoOS");
+            Directory.CreateDirectory(dir);
+            foreach (var f in new[] { "GoOS.exe", "GoOS-Watch.exe", "README-GoOS.txt" })
+            {
+                var src = Path.Combine(_root, f);
+                if (File.Exists(src) && !src.Equals(Path.Combine(dir, f), StringComparison.OrdinalIgnoreCase)) File.Copy(src, Path.Combine(dir, f), true);
+            }
+            var exe = Path.Combine(dir, "GoOS.exe");
+            var desktop = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
+            var startMenu = Environment.GetFolderPath(Environment.SpecialFolder.Programs);
+            CreateShortcut(Path.Combine(desktop, "GoOS.lnk"), exe, "", "GoOS Gaming Console");
+            CreateShortcut(Path.Combine(startMenu, "GoOS.lnk"), exe, "", "GoOS Gaming Console");
+            try
+            {
+                using var key = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run", true);
+                key?.SetValue("GoOSConsole", "\"" + exe + "\"");
+            }
+            catch { }
+            RegisterGoosFileTypes(exe);
+            PlaySnd(GoSound.Purchase);
+            Notify("GoOS Desktop Mode installed", "Installed to " + dir + " with Desktop and Start Menu shortcuts, autostart and .gox/.gos file types.", "💻", null);
+            MessageBox.Show("GoOS " + AppVersion + " is installed in Desktop Mode:\n\n" + dir + "\n\n+ Desktop shortcut\n+ Start Menu shortcut\n+ Starts with Windows\n+ .gox / .gos files open with GoOS", "GoOS Installer Assistant");
+            ShowInstaller();
+        }
+        catch (Exception ex) { MessageBox.Show("Desktop install failed: " + ex.Message, "GoOS Installer Assistant"); }
+    }
+
+    private void UninstallDesktopMode()
+    {
+        try
+        {
+            try { using var key = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run", true); key?.DeleteValue("GoOSConsole", false); } catch { }
+            foreach (var lnk in new[] { Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "GoOS.lnk"), Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "GoOS.lnk") })
+                try { if (File.Exists(lnk)) File.Delete(lnk); } catch { }
+            Notify("GoOS Desktop Mode removed", "Shortcuts and autostart were removed. Your data folder is kept.", "🗑", GoSound.Unlock);
+            ShowInstaller();
+        }
+        catch { }
+    }
+
+    private void RegisterGoosFileTypes(string exePath)
+    {
+        try
+        {
+            foreach (var (ext, progId, desc) in new[] { (".gox", "GoOS.GoxPackage", "GoOS App Package"), (".gos", "GoOS.GosScript", "GoOS Script"), (".goapp", "GoOS.GoxPackage", "GoOS App Package") })
+            {
+                using (var k = Registry.CurrentUser.CreateSubKey(@"Software\Classes\" + ext)) k?.SetValue("", progId);
+                using (var k = Registry.CurrentUser.CreateSubKey(@"Software\Classes\" + progId)) k?.SetValue("", desc);
+                using (var k = Registry.CurrentUser.CreateSubKey(@"Software\Classes\" + progId + @"\DefaultIcon")) k?.SetValue("", exePath + ",0");
+                using (var k = Registry.CurrentUser.CreateSubKey(@"Software\Classes\" + progId + @"\shell\open\command")) k?.SetValue("", "\"" + exePath + "\" \"%1\"");
+            }
+        }
+        catch { }
+    }
+
+    private async void CreateIsoFromUi()
+    {
+        var dlg = new SaveFileDialog { Title = "Create GoOS ISO image", Filter = "Disc image (*.iso)|*.iso", FileName = "GoOS-" + AppVersion + ".iso", InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) };
+        if (dlg.ShowDialog() != true) return;
+        var outPath = dlg.FileName;
+        Notify("Creating GoOS ISO", "Building " + Path.GetFileName(outPath) + " - this takes a few seconds...", "💿", GoSound.Toggle);
+        try
+        {
+            var ws = FindWorkspaceRoot();
+            await Task.Run(() => IsoBuilder.Build(outPath, _root, ws, "GOOS_" + AppVersion.Replace('.', '_')));
+            PlaySnd(GoSound.Purchase);
+            Notify("GoOS ISO created", Path.GetFileName(outPath) + " (" + Sys.FmtSize(new FileInfo(outPath).Length) + ") is ready. Mount it or share it!", "💿", null);
+            MessageBox.Show("GoOS ISO image created:\n\n" + outPath + "\n\n" + Sys.FmtSize(new FileInfo(outPath).Length) + "\n\nDouble-click the .iso in Windows to mount it, then run GoOS.exe. The ISO edition skips the setup wizard and starts straight on the dashboard.", "GoOS Installer Assistant");
+        }
+        catch (Exception ex)
+        {
+            PlaySnd(GoSound.Error);
+            MessageBox.Show("Could not create ISO: " + ex.Message, "GoOS Installer Assistant");
+        }
+    }
+
+    private void ShowInstaller()
+    {
+        SetPage("GoOS Installer Assistant", "Install GoOS to a USB drive, install Desktop Mode, create an ISO or register GoOS apps");
+        ContentPanel.Children.Add(new TextBlock { Text = "GoOS " + AppVersion + " Installer Assistant  -  portable USB (no boot needed), Desktop Mode, ISO image, file types and drivers.", Foreground = Brush("#67E8F9"), FontSize = 13, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(2, 0, 0, 12) });
+
+        // ---- USB drives ----
+        var usbCard = ConnCard("Install to a USB drive (portable GoOS)", "🔌", out var ub);
+        var drives = DeviceExtras.GetRemovableDrives();
+        if (drives.Count == 0)
+            ub.Children.Add(new TextBlock { Text = "No removable USB drive detected. Plug in a USB flash drive and press Refresh. GoOS copies itself, the dev kit, drivers notes and a data skeleton - no formatting is needed.", Foreground = Brush("#B4C0F0"), FontSize = 13.5, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 8) });
+        foreach (var d in drives)
+        {
+            var row = new Grid { Margin = new Thickness(0, 0, 0, 6) };
+            row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            var sp = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+            sp.Children.Add(new TextBlock { Text = "💾 " + (string.IsNullOrEmpty(d.Label) ? "USB Drive" : d.Label) + "  (" + d.Letter + ")", Foreground = Brush("#EEF2FF"), FontSize = 15, FontWeight = FontWeights.SemiBold });
+            sp.Children.Add(new TextBlock { Text = d.FreeGb + " GB free of " + d.TotalGb + " GB", Foreground = Brush("#9AA6D4"), FontSize = 12 });
+            row.Children.Add(sp);
+            var driveRoot = d.Letter + "\\";
+            var btn = ActionButton("⬇ Install GoOS here", (_, _) => InstallToDrive(driveRoot), "#16A34A");
+            btn.Margin = new Thickness(8, 0, 0, 0);
+            Grid.SetColumn(btn, 1); row.Children.Add(btn);
+            ub.Children.Add(row);
+        }
+        var ur = new WrapPanel { Margin = new Thickness(0, 4, 0, 0) };
+        ur.Children.Add(ActionButton("🔄 Refresh drives", (_, _) => ShowInstaller(), "#5566F0"));
+        ur.Children.Add(ActionButton("🗂 Open GoOS folder", (_, _) => Sys.Open(_root)));
+        ub.Children.Add(ur);
+        ContentPanel.Children.Add(usbCard);
+
+        // ---- Desktop mode ----
+        var deskCard = ConnCard("Desktop Mode (install on this PC)", "💻", out var db);
+        db.Children.Add(new TextBlock { Text = "Installs GoOS to %LOCALAPPDATA%\\GoOS with Desktop and Start Menu shortcuts, starts it with Windows, registers .gox / .gos GoOS files and opens them with GoOS.", Foreground = Brush("#B4C0F0"), FontSize = 13.5, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 8) });
+        var dr = new WrapPanel();
+        dr.Children.Add(ActionButton("⬇ Install GoOS on this PC", (_, _) => InstallDesktopMode(), "#16A34A"));
+        dr.Children.Add(ActionButton("🔗 Repair shortcuts & file types", (_, _) => { RegisterGoosFileTypes(Process.GetCurrentProcess().MainModule?.FileName ?? Path.Combine(_root, "GoOS.exe")); Notify("GoOS file types", ".gox, .gos and .goapp now open with GoOS.", "🔗"); MessageBox.Show("Registered .gox, .gos and .goapp so double-clicking a GoOS app opens it in GoOS.", "GoOS Installer Assistant"); }, "#5566F0"));
+        dr.Children.Add(ActionButton("🗑 Remove Desktop Mode", (_, _) => UninstallDesktopMode(), "#7F1D4D"));
+        db.Children.Add(dr);
+        ContentPanel.Children.Add(deskCard);
+
+        // ---- ISO ----
+        var isoCard = ConnCard("Disc image (.iso)", "💿", out var ib);
+        ib.Children.Add(new TextBlock { Text = "Create a GoOS ISO with the same portable console as GoOS.exe (plus dev kit, drivers notes and ISO mode: setup/guide screens skipped so it opens straight to the dashboard). Mount it in Windows or share it.", Foreground = Brush("#B4C0F0"), FontSize = 13.5, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 8) });
+        var ir = new WrapPanel();
+        ir.Children.Add(ActionButton("💿 Create GoOS ISO image...", (_, _) => CreateIsoFromUi(), "#5566F0"));
+        ir.Children.Add(ActionButton("🌐 Download ISO from GitHub", (_, _) => Sys.Open("https://github.com/GoSo-Softweres-Real/goos-website/releases/latest"), "#7C3AED"));
+        ib.Children.Add(ir);
+        ContentPanel.Children.Add(isoCard);
+
+        // ---- file types ----
+        var ftCard = ConnCard("GoOS file formats & SDK", "📦", out var fb);
+        fb.Children.Add(new TextBlock { Text = "GoOS Executable Package  .gox  -  ZIP with manifest.json (id, name, version, entry, icon) + HTML/CSS/JS files.\nGoOS Script  .gos  -  single-file HTML/JS app.\nGoOS App folder  .goapp  -  same as .gox (alias).\nInstalled apps live in data\\apps and appear in the launcher, Library and tabs.", Foreground = Brush("#B4C0F0"), FontSize = 13.5, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 8) });
+        var fr = new WrapPanel();
+        fr.Children.Add(ActionButton("📂 Open .gox / .gos app...", (_, _) => OpenGoxDialog(), "#5566F0"));
+        fr.Children.Add(ActionButton("📦 Pack .gox folder...", (_, _) => PackGoxDialog(), "#7C3AED"));
+        fr.Children.Add(ActionButton("✨ New GoOS SDK project...", (_, _) => CreateGoxTemplateDialog(), "#0E7490"));
+        fb.Children.Add(fr);
+        ContentPanel.Children.Add(ftCard);
+    }
+
+    // ===================== Devices, Drivers & Printers =====================
+    private void ShowDevices()
+    {
+        SetPage("Devices, Drivers & Printers", "Printers, USB, HDMI / displays, Bluetooth and driver support");
+        ContentPanel.Children.Add(new TextBlock { Text = "GoOS devices - live info from Windows. Use Scan for hardware changes after plugging in new hardware; driver packages can also be placed in the drivers folder next to GoOS.exe.", Foreground = Brush("#67E8F9"), FontSize = 13, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(2, 0, 0, 10) });
+
+        if (_devicesLoading == 0)
+        {
+            _devicesLoading = 1;
+            _ = Dispatcher.BeginInvoke(new Action(async () =>
+            {
+                try
+                {
+                    var t1 = Task.Run(() => DeviceExtras.GetPrinters());
+                    var t2 = Task.Run(() => DeviceExtras.GetUsbDevices());
+                    var t3 = Task.Run(() => DeviceExtras.GetDisplays());
+                    var t4 = Task.Run(() => DeviceExtras.GetProblemDevices());
+                    await Task.WhenAll(t1, t2, t3, t4);
+                    _printers = t1.Result; _usbDevices = t2.Result; _gpus = t3.Result; _problemDevices = t4.Result;
+                    _devicesLoading = 2;
+                    if (_currentPage == "Devices, Drivers & Printers") ShowDevices();
+                }
+                catch { _devicesLoading = 2; }
+            }), DispatcherPriority.Background);
+        }
+
+        // ---- Printers ----
+        var pCard = ConnCard("Printers", "🖨", out var pb);
+        if (_devicesLoading == 1) pb.Children.Add(new TextBlock { Text = "Loading printers...", Foreground = Brush("#9AA6D4") });
+        else if (_printers.Count == 0) pb.Children.Add(new TextBlock { Text = "No printers installed. Connect a USB / network printer, install its driver, then open Printers & scanners.", Foreground = Brush("#B4C0F0"), TextWrapping = TextWrapping.Wrap });
+        else
+        {
+            foreach (var p in _printers.Take(8))
+                pb.Children.Add(new TextBlock { Text = "🖨 " + p.Name + (p.Default ? "   ✔ default" : "") + "   -   " + p.Driver + "   -   " + p.Status, Foreground = Brush("#EEF2FF"), FontSize = 14, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2, 0, 2) });
+        }
+        var pr = new WrapPanel { Margin = new Thickness(0, 8, 0, 0) };
+        pr.Children.Add(ActionButton("🖨 Print test page", (_, _) => { var r = DeviceExtras.PrintTestPage(); Notify("Printer", r, "🖨"); MessageBox.Show(r, "GoOS Printers"); }, "#16A34A"));
+        pr.Children.Add(ActionButton("➕ Add printer / Printers & scanners", (_, _) => Sys.Open("ms-settings:printers"), "#5566F0"));
+        pr.Children.Add(ActionButton("🔄 Refresh devices", (_, _) => { _devicesLoading = 0; ShowDevices(); }, "#5566F0"));
+        pb.Children.Add(pr);
+        ContentPanel.Children.Add(pCard);
+
+        // ---- USB & HDMI ----
+        var uCard = ConnCard("USB & HDMI (displays)", "🔌", out var ub);
+        ub.Children.Add(new TextBlock { Text = "Displays detected: " + DisplayExtras.MonitorCount() + (string.IsNullOrEmpty(string.Join("", _gpus.Select(g => g.Name))) ? "" : "\n" + string.Join("\n", _gpus.Select(g => "🖥 " + g.Name + (g.Width > 0 ? "  -  " + g.Width + "x" + g.Height : "")))), Foreground = Brush("#EEF2FF"), FontSize = 14, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 8) });
+        var dr = new WrapPanel();
+        foreach (var (label, mode) in new[] { ("🖥 Extend (HDMI)", "extend"), ("🖥 Duplicate", "duplicate"), ("🖥 Second screen only", "second"), ("🖥 PC screen only", "internal") })
+        {
+            var m = mode;
+            dr.Children.Add(ActionButton(label, (_, _) => { var (ok, msg) = DeviceExtras.SwitchDisplay(m); Notify("Display", msg, "🖥", ok ? GoSound.Toggle : GoSound.Error); }, "#5566F0"));
+        }
+        dr.Children.Add(ActionButton("🪟 Display settings", (_, _) => Sys.Open("ms-settings:display")));
+        ub.Children.Add(dr);
+        if (_usbDevices.Count > 0)
+        {
+            ub.Children.Add(new TextBlock { Text = "USB devices (" + _usbDevices.Count + " present):  " + string.Join(", ", _usbDevices.Take(10).Select(u => u.Name)), Foreground = Brush("#B4C0F0"), FontSize = 12.5, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 0) });
+        }
+        var rem = DeviceExtras.GetRemovableDrives();
+        var remRow = new WrapPanel { Margin = new Thickness(0, 6, 0, 0) };
+        foreach (var d0 in rem)
+        {
+            var root = d0.Letter + "\\";
+            remRow.Children.Add(ActionButton("📂 Open USB " + d0.Letter, (_, _) => Sys.Open(root), "#0E7490"));
+        }
+        if (remRow.Children.Count > 0) ub.Children.Add(remRow);
+        ContentPanel.Children.Add(uCard);
+
+        // ---- Drivers ----
+        var dCard = ConnCard("Drivers support", "🧩", out var db);
+        if (_devicesLoading == 1) db.Children.Add(new TextBlock { Text = "Scanning devices...", Foreground = Brush("#9AA6D4") });
+        else if (_problemDevices.Count == 0) db.Children.Add(new TextBlock { Text = "✔ No devices with missing or broken drivers were detected.", Foreground = Brush("#4ADE80"), FontSize = 14.5, FontWeight = FontWeights.SemiBold });
+        else
+        {
+            db.Children.Add(new TextBlock { Text = "Devices needing attention (" + _problemDevices.Count + "):", Foreground = Brush("#FCA5A5"), FontSize = 14, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 4) });
+            foreach (var p in _problemDevices.Take(12))
+                db.Children.Add(new TextBlock { Text = "⚠ " + p.Name + (p.Class.Length > 0 ? "   (" + p.Class + ")" : ""), Foreground = Brush("#EEF2FF"), FontSize = 13.5, TextWrapping = TextWrapping.Wrap });
+        }
+        var drvRow = new WrapPanel { Margin = new Thickness(0, 8, 0, 0) };
+        drvRow.Children.Add(ActionButton("🔍 Scan for hardware changes", (_, _) => { DeviceExtras.ScanHardware(); Notify("Drivers", "Hardware scan started (pnputil /scan-devices).", "🔍"); _devicesLoading = 0; ShowDevices(); }, "#16A34A"));
+        drvRow.Children.Add(ActionButton("🪟 Device Manager", (_, _) => Sys.Open("devmgmt.msc")));
+        drvRow.Children.Add(ActionButton("⬆ Optional driver updates", (_, _) => Sys.Open("ms-settings:windowsupdate-optionalupdates")));
+        drvRow.Children.Add(ActionButton("🖨 Windows Update", (_, _) => Sys.Open("ms-settings:windowsupdate")));
+        db.Children.Add(drvRow);
+        db.Children.Add(new TextBlock { Text = "Offline drivers: put the vendor .inf files in the drivers folder next to GoOS.exe (included in the ISO), right-click the .inf -> Install. GoOS needs administrator rights to install drivers.", Foreground = Brush("#9AA6D4"), FontSize = 12, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 0) });
+        ContentPanel.Children.Add(dCard);
+    }
+
+    // ===================== Windows apps & games =====================
+    private void ShowWindowsApps()
+    {
+        SetPage("Windows Apps & Games", "Launch the Windows 10/11 apps and games installed on this PC from GoOS");
+        var head = new WrapPanel { Margin = new Thickness(0, 0, 0, 10) };
+        head.Children.Add(ActionButton("🪟 Microsoft Store", (_, _) => Sys.Open("ms-windows-store:"), "#5566F0"));
+        head.Children.Add(ActionButton("⚙ Windows Settings", (_, _) => Sys.Open("ms-settings:")));
+        head.Children.Add(ActionButton("🌐 Windows Update", (_, _) => Sys.Open("ms-settings:windowsupdate")));
+        head.Children.Add(ActionButton("🔄 Refresh list", (_, _) => { _winApps = null; ShowWindowsApps(); }));
+        ContentPanel.Children.Add(head);
+        if (_winApps == null)
+        {
+            ContentPanel.Children.Add(new TextBlock { Text = "Scanning Start Menu shortcuts...", Foreground = Brush("#9AA6D4"), FontSize = 14 });
+            _ = Dispatcher.BeginInvoke(new Action(async () =>
+            {
+                try
+                {
+                    _winApps = await Task.Run(() => DeviceExtras.GetWindowsApps(240));
+                    if (_currentPage == "Windows Apps & Games") ShowWindowsApps();
+                }
+                catch { _winApps = new List<WindowsAppInfo>(); }
+            }), DispatcherPriority.Background);
+            return;
+        }
+        ContentPanel.Children.Add(new TextBlock { Text = _winApps.Count + " Windows apps and games found in the Start Menu. Click any tile to launch it - Windows titles run alongside GoOS and appear in the Esc Guide window switcher.", Foreground = Brush("#67E8F9"), FontSize = 13, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(2, 0, 0, 10) });
+        if (_winApps.Count == 0)
+        {
+            ContentPanel.Children.Add(new TextBlock { Text = "No Start Menu shortcuts were found.", Foreground = Brush("#9AA6D4") });
+            return;
+        }
+        var grid = TileGrid();
+        var colors = new[] { "#1D4ED8", "#6D28D9", "#0E7490", "#BE185D", "#4338CA", "#0F766E", "#7C3AED", "#B45309" };
+        int i = 0;
+        foreach (var app in _winApps)
+        {
+            var a = app;
+            grid.Children.Add(Tile(a.Name, a.Folder, colors[i++ % colors.Length], () =>
+            {
+                DeviceExtras.LaunchWindowsApp(a);
+                Notify("Windows app", "Launching " + a.Name + "...", "🪟", null);
+            }, 224, 108, "🪟", 16));
+        }
+        ContentPanel.Children.Add(grid);
+    }
+
+    // ===================== Android apps & games =====================
+    private void ShowAndroidApps()
+    {
+        SetPage("Android Apps & Games", "Run Android apps and games on GoOS through your Android runtime, emulator or the GoDroid Connect APK");
+        if (_androidInfo == null && _androidLoading == 0)
+        {
+            _androidLoading = 1;
+            _ = Dispatcher.BeginInvoke(new Action(async () =>
+            {
+                try { _androidInfo = await Task.Run(() => AndroidExtras.Detect()); }
+                catch { _androidInfo = new AndroidSupportInfo { Summary = "Android detection failed" }; }
+                _androidLoading = 2;
+                if (_currentPage == "Android Apps & Games") ShowAndroidApps();
+            }), DispatcherPriority.Background);
+        }
+        var info = _androidInfo;
+        var card = ConnCard("Android runtime", "🤖", out var b);
+        b.Children.Add(new TextBlock { Text = (info == null ? "Detecting Android support..." : info.Summary), Foreground = Brush("#EEF2FF"), FontSize = 15, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 6) });
+        if (info != null)
+        {
+            b.Children.Add(new TextBlock { Text = "ADB: " + (info.AdbPath.Length > 0 ? info.AdbPath : "not found") + "\nWindows Subsystem for Android: " + (info.HasWsa ? "installed" : "not detected") + "\nEmulators: " + (info.Emulators.Count > 0 ? string.Join(", ", info.Emulators.Select(e => e.Name)) : "none detected"), Foreground = Brush("#B4C0F0"), FontSize = 13, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 8) });
+        }
+        var row = new WrapPanel();
+        row.Children.Add(ActionButton("📦 Install APK from file...", (_, _) =>
+        {
+            var dlg = new OpenFileDialog { Title = "Choose an Android APK", Filter = "Android package (*.apk)|*.apk|All files|*.*" };
+            if (dlg.ShowDialog() != true) return;
+            var r = AndroidExtras.InstallApk(dlg.FileName, info ?? AndroidExtras.Detect());
+            Notify("Android", r.Message, "🤖", r.Ok ? GoSound.Purchase : GoSound.Error);
+            MessageBox.Show(r.Message, "GoOS Android");
+            ShowAndroidApps();
+        }, "#16A34A"));
+        row.Children.Add(ActionButton("📱 Get the GoDroid Connect APK", (_, _) => Sys.Open("https://github.com/GoSo-Softweres-Real/goos-website/releases/latest"), "#5566F0"));
+        row.Children.Add(ActionButton("🔄 Detect again", (_, _) => { _androidInfo = null; _androidLoading = 0; ShowAndroidApps(); }));
+        row.Children.Add(ActionButton("⚙ Android setup (Windows)", (_, _) => Sys.Open("ms-settings:appsfeatures")));
+        b.Children.Add(row);
+        b.Children.Add(new TextBlock { Text = "How it works: GoOS installs APKs with ADB when an Android runtime is available (Windows Subsystem for Android with developer ADB, Google Play Games on PC, BlueStacks, LDPlayer, Nox or MEmu) and otherwise hands the APK to the runtime registered in Windows. The GoDroid Connect APK lets Android phones connect to the GoOS Gaming Console over USB.", Foreground = Brush("#9AA6D4"), FontSize = 12.5, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 0) });
+        ContentPanel.Children.Add(card);
+        if (info != null && info.Emulators.Count > 0)
+        {
+            var eCard = ConnCard("Installed Android emulators", "🕹", out var eb);
+            foreach (var (name, exe) in info.Emulators)
+            {
+                var e = exe; var n = name;
+                var er = new WrapPanel { Margin = new Thickness(0, 0, 0, 4) };
+                er.Children.Add(ActionButton("▶ Launch " + n, (_, _) => { try { Process.Start(new ProcessStartInfo(e) { UseShellExecute = true }); } catch (Exception ex) { MessageBox.Show(ex.Message); } }, "#5566F0"));
+                eb.Children.Add(er);
+            }
+            ContentPanel.Children.Add(eCard);
+        }
+    }
+
+    // ===================== gox / gos app handling =====================
+    private string GoxAppsDir => Path.Combine(_dataDir, "apps");
+
+    private void EnsureGoxAppsInLibrary()
+    {
+        try
+        {
+            if (!Directory.Exists(GoxAppsDir)) return;
+            bool changed = false;
+            foreach (var dir in Directory.GetDirectories(GoxAppsDir))
+            {
+                var mf = Path.Combine(dir, "manifest.json");
+                if (!File.Exists(mf)) continue;
+                GoxManifest? m = null;
+                try { m = System.Text.Json.JsonSerializer.Deserialize<GoxManifest>(File.ReadAllText(mf), new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true }); } catch { }
+                if (m == null || string.IsNullOrWhiteSpace(m.Id)) continue;
+                var entry = Path.Combine(dir, (string.IsNullOrWhiteSpace(m.Entry) ? "index.html" : m.Entry).Replace('/', '\\'));
+                if (!File.Exists(entry)) continue;
+                if (_library.Any(g => g.CatalogId == "gox:" + m.Id))
+                {
+                    var existing = _library.First(g => g.CatalogId == "gox:" + m.Id);
+                    if (!File.Exists(existing.Path)) { existing.Path = entry; changed = true; }
+                    continue;
+                }
+                _library.Add(new GameItem { Name = m.Name, Path = entry, Kind = "GoOS App (.gox)", Description = string.IsNullOrEmpty(m.Description) ? "GoOS SDK app v" + m.Version : m.Description, CatalogId = "gox:" + m.Id, Icon = string.IsNullOrEmpty(m.Icon) ? "📦" : m.Icon, Order = _library.Count });
+                changed = true;
+            }
+            if (changed) SaveJson(_libraryFile, _library);
+        }
+        catch { }
+    }
+
+    private void OpenGoxFile(string path, string? displayName = null)
+    {
+        var (ok, msg, mf, entry) = GoxService.OpenAndExtract(path, GoxAppsDir, displayName ?? "");
+        if (!ok || mf == null || entry == null) { PlaySnd(GoSound.Error); MessageBox.Show(msg, "GoOS App Package"); return; }
+        EnsureGoxAppsInLibrary();
+        PlaySnd(GoSound.Purchase);
+        Notify("GoOS app installed", msg, "📦", null);
+        ShowFrame(entry, mf.Name);
+    }
+
+    private void OpenGoxDialog()
+    {
+        var dlg = new OpenFileDialog { Title = "Open a GoOS app package", Filter = "GoOS apps (*.gox;*.gos;*.goapp)|*.gox;*.gos;*.goapp|All files|*.*" };
+        if (dlg.ShowDialog() == true) OpenGoxFile(dlg.FileName);
+    }
+
+    private void PackGoxDialog()
+    {
+        var folder = new OpenFolderDialog { Title = "Choose the folder with manifest.json", Multiselect = false };
+        if (folder.ShowDialog() != true) return;
+        var save = new SaveFileDialog { Title = "Save GoOS package", Filter = "GoOS App Package (*.gox)|*.gox", FileName = Path.GetFileName(folder.FolderName.TrimEnd('\\')) + ".gox" };
+        if (save.ShowDialog() != true) return;
+        var (ok, msg, _) = GoxService.Pack(folder.FolderName, save.FileName);
+        PlaySnd(ok ? GoSound.Purchase : GoSound.Error);
+        Notify("GoOS SDK packager", msg, "📦", null);
+        MessageBox.Show(msg, "GoOS Dev Kit");
+    }
+
+    private void CreateGoxTemplateDialog()
+    {
+        var folder = new OpenFolderDialog { Title = "Where should the SDK project be created?", Multiselect = false };
+        if (folder.ShowDialog() != true) return;
+        var name = Prompt("New GoOS SDK project", "Project name (a .gox app/game):", "My GoOS Game");
+        if (string.IsNullOrWhiteSpace(name)) return;
+        var (ok, msg, dir) = GoxService.CreateTemplate(folder.FolderName, name.Trim());
+        PlaySnd(ok ? GoSound.Unlock : GoSound.Error);
+        Notify("GoOS SDK", msg, "🛠", null);
+        if (ok && dir != null) Sys.Open(dir);
+        MessageBox.Show(msg, "GoOS Dev Kit");
+    }
+
+    private void HandleExternalFile(string path)
+    {
+        try
+        {
+            if (string.IsNullOrWhiteSpace(path) || !File.Exists(path)) return;
+            var ext = Path.GetExtension(path).ToLowerInvariant();
+            if (ext == ".gox" || ext == ".gos" || ext == ".goapp") OpenGoxFile(path);
+            else if (ext == ".apk") { var r = AndroidExtras.InstallApk(path, AndroidExtras.Detect()); Notify("Android", r.Message, "🤖", r.Ok ? GoSound.Purchase : GoSound.Error); }
+        }
+        catch (Exception ex) { Notify("GoOS", "Could not open " + Path.GetFileName(path) + ": " + ex.Message, "⚠", GoSound.Error); }
+    }
+
+    // ===================== connectivity extras card (airplane mode, hotspot, rotation) =====================
+    private Border BuildNetworkExtrasCard()
+    {
+        var card = ConnCard("Airplane Mode, Mobile Hotspot & Rotation", "✈", out var b);
+        b.Children.Add(new TextBlock
+        {
+            Text = "Airplane mode: " + (_extras.AirplaneMode ? "ON (Wi-Fi and Bluetooth are off)" : "off") + "   -   Mobile hotspot: " + (_extras.HotspotOn ? "ON (GoOS-Hotspot)" : "off") + "   -   Screen rotation: " + _extras.Rotation + "°   -   Auto-rotate: " + (_extras.AutoRotate ? "on" : "off"),
+            Foreground = Brush("#DCE4FF"), FontSize = 14.5, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 10)
+        });
+        var row = new WrapPanel();
+        row.Children.Add(ActionButton(_extras.AirplaneMode ? "✈ Turn Airplane Mode Off" : "✈ Turn Airplane Mode On", async (_, _) => await ToggleAirplaneModeAsync(), _extras.AirplaneMode ? "#D97706" : "#5566F0"));
+        row.Children.Add(ActionButton(_extras.HotspotOn ? "📡 Stop Mobile Hotspot" : "📡 Start Mobile Hotspot", async (_, _) => await ToggleHotspotAsync(), _extras.HotspotOn ? "#0E7490" : "#5566F0"));
+        row.Children.Add(ActionButton("🔄 Rotate Screen 90°", (_, _) => RotateScreenNext(), "#5566F0"));
+        row.Children.Add(ActionButton(_extras.AutoRotate ? "🔁 Auto-rotate: On" : "🔁 Auto-rotate: Off", (_, _) => ToggleAutoRotate(), _extras.AutoRotate ? "#16A34A" : null));
+        b.Children.Add(row);
+        var row2 = new WrapPanel { Margin = new Thickness(0, 6, 0, 0) };
+        row2.Children.Add(ActionButton("📶 Reset rotation to 0°", (_, _) => { _extras.Rotation = 0; _extras.AutoRotate = false; SaveExtras(); var (ok, msg) = DisplayExtras.Rotate(0); Notify("Screen rotation", msg, "🔄", ok ? GoSound.Toggle : GoSound.Error); if (_currentPage == "Wi-Fi & Bluetooth") ShowConnectivity(); }));
+        row2.Children.Add(ActionButton("📱 Mobile data / Cellular settings", (_, _) => Sys.Open("ms-settings:network-cellular")));
+        b.Children.Add(row2);
+        b.Children.Add(new TextBlock { Text = "Airplane mode turns Wi-Fi and Bluetooth radios off/on together. Mobile hotspot uses the adapter's hosted network (falls back to Windows Mobile Hotspot settings). Rotation works on tablets, convertibles and drivers that support orientation changes. Turning radios on/off may need administrator rights.", Foreground = Brush("#9AA6D4"), FontSize = 12.5, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 0) });
+        return card;
+    }
+
+    private async Task ToggleAirplaneModeAsync()
+    {
+        bool enable = !_extras.AirplaneMode;
+        var msg = "";
+        await Task.Run(() =>
+        {
+            ConnectivityService.SetWifiAdapter(!enable);
+            ConnectivityService.SetBluetoothRadio(!enable);
+        });
+        _extras.AirplaneMode = enable;
+        SaveExtras();
+        await RefreshNetworkAsync();
+        msg = enable ? "Airplane mode is ON - Wi-Fi and Bluetooth were turned off." : "Airplane mode is OFF - Wi-Fi and Bluetooth were turned back on.";
+        PlaySnd(GoSound.Toggle);
+        Notify("Airplane mode", msg, "✈", null);
+        if (_currentPage == "Wi-Fi & Bluetooth") ShowConnectivity();
+    }
+
+    private async Task ToggleHotspotAsync()
+    {
+        bool enable = !_extras.HotspotOn;
+        var (ok, msg) = await Task.Run(() => NetworkExtras.SetHotspot(enable));
+        if (ok) { _extras.HotspotOn = enable; SaveExtras(); }
+        Notify("Mobile hotspot", msg, "📡", ok ? GoSound.Toggle : GoSound.Error);
+        if (!ok) MessageBox.Show(msg, "GoOS Mobile Hotspot");
+        if (_currentPage == "Wi-Fi & Bluetooth") ShowConnectivity();
+    }
+
+    private void RotateScreenNext()
+    {
+        int next = (_extras.Rotation + 90) % 360;
+        var (ok, msg) = DisplayExtras.Rotate(next);
+        _extras.Rotation = ok ? next : 0;
+        SaveExtras();
+        Notify("Screen rotation", msg, "🔄", ok ? GoSound.Toggle : GoSound.Error);
+        if (!ok) MessageBox.Show(msg, "GoOS Rotation");
+        if (_currentPage == "Wi-Fi & Bluetooth") ShowConnectivity();
+    }
+
+    private void ToggleAutoRotate()
+    {
+        _extras.AutoRotate = !_extras.AutoRotate;
+        if (_extras.AutoRotate)
+        {
+            _extras.Rotation = 0;
+            DisplayExtras.Rotate(0);
+            Notify("Auto-rotate", "Auto-rotate is on. GoOS keeps the screen upright on tablets and convertibles.", "🔁", GoSound.Toggle);
+        }
+        else Notify("Auto-rotate", "Auto-rotate is off. Use Rotate Screen 90° to set the orientation manually.", "🔁", GoSound.Toggle);
+        SaveExtras();
+        if (_currentPage == "Wi-Fi & Bluetooth") ShowConnectivity();
+    }
+
+    // ===================== prompt dialog helper =====================
+    private string? Prompt(string title, string prompt, string initial = "", bool password = false)
+    {
+        var dlg = new PromptDialog(title, prompt, initial, password) { Owner = this };
+        return dlg.ShowDialog() == true ? dlg.Result : null;
+    }
+}
+
+// ===================== small modal prompt window =====================
+public class PromptDialog : Window
+{
+    public string Result { get; private set; } = "";
+
+    public PromptDialog(string title, string prompt, string initial = "", bool password = false)
+    {
+        Title = title; Width = 440; SizeToContent = SizeToContent.Height; ResizeMode = ResizeMode.NoResize;
+        WindowStartupLocation = WindowStartupLocation.CenterOwner; Topmost = true; ShowInTaskbar = false;
+        Background = new SolidColorBrush(Color.FromRgb(0x0F, 0x17, 0x35));
+        var root = new StackPanel { Margin = new Thickness(22) };
+        root.Children.Add(new TextBlock { Text = title, Foreground = Brushes.White, FontSize = 19, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 6) });
+        root.Children.Add(new TextBlock { Text = prompt, Foreground = new SolidColorBrush(Color.FromRgb(0xA9, 0xB6, 0xE6)), FontSize = 13, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 10) });
+        TextBox? tb = null; PasswordBox? pb = null;
+        if (password)
+        {
+            pb = new PasswordBox { Height = 34, FontSize = 15, Background = new SolidColorBrush(Color.FromRgb(0x11, 0x18, 0x34)), Foreground = Brushes.White, BorderBrush = new SolidColorBrush(Color.FromRgb(0x33, 0x41, 0x75)) };
+            root.Children.Add(pb);
+        }
+        else
+        {
+            tb = new TextBox { Text = initial, Height = 34, FontSize = 15 };
+            root.Children.Add(tb);
+        }
+        var row = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 16, 0, 0) };
+        Button MakeBtn(string text, string bg)
+        {
+            return new Button { Content = text, Width = 100, Height = 34, Margin = new Thickness(8, 0, 0, 0), Background = (Brush)new BrushConverter().ConvertFromString(bg)!, Foreground = Brushes.White, BorderBrush = new SolidColorBrush(Color.FromRgb(0x44, 0x55, 0x8F)), BorderThickness = new Thickness(1), FontSize = 14, Cursor = Cursors.Hand };
+        }
+        var okBtn = MakeBtn("OK", "#4F46E5");
+        var cancelBtn = MakeBtn("Cancel", "#1E293B");
+        okBtn.Click += (_, _) => { Result = pb != null ? pb.Password : (tb?.Text ?? ""); DialogResult = true; };
+        cancelBtn.Click += (_, _) => { DialogResult = false; };
+        cancelBtn.IsCancel = true;
+        row.Children.Add(cancelBtn); row.Children.Add(okBtn);
+        root.Children.Add(row);
+        Content = root;
+        Loaded += (_, _) => { try { if (pb != null) pb.Focus(); else { tb?.Focus(); tb?.SelectAll(); } } catch { } };
+        KeyDown += (_, e) => { if (e.Key == Key.Escape) DialogResult = false; };
+    }
+}

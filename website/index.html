@@ -1,335 +1,227 @@
 ﻿<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>GoOS â€” Gaming OS by GoSo Softwares</title>
-  <meta name="description" content="GoOS is a Linux gaming operating system by GoSo Softwares. Play with GoTon, take your setup anywhere with GoOS Portable USB, and build for Android with GoTon." />
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GoOS — Gaming Console by GoSo Softwares</title>
+  <meta name="description" content="GoOS is a portable gaming console dashboard by GoSo Softwares. Just Play. Play Anywhere. Download the GoOS .exe or .iso.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2338bdf8'/%3E%3Cstop offset='1' stop-color='%237c3aed'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect rx='16' width='64' height='64' fill='url(%23g)'/%3E%3Ctext x='32' y='39' font-size='28' text-anchor='middle' fill='white' font-family='Segoe UI,Arial,sans-serif' font-weight='700'%3EGO%3C/text%3E%3C/svg%3E">
+  <style>
+    :root{--bg:#070b1c;--bg2:#0f1735;--card:#121b3d;--line:#2a3768;--text:#eef2ff;--muted:#a9b6e6;--cyan:#67e8f9;--blue:#5566f0;--purple:#7c3aed;--green:#22c55e;}
+    *{box-sizing:border-box} html{scroll-behavior:smooth}
+    body{margin:0;font-family:'Segoe UI',Inter,system-ui,-apple-system,sans-serif;color:var(--text);background:
+      radial-gradient(900px 500px at 15% -10%,#2563eb55,transparent 60%),
+      radial-gradient(700px 500px at 85% 10%,#7c3aed44,transparent 60%),
+      linear-gradient(180deg,#0b1030 0%,#070b1c 45%,#050814 100%);min-height:100vh}
+    a{color:#93c5fd} .wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+    .nav{position:sticky;top:0;z-index:30;backdrop-filter:blur(14px);background:#070b1cdd;border-bottom:1px solid #ffffff14}
+    .navin{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0;flex-wrap:wrap}
+    .brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:22px;letter-spacing:.3px}
+    .logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#38bdf8,#2563eb 50%,#7c3aed);display:flex;align-items:center;justify-content:center;box-shadow:0 10px 28px #2563eb55;font-size:16px}
+    .links{display:flex;gap:18px;flex-wrap:wrap}.links a{color:#dbe4ff;text-decoration:none;font-size:14px}.links a:hover{color:white}
+    .hero{padding:64px 0 28px}.herogrid{display:grid;grid-template-columns:1.1fr .9fr;gap:28px;align-items:center}
+    .eyebrow{display:inline-flex;gap:8px;align-items:center;padding:7px 12px;border-radius:999px;background:#2563eb22;border:1px solid #60a5fa55;color:#bfdbfe;font-size:13px;font-weight:600;margin-bottom:16px}
+    h1{font-size:clamp(38px,6vw,68px);line-height:1.02;margin:0 0 14px} h1 .grad{background:linear-gradient(90deg,#7dd3fc,#a78bfa,#f0abfc);-webkit-background-clip:text;background-clip:text;color:transparent}
+    .lead{font-size:18px;line-height:1.7;color:#d3dcff;max-width:700px;margin:0 0 22px}
+    .cta{display:flex;gap:12px;flex-wrap:wrap;margin:0 0 16px}
+    .btn{display:inline-flex;align-items:center;gap:10px;padding:14px 20px;border-radius:12px;text-decoration:none;font-weight:700;font-size:15px;border:1px solid #ffffff22;transition:.15s transform,.15s box-shadow}
+    .btn:hover{transform:translateY(-2px);box-shadow:0 12px 28px #0006}
+    .btn.primary{background:linear-gradient(135deg,#2563eb,#7c3aed);color:white;border-color:#93c5fd55}
+    .btn.secondary{background:#ffffff10;color:white}
+    .meta{display:flex;gap:16px;flex-wrap:wrap;color:#b9c6f2;font-size:13px}
+    .meta span{display:flex;gap:7px;align-items:center}
+    .shot{background:linear-gradient(180deg,#1d3d9a,#47267a);border:1px solid #ffffff22;border-radius:20px;padding:14px;box-shadow:0 24px 70px #0007}
+    .shot .frame{aspect-ratio:16/10;border-radius:12px;background:
+      radial-gradient(500px 260px at 20% 20%,#22d3ee55,transparent 60%),
+      radial-gradient(500px 260px at 80% 80%,#c4b5fd55,transparent 60%),
+      linear-gradient(135deg,#1d4ed8,#6366f1 55%,#8b5cf6);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;border:1px solid #ffffff22}
+    .frame .ui{width:86%;height:72%;background:#eef4ffd8;border-radius:14px;border:1px solid #ffffffaa;box-shadow:0 18px 40px #0005;padding:18px;color:#0f172a}
+    .ui .top{display:flex;gap:10px;align-items:center;margin-bottom:14px}.ui .pill{height:10px;border-radius:999px;background:#cbd5e1}
+    .ui .grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}.ui .tile{aspect-ratio:1;border-radius:12px;background:linear-gradient(135deg,#60a5fa,#2563eb)}
+    .ui .tile:nth-child(2){background:linear-gradient(135deg,#a78bfa,#7c3aed)} .ui .tile:nth-child(3){background:linear-gradient(135deg,#38bdf8,#0ea5e9)}
+    .ui .tile:nth-child(4){background:linear-gradient(135deg,#818cf8,#4f46e5)} .ui .tile:nth-child(5){background:linear-gradient(135deg,#f472b6,#db2777)}
+    .frame .taskbar{position:absolute;bottom:14px;left:12%;right:12%;height:38px;border-radius:12px;background:#eaf2ffdd;border:1px solid #ffffffaa}
+    section{padding:30px 0} .section-title{font-size:34px;margin:0 0 8px}.section-sub{color:var(--muted);font-size:16px;line-height:1.7;margin:0 0 20px;max-width:860px}
+    .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+    .card{background:linear-gradient(180deg,#141d42,#101736);border:1px solid var(--line);border-radius:16px;padding:20px}
+    .card .icon{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;background:linear-gradient(135deg,#2563eb,#7c3aed);margin-bottom:12px}
+    .card h3{margin:0 0 6px;font-size:19px}.card p{margin:0;color:#c3cff3;line-height:1.65;font-size:14px}
+    .band{background:#0f1735aa;border:1px solid #2a3768;border-radius:20px;padding:24px}
+    .download-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+    .dl{background:#0b1230;border:1px solid #334175;border-radius:16px;padding:20px}.dl h3{margin:0 0 6px}.dl p{color:#c3cff3;margin:0 0 14px;line-height:1.6;font-size:14px}
+    .dl .btn{width:100%;justify-content:center}
+    .split{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+    .list{margin:0;padding-left:18px;color:#d3dcff;line-height:1.8}
+    .faq details{background:#111938;border:1px solid #2e3b70;border-radius:12px;padding:14px 16px;margin:0 0 10px}
+    .faq summary{cursor:pointer;font-weight:700;font-size:15px} .faq p{margin:10px 0 0;color:#c3cff3;line-height:1.7}
+    .tos{color:#c3cff3;line-height:1.8;font-size:14px}.tos h3{color:#eef2ff;margin:18px 0 6px;font-size:17px}
+    .video{width:100%;border-radius:16px;border:1px solid #334175;background:#000;aspect-ratio:16/9}
+    .footer{padding:30px 0 50px;color:#9aa6d4;font-size:13px;border-top:1px solid #ffffff12;margin-top:20px}
+    .small{font-size:12px;color:#93a0cc;line-height:1.7}
+    @media (max-width:980px){.herogrid,.cards,.download-grid,.split{grid-template-columns:1fr}.ui .grid{grid-template-columns:repeat(5,1fr)}}
+    @media (max-width:640px){.links{display:none}.ui .grid{grid-template-columns:repeat(3,1fr)}}
+  </style>
 </head>
 <body>
-  <div class="bg-grid"></div>
-  <header class="site-header">
-    <a class="brand" href="#top" aria-label="GoOS home">
-      <span class="brand-mark">G</span>
-      <span class="brand-name">GoOS</span>
-    </a>
-    <button class="menu-toggle" id="menuToggle" aria-label="Open menu" aria-expanded="false">Menu</button>
-    <nav class="nav" id="nav">
-      <a href="#features">Features</a>
-      <a href="#goton">GoTon</a>
-      <a href="#portable">Portable USB</a>
-      <a href="#android">Android</a>
-      <a href="#download" class="nav-cta">Get GoOS</a>
-    </nav>
-  </header>
+  <div class="nav"><div class="wrap navin">
+    <div class="brand"><div class="logo">GO</div><div>GoOS <span style="color:#a5b4fc;font-weight:600">by GoSo Softwares</span></div></div>
+    <div class="links">
+      <a href="#download">Download</a><a href="#features">Features</a><a href="#gogaming">GoGaming</a><a href="#trailer">Trailer</a><a href="#sdk">SDK</a><a href="#faq">FAQ</a><a href="#tos">Terms</a>
+    </div>
+  </div></div>
 
-  <main id="top">
-    <section class="hero">
-      <div class="hero-copy">
-        <p class="eyebrow">Made by GoSo Softwares</p>
-        <h1>The gaming OS that <span class="accent">just plays.</span></h1>
-        <p class="hero-lead">
-          <strong>GoOS</strong> is a Linux gaming operating system built for speed, control, and freedom.
-          Powered by <strong>GoTon</strong> compatibility, portable on USB, and ready for Android.
-        </p>
-        <div class="hero-actions">
-          <a class="btn btn-primary" href="#download">Download / Build</a>
-          <a class="btn btn-secondary" href="#features">Explore features</a>
-        </div>
-        <div class="hero-stats">
-          <div class="stat">
-            <span class="stat-value">GoTon 1.0.5</span>
-            <span class="stat-label">Proton-style compatibility</span>
-          </div>
-          <div class="stat">
-            <span class="stat-value">Portable USB</span>
-            <span class="stat-label">No boot required</span>
-          </div>
-          <div class="stat">
-            <span class="stat-value">Android 12â€“16</span>
-            <span class="stat-label">GoTon runtime app</span>
-          </div>
-        </div>
+  <header class="hero"><div class="wrap herogrid">
+    <div>
+      <div class="eyebrow">🎮 GoOS 2.5.0 — Just Play. Play Anywhere.</div>
+      <h1>The portable <span class="grad">gaming console</span> for your USB.</h1>
+      <p class="lead">GoOS is a Windows 11-style floating glass dashboard by <strong>GoSo Softwares</strong>. Plug it in, run <code>GoOS.exe</code>, and get a gaming-console home with GoGaming Mode, GoSo Store, Wi-Fi/Bluetooth status, controller battery, window tabs, GoSo Pay (test mode), notifications, sound effects, and a built-in GoOS SDK.</p>
+      <div class="cta" id="download">
+        <a class="btn primary" href="https://github.com/GoSo-Softweres-Real/goos-website/releases/latest/download/GoOS.exe">⬇ Download GoOS.exe</a>
+        <a class="btn secondary" href="https://github.com/GoSo-Softweres-Real/goos-website/releases/latest/download/GoOS-2.5.0.iso">💿 Download GoOS ISO</a>
+        <a class="btn secondary" href="https://github.com/GoSo-Softweres-Real/goos-website/releases/latest">📦 All releases</a>
       </div>
-      <div class="hero-visual" aria-hidden="true">
-        <div class="screen">
-          <div class="screen-top">
-            <span class="dot"></span><span class="dot"></span><span class="dot"></span>
-            <span class="screen-title">GoOS Gaming Mode</span>
-          </div>
-          <div class="screen-body">
-            <div class="screen-sidebar">
-              <div class="side-brand">GoOS</div>
-              <div class="side-item active">Library</div>
-              <div class="side-item">GoTon</div>
-              <div class="side-item">Store</div>
-              <div class="side-item">Settings</div>
-              <div class="side-item">Power</div>
-            </div>
-            <div class="screen-main">
-              <div class="screen-heading">Your Library</div>
-              <div class="game-grid">
-                <div class="game-card"><div class="game-art art-1"></div><div class="game-name">Neon Drift</div><div class="game-meta">GoTon â€¢ Ready</div></div>
-                <div class="game-card"><div class="game-art art-2"></div><div class="game-name">Starbound Raid</div><div class="game-meta">Native â€¢ Ready</div></div>
-                <div class="game-card"><div class="game-art art-3"></div><div class="game-name">Apex Circuit</div><div class="game-meta">GoTon â€¢ Ready</div></div>
-                <div class="game-card"><div class="game-art art-4"></div><div class="game-name">Shadow Protocol</div><div class="game-meta">Steam â€¢ Ready</div></div>
-              </div>
-              <div class="screen-bar">
-                <span class="pill">DXVK ON</span>
-                <span class="pill">VKD3D ON</span>
-                <span class="pill">FSYNC</span>
-                <span class="pill pill-accent">60 FPS</span>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="glow glow-a"></div>
-        <div class="glow glow-b"></div>
+      <div class="meta">
+        <span>✅ Version 2.5.0</span><span>🪟 Windows 10/11 portable</span><span>🔌 No boot required</span><span>💙 Blue + purple GoOS UI</span>
       </div>
-    </section>
+    </div>
+    <div class="shot"><div class="frame">
+      <div class="ui">
+        <div class="top"><div style="width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#38bdf8,#7c3aed)"></div><div style="flex:1"><div class="pill" style="width:55%;margin-bottom:6px"></div><div class="pill" style="width:35%;opacity:.6"></div></div></div>
+        <div style="font-weight:700;font-size:18px;margin-bottom:10px;color:#1e293b">Pinned</div>
+        <div class="grid"><div class="tile"></div><div class="tile"></div><div class="tile"></div><div class="tile"></div><div class="tile"></div><div class="tile"></div><div class="tile"></div><div class="tile"></div><div class="tile"></div><div class="tile"></div></div>
+      </div>
+      <div class="taskbar"></div>
+    </div><div class="small" style="margin-top:10px;text-align:center">GoOS floating glass launcher (concept render of the real dashboard).</div></div>
+  </div></header>
 
-    <section class="strip">
-      <div class="strip-inner">
-        <span>Linux Gaming</span>
-        <span class="sep">/</span>
-        <span>Gamescope</span>
-        <span class="sep">/</span>
-        <span>Steam</span>
-        <span class="sep">/</span>
-        <span>GoTon 1.0.5</span>
-        <span class="sep">/</span>
-        <span>Portable USB</span>
-        <span class="sep">/</span>
-        <span>Android 12â€“16</span>
-      </div>
-    </section>
-
-    <section class="section" id="features">
-      <div class="section-head">
-        <p class="eyebrow">Built for players</p>
-        <h2>Everything a gaming OS needs.</h2>
-        <p class="section-lead">GoOS brings a console-like experience to PC hardware, with a real Linux desktop underneath when you need it.</p>
-      </div>
-      <div class="cards">
-        <article class="card">
-          <div class="card-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M7 12h4M9 10v4M15 11h.01M17 13h.01"/></svg>
-          </div>
-          <h3>Gaming Mode</h3>
-          <p>Boot into a controller-first Gamescope session with Steam Big Picture. Fast, focused, and made for the couch or desk.</p>
-        </article>
-        <article class="card">
-          <div class="card-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
-          </div>
-          <h3>Performance Stack</h3>
-          <p>GameMode, MangoHUD, Gamescope, and tuned defaults give you smooth frame pacing and the tools to see it.</p>
-        </article>
-        <article class="card">
-          <div class="card-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h16M4 18h10"/><path d="M18 16l2 2 4-4"/></svg>
-          </div>
-          <h3>Desktop Mode</h3>
-          <p>Switch to a full KDE Plasma desktop for work, mods, and tweaks. One OS, two modes, no compromises.</p>
-        </article>
-        <article class="card">
-          <div class="card-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-10V7l-8-4-8 4v5c0 6 8 10 8 10z"/></svg>
-          </div>
-          <h3>Open &amp; Yours</h3>
-          <p>Built on Linux with transparent configs and scripts. GoOS is made by GoSo Softwares for players who want control.</p>
-        </article>
-      </div>
-    </section>
-
-    <section class="section section-split" id="goton">
-      <div class="split-visual">
-        <div class="code-panel">
-          <div class="code-top">
-            <span class="dot"></span><span class="dot"></span><span class="dot"></span>
-            <span class="screen-title">goton</span>
-          </div>
-          <pre class="code"><code><span class="c-dim"># GoTon 1.0.5 â€” GoSo Softwares</span>
-<span class="c-dim"># Proton-style compatibility for GoOS</span>
-
-$ goton run ./Game.exe
-
-<span class="c-green">[GoTon 1.0.5]</span> Initializing prefix...
-<span class="c-green">[GoTon 1.0.5]</span> DXVK: enabled
-<span class="c-green">[GoTon 1.0.5]</span> VKD3D-Proton: enabled
-<span class="c-green">[GoTon 1.0.5]</span> Esync/Fsync: enabled
-<span class="c-green">[GoTon 1.0.5]</span> Launching game...
-
-<span class="c-accent">Ready. Play.</span></code></pre>
-        </div>
-      </div>
-      <div class="split-copy">
-        <p class="eyebrow">Compatibility layer</p>
-        <h2>Meet <span class="accent">GoTon</span>.</h2>
-        <p class="section-lead">GoTon 1.0.5 is GoSo Softwares' Proton-style compatibility layer, built on the same proven architecture: Wine + DXVK + VKD3D-Proton.</p>
-        <ul class="checklist">
-          <li><span class="check"></span><span><strong>DXVK</strong> for Direct3D 9/10/11 over Vulkan</span></li>
-          <li><span class="check"></span><span><strong>VKD3D-Proton</strong> for Direct3D 12 titles</span></li>
-          <li><span class="check"></span><span><strong>Esync / Fsync</strong> for smoother performance</span></li>
-          <li><span class="check"></span><span><strong>Steam-compatible</strong> tool layout and launcher</span></li>
-          <li><span class="check"></span><span><strong>Gamescope &amp; MangoHUD</strong> integration</span></li>
-        </ul>
-        <div class="inline-note">
-          <span class="note-label">Version</span>
-          <span class="note-value">GoTon 1.0.5</span>
-          <span class="note-sep">â€¢</span>
-          <span class="note-label">By</span>
-          <span class="note-value">GoSo Softwares</span>
-        </div>
-      </div>
-    </section>
-
-    <section class="section section-split reverse" id="portable">
-      <div class="split-visual">
-        <div class="usb-card">
-          <div class="usb-top">
-            <div class="usb-icon">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 3h8v4H8z"/><path d="M10 7v4M14 7v4"/><path d="M7 11h10v7a3 3 0 01-3 3h-4a3 3 0 01-3-3v-7z"/></svg>
-            </div>
-            <div>
-              <div class="usb-title">GoOS Portable</div>
-              <div class="usb-sub">USB Software â€¢ Non-bootable</div>
-            </div>
-          </div>
-          <div class="usb-body">
-            <div class="usb-row"><span class="usb-k">Mode</span><span class="usb-v good">Portable (no boot)</span></div>
-            <div class="usb-row"><span class="usb-k">Runs on</span><span class="usb-v">Windows / Linux host</span></div>
-            <div class="usb-row"><span class="usb-k">Data</span><span class="usb-v">Stays on your USB</span></div>
-            <div class="usb-row"><span class="usb-k">Launcher</span><span class="usb-v">GoOS-Portable.bat / .sh</span></div>
-          </div>
-          <div class="usb-footer">
-            <span class="pill pill-accent">Plug in</span>
-            <span class="pill">Run</span>
-            <span class="pill">Play</span>
-          </div>
-        </div>
-      </div>
-      <div class="split-copy">
-        <p class="eyebrow">Take it anywhere</p>
-        <h2>GoOS on a USB. <span class="accent">No reboot.</span></h2>
-        <p class="section-lead">GoOS Portable is a non-bootable USB software package. Plug it into any PC, launch the app, and bring your GoOS library and GoTon settings with you.</p>
-        <ul class="checklist">
-          <li><span class="check"></span><span><strong>No boot, no install</strong> â€” runs on your existing OS</span></li>
-          <li><span class="check"></span><span><strong>Portable library</strong> and profiles stored on the USB</span></li>
-          <li><span class="check"></span><span><strong>GoTon settings</strong> ready wherever you go</span></li>
-          <li><span class="check"></span><span><strong>Windows &amp; Linux</strong> launcher included</span></li>
-        </ul>
-      </div>
-    </section>
-
-    <section class="section" id="android">
-      <div class="section-head">
-        <p class="eyebrow">GoTon on the go</p>
-        <h2>Play on Android 12â€“16.</h2>
-        <p class="section-lead">The GoTon Android app brings the GoSo Softwares compatibility stack to arm64 Android devices, with a launcher built for touch.</p>
-      </div>
-      <div class="android-layout">
-        <div class="android-phone" aria-hidden="true">
-          <div class="phone-notch"></div>
-          <div class="phone-screen">
-            <div class="phone-brand">GoTon</div>
-            <div class="phone-sub">GoSo Softwares â€¢ 1.0.5</div>
-            <div class="phone-status">Runtime: Ready</div>
-            <div class="phone-list">
-              <div class="phone-item active">My Game.exe <span>Ready</span></div>
-              <div class="phone-item">Racer.exe <span>Ready</span></div>
-              <div class="phone-item">RPG.exe <span>Profile</span></div>
-            </div>
-            <div class="phone-btn">Launch</div>
-          </div>
-        </div>
-        <div class="android-features">
-          <div class="mini-card">
-            <h3>GoTon Runtime Manager</h3>
-            <p>Manage your runtime, prefixes, and game profiles from one clean app.</p>
-          </div>
-          <div class="mini-card">
-            <h3>Built for arm64</h3>
-            <p>Targets Android 12â€“16 with a Wine + Box64/FEX + DXVK + VKD3D-Proton runtime stack.</p>
-          </div>
-          <div class="mini-card">
-            <h3>Build with Docker</h3>
-            <p>Reproducible APK builds with the included Docker and Gradle build pipeline.</p>
-          </div>
-          <div class="mini-card">
-            <h3>Your controls</h3>
-            <p>Tune DXVK, VKD3D, esync/fsync, drivers, and box64 presets per device.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="section download" id="download">
-      <div class="section-head">
-        <p class="eyebrow">Get started</p>
-        <h2>Build GoOS. Make it yours.</h2>
-        <p class="section-lead">GoOS is open to build and customize. Grab the source, build the ISO, assemble GoTon, or copy the portable USB.</p>
-      </div>
+  <section><div class="wrap">
+    <div class="band">
+      <h2 class="section-title" style="margin-top:0">Downloads</h2>
+      <p class="section-sub">Pick the format you need. The EXE is the portable console. The ISO contains the same portable GoOS package for mounting/sharing.</p>
       <div class="download-grid">
-        <div class="download-card primary">
-          <h3>GoOS Source</h3>
-          <p>The full GoOS project: OS build system, GoTon, portable USB, and Android app.</p>
-          <div class="code-inline">C:\Users\RhysC\Downloads\GoOS</div>
-          <p class="small">Includes build scripts, Dockerfiles, docs, and CI workflows.</p>
-        </div>
-        <div class="download-card">
-          <h3>Build GoTon</h3>
-          <p>Assemble the GoTon 1.0.5 compatibility tool.</p>
-          <pre class="mini-code"><code>cd goton
-./build/build.sh docker</code></pre>
-        </div>
-        <div class="download-card">
-          <h3>Make Portable USB</h3>
-          <p>Copy GoOS Portable to a USB (non-bootable).</p>
-          <pre class="mini-code"><code>.\usb-portable\setup-usb.ps1 -DriveLetter E</code></pre>
-        </div>
-        <div class="download-card">
-          <h3>GoDroid (Android APK)</h3>
-          <p>Download the GoOS/GoDroid Android app (Android 12–16).</p>
-          <p><a class="btn btn-primary" href="https://github.com/GoSo-Softweres-Real/goos-website/releases/latest" style="padding:10px 16px; font-size:0.9rem;">Download GoDroid APK</a></p>
-          <p class="small">Or build it yourself with Docker/Gradle.</p>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <footer class="footer">
-    <div class="footer-brand">
-      <div class="brand"><span class="brand-mark">G</span><span class="brand-name">GoOS</span></div>
-      <p>A gaming OS made by <strong>GoSo Softwares</strong>.</p>
-    </div>
-    <div class="footer-cols">
-      <div class="footer-col">
-        <h4>Project</h4>
-        <a href="#features">Features</a>
-        <a href="#goton">GoTon</a>
-        <a href="#portable">Portable USB</a>
-        <a href="#android">Android</a>
-      </div>
-      <div class="footer-col">
-        <h4>Build</h4>
-        <a href="#download">Get GoOS</a>
-        <span class="muted">GoOS 1.0</span>
-        <span class="muted">GoTon 1.0.5</span>
-      </div>
-      <div class="footer-col">
-        <h4>GoSo Softwares</h4>
-        <span class="muted">Built for players.</span>
-        <span class="muted">&copy; 2026 GoSo Softwares</span>
+        <div class="dl"><h3>🎮 GoOS.exe</h3><p>Portable GoOS Gaming Console for Windows. Put it on a USB drive and run it. No install, no boot.</p><a class="btn primary" href="https://github.com/GoSo-Softweres-Real/goos-website/releases/latest/download/GoOS.exe">Download EXE</a></div>
+        <div class="dl"><h3>💿 GoOS ISO</h3><p>Disc image with GoOS.exe, dev kit, drivers notes and ISO mode (skips setup wizard for quick start).</p><a class="btn secondary" href="https://github.com/GoSo-Softweres-Real/goos-website/releases/latest/download/GoOS-2.5.0.iso">Download ISO</a></div>
+        <div class="dl"><h3>🧰 Source / Releases</h3><p>Release notes, update manifest, and the GoOS website source on GitHub.</p><a class="btn secondary" href="https://github.com/GoSo-Softweres-Real/goos-website">View on GitHub</a></div>
       </div>
     </div>
-  </footer>
+  </div></section>
 
-  <script src="app.js"></script>
+  <section id="features"><div class="wrap">
+    <h2 class="section-title">What's in GoOS 2.5.0</h2>
+    <p class="section-sub">Built for portable play. The dashboard keeps your games, apps, store, friends, and settings in one GoOS-branded console UI.</p>
+    <div class="cards">
+      <div class="card"><div class="icon">🚀</div><h3>GoGaming Mode</h3><p>Fullscreen gaming dashboard with big game tiles, clock, and quick exit. Launch games with mouse, touch, keyboard, or controller.</p></div>
+      <div class="card"><div class="icon">🪟</div><h3>Window Tabs</h3><p>Drag tabs to reorder, group apps (Work/Games/Social/custom), minimize, maximize/restore, and close with – □ × controls.</p></div>
+      <div class="card"><div class="icon">🛍</div><h3>GoSo Store</h3><p>Browse the GoSo Store catalog with 3000 games + 3000 apps, search, install to your local library, and launch installed items.</p></div>
+      <div class="card"><div class="icon">📶</div><h3>Wi-Fi, Bluetooth & Battery</h3><p>Live tray status for Wi-Fi, Bluetooth, and controller battery. Includes connectivity pages, scan/connect actions, and Windows settings shortcuts.</p></div>
+      <div class="card"><div class="icon">💳</div><h3>GoSo Pay (Test Mode)</h3><p>Local wallet with card validation (Luhn/expiry/CVC), top-ups, premium item purchases, and receipts. No real money is charged.</p></div>
+      <div class="card"><div class="icon">🔔</div><h3>Notifications & Sound</h3><p>Toast notifications, notification center, boot splash, and synthesized UI sound effects for startup, clicks, alerts, locks, and purchases.</p></div>
+      <div class="card"><div class="icon">📦</div><h3>.gox / .gos Apps</h3><p>GoOS executable package format (.gox) and script format (.gos). Open, install, pack, and create SDK templates from the Dev Kit.</p></div>
+      <div class="card"><div class="icon">🖨</div><h3>Devices & Drivers</h3><p>Printers, USB devices, HDMI/display switching, driver scan shortcuts, Windows/Android app launch helpers, and installer assistant.</p></div>
+      <div class="card"><div class="icon">🔒</div><h3>Lock Screen & Setup</h3><p>Lock screen with optional PIN, setup wizard, local accounts, data store, AI assistant, voice/chat pages, and portable data on your drive.</p></div>
+    </div>
+  </div></section>
+
+  <section id="gogaming"><div class="wrap split">
+    <div class="band">
+      <h2 class="section-title" style="margin-top:0">GoGaming Mode</h2>
+      <p class="section-sub">A console-style fullscreen launcher inside GoOS. Press the rocket button in the taskbar, pick a game, and exit with B / Esc / Exit to Dashboard.</p>
+      <ul class="list">
+        <li>Fullscreen game tiles for touch, mouse, keyboard, and controller.</li>
+        <li>Shows preinstalled 3D games and your installed library.</li>
+        <li>Quick actions for GoSo Store, Library, Notifications, and Settings.</li>
+        <li>Performance-friendly mode that reduces background wallpaper/effects while active.</li>
+      </ul>
+    </div>
+    <div class="band">
+      <h2 class="section-title" style="margin-top:0">PlayForge</h2>
+      <p class="section-sub">PlayForge is available inside GoOS as an iframe app.</p>
+      <p style="color:#d3dcff;line-height:1.8;margin:0 0 14px">Open it from the launcher/app list to load the PlayForge web game in the GoOS frame.</p>
+      <a class="btn secondary" href="https://goso-softweres-real.github.io/PlayForge/" target="_blank" rel="noopener">🕹 Open PlayForge</a>
+    </div>
+  </div></section>
+
+  <section id="trailer"><div class="wrap">
+    <h2 class="section-title">Trailer</h2>
+    <p class="section-sub">A quick GoOS trailer. Replace <code>GoOS-Trailer.mp4</code> in the repo to ship a new cut.</p>
+    <video class="video" controls preload="metadata" poster="">
+      <source src="GoOS-Trailer.mp4" type="video/mp4">
+      Your browser does not support the video tag.
+    </video>
+  </div></section>
+
+  <section id="sdk"><div class="wrap split">
+    <div class="band">
+      <h2 class="section-title" style="margin-top:0">GoOS SDK / .gox format</h2>
+      <p class="section-sub">Build GoOS apps and games with plain HTML/CSS/JS.</p>
+      <ul class="list">
+        <li><strong>.gox</strong> — ZIP package with <code>manifest.json</code> + entry file (default <code>index.html</code>).</li>
+        <li><strong>.gos</strong> — single-file GoOS script/app (HTML).</li>
+        <li><strong>.goapp</strong> — alias for GoOS app package.</li>
+        <li>Dev Kit can create templates, pack folders, and open packages.</li>
+        <li>Installed apps appear in the library and can be launched from GoOS.</li>
+      </ul>
+    </div>
+    <div class="band">
+      <h2 class="section-title" style="margin-top:0">Manifest example</h2>
+      <pre style="margin:0;white-space:pre-wrap;color:#dbeafe;background:#0b1230;border:1px solid #334175;border-radius:12px;padding:14px;font-size:13px;line-height:1.6">{
+  "id": "my-goos-game",
+  "name": "My GoOS Game",
+  "version": "1.0.0",
+  "author": "You",
+  "description": "A GoOS game",
+  "entry": "index.html",
+  "icon": "🎮",
+  "type": "web"
+}</pre>
+    </div>
+  </div></section>
+
+  <section id="faq"><div class="wrap faq">
+    <h2 class="section-title">FAQ</h2>
+    <p class="section-sub">Common questions about GoOS.</p>
+    <details open><summary>Does GoOS need to boot from USB?</summary><p>No. GoOS is portable. Run <code>GoOS.exe</code> from your USB drive or folder on Windows. The ISO also contains the portable package.</p></details>
+    <details><summary>Where is my data stored?</summary><p>GoOS stores local data in the <code>data</code> folder next to GoOS when writable. Library, settings, accounts, wallet, chat, and store state are local files.</p></details>
+    <details><summary>Does GoSo Pay charge real money?</summary><p>No. The built-in GoSo Pay flow is a local test/demo wallet for the GoOS store UI. It validates card details and records local receipts, but it does not process real payments.</p></details>
+    <details><summary>Can GoOS install Android APKs?</summary><p>GoOS can detect Android runtimes (ADB/WSA/emulators) and hand APKs to them when available. Building APKs requires Android SDK tools; running APKs depends on your installed Android runtime.</p></details>
+    <details><summary>What is GoGaming Mode?</summary><p>GoGaming Mode is a fullscreen game launcher inside GoOS. It shows large tiles for installed/preinstalled games and can be exited back to the dashboard.</p></details>
+    <details><summary>What are .gox files?</summary><p><code>.gox</code> is the GoOS app package format (a ZIP containing <code>manifest.json</code> and your app files). <code>.gos</code> is a single-file script/app.</p></details>
+    <details><summary>How do I update GoOS?</summary><p>Use Settings → Software Update in GoOS, or download the latest release from GitHub Releases.</p></details>
+  </div></section>
+
+  <section id="tos"><div class="wrap">
+    <h2 class="section-title">Terms of Service</h2>
+    <p class="section-sub">Plain-language terms for using GoOS downloads and services.</p>
+    <div class="band tos">
+      <h3>1. Use</h3>
+      <div>GoOS is provided by GoSo Softwares for personal and developmental use. You are responsible for how you use GoOS, downloaded files, and third-party apps/games.</div>
+      <h3>2. Third-party content</h3>
+      <div>Games, apps, websites, emulators, and external services opened from GoOS are owned by their respective owners and may have their own terms.</div>
+      <h3>3. Local data</h3>
+      <div>GoOS stores local data on your device/USB when configured to do so. Keep backups of important data.</div>
+      <h3>4. No warranty</h3>
+      <div>GoOS is provided “as is”, without warranties of any kind. GoSo Softwares is not liable for data loss, device issues, or third-party service problems.</div>
+      <h3>5. Payments</h3>
+      <div>The current GoSo Pay UI in GoOS is a local test/demo flow unless explicitly stated otherwise in a future release. Do not treat demo receipts as real-world charges.</div>
+      <h3>6. Updates</h3>
+      <div>Features may change between versions. Download updates only from official GoSo Softwares/GoOS release channels.</div>
+      <h3>7. Contact</h3>
+      <div>For support, use the GitHub repository issues/releases page.</div>
+      <p class="small">Last updated: 2026-12-21. This page is a simple product TOS summary and not legal advice.</p>
+    </div>
+  </div></section>
+
+  <footer class="footer"><div class="wrap">
+    <div style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center">
+      <div><strong style="color:#eef2ff">GoOS</strong> by GoSo Softwares — Just Play. Play Anywhere.</div>
+      <div style="display:flex;gap:14px;flex-wrap:wrap">
+        <a href="https://github.com/GoSo-Softweres-Real/goos-website">GitHub</a>
+        <a href="https://github.com/GoSo-Softweres-Real/goos-website/releases/latest">Releases</a>
+        <a href="#faq">FAQ</a>
+        <a href="#tos">Terms</a>
+      </div>
+    </div>
+    <p class="small" style="margin-top:12px">© 2026 GoSo Softwares. GoOS, GoSo Store, GoGaming Mode, GoSo Pay and related names are project names used by GoSo Softwares.</p>
+  </div></footer>
 </body>
 </html>
-
