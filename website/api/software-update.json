@@ -1,7 +1,7 @@
 {
-  "version": "2.3.0",
+  "version": "2.4.0",
   "channel": "stable",
-  "notes": "GoOS 2.3.0\n- GoSo Store: 3000 games + 3000 apps (search, categories, install, uninstall)\n- Google Chrome now runs inside the GoOS frame\n- Library grouping, drag & drop sorting, Organize Library page\n- AI Assistant that opens apps/games from natural language\n- Profiles with real local GoSo Accounts: sign up / sign in / sign out\n- 9-step GoOS setup wizard\n- Software Update screen + GoOS Software Update API\n- Data Store viewer + backups\n- GoOS Dev Kit: SDK, templates, manifest schema, CLI\n- Android: Connect to GoSo Gaming Console USB",
+  "notes": "GoOS 2.4.0\n- New floating glass dashboard: blue/purple GoOS wave wallpaper, top search pill + GoOS Assistant orb, Start-style launcher (account, alphabetical app list, Pinned apps, Recommended), floating glass taskbar with system tray\n- Wi-Fi support: live SSID + signal in the tray, scan nearby networks, connect to saved networks, turn adapter on/off, Windows Wi-Fi settings shortcut\n- Bluetooth support: radio status and on/off, Bluetooth device + controller list, Windows Bluetooth settings shortcut\n- Controller battery: tray battery gauge with controller icon and percentage (XInput / Bluetooth / wireless adapter), full battery meter on the Wi-Fi & Bluetooth page\n- Previous 2.3.0 features: GoSo Store (3000 games + 3000 apps), Chrome inside GoOS frame, Library grouping + Organize Library, AI Assistant, GoSo Accounts, setup wizard, Software Update API, Data Store, GoOS Dev Kit, Android Connect USB",
   "downloadUrl": "https://github.com/GoSo-Softweres-Real/goos-website/releases/latest",
   "sha256": "",
   "sizeBytes": 0,

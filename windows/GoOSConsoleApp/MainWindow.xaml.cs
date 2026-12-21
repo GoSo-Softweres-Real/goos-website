@@ -81,12 +81,15 @@ public partial class MainWindow : Window
         UpdateUserTile();
 
         _clock.Interval = TimeSpan.FromSeconds(1);
-        _clock.Tick += (_, _) => ClockText.Text = DateTime.Now.ToString("ddd, MMM d  h:mm tt");
+        _clock.Tick += (_, _) => ClockText.Text = DateTime.Now.ToString("h:mm tt");
         _clock.Start();
-        ClockText.Text = DateTime.Now.ToString("ddd, MMM d  h:mm tt");
+        ClockText.Text = DateTime.Now.ToString("h:mm tt");
+        SizeChanged += (_, _) => ApplyResponsiveLayout();
+        ApplyResponsiveLayout();
 
         _lastTextBox = SearchBox;
         StartControllerPolling();
+        StartConnectivityWatch();
         UpdateInputStatus();
         ShowHome();
         StartupAfterLoad();
@@ -104,6 +107,7 @@ public partial class MainWindow : Window
         {
             _clock.Stop();
             _controllerTimer.Stop();
+            StopConnectivityWatch();
             _voicePageTimer?.Stop();
             _voice.Dispose();
             StopShare();
@@ -318,8 +322,18 @@ public partial class MainWindow : Window
         _currentPage = title;
         PageTitle.Text = title;
         PageSubtitle.Text = subtitle;
+        ApplyPageChrome(title == "Home");
         ContentPanel.Children.Clear();
         if (focusFirst) FocusFirstInPage();
+    }
+
+    private void ApplyPageChrome(bool home)
+    {
+        PageHeader.Visibility = home ? Visibility.Collapsed : Visibility.Visible;
+        PageGlass.Background = home ? Brush("#D9EEF4FF") : Brush("#E60A1030");
+        PageGlass.BorderBrush = home ? Brush("#99FFFFFF") : Brush("#40FFFFFF");
+        ContentPanel.Margin = home ? new Thickness(0) : new Thickness(26, 0, 26, 24);
+        ApplyResponsiveLayout();
     }
 
     private void AddSection(string title)
@@ -420,6 +434,7 @@ public partial class MainWindow : Window
             var uri = new Uri(path);
             _currentFramePath = isUrl ? "" : path;
             _currentFrameUrl = isUrl ? path : "";
+            ApplyPageChrome(false);
             PageTitle.Text = title;
             PageSubtitle.Text = "Running inside GoOS";
             FrameTitle.Text = isUrl ? uri.Host : System.IO.Path.GetFileName(path);
@@ -516,30 +531,7 @@ public partial class MainWindow : Window
     private void ShowHome(bool focusFirst = true)
     {
         SetPage("Home", "GoOS dashboard - GoSo Softwares - Just Play. Play Anywhere.", focusFirst);
-        ContentPanel.Children.Add(BuildHeroBanner());
-        var grid = TileGrid();
-
-        grid.Children.Add(Tile("Neon Drift 3D", "FEATURED - PLAY NOW", "#1E3A8A", () => LaunchGame(PreinstalledGames()[0]), 462, 200, "🏎", 28));
-        grid.Children.Add(Tile("Space Arena 3D", "Featured 3D game", "#4C1D95", () => LaunchGame(PreinstalledGames()[2]), 462, 200, "🚀", 28));
-        ContentPanel.Children.Add(grid);
-
-        AddSection("Pins");
-        var pins = TileGrid();
-        pins.Children.Add(Tile("Neon Drift 3D", "3D Game", "#5566F0", () => LaunchGame(PreinstalledGames()[0]), icon: "🏎"));
-        pins.Children.Add(Tile("Cube Runner 3D", "3D Game", "#5566F0", () => LaunchGame(PreinstalledGames()[1]), icon: "🏃"));
-        pins.Children.Add(Tile("Space Arena 3D", "3D Game", "#5566F0", () => LaunchGame(PreinstalledGames()[2]), icon: "🚀"));
-        pins.Children.Add(Tile("Store", "Install more games", "#5566F0", ShowStore, icon: "🛒"));
-        pins.Children.Add(Tile("YouTube", "Watch in GoOS", "#5B21B6", OpenYouTubeApp, icon: "📺"));
-        pins.Children.Add(Tile("Google Chrome", "Browse in GoOS frame", "#2563EB", OpenChromeApp, icon: "🌐"));
-        pins.Children.Add(Tile("ChatGPT", "AI chat in GoOS frame", "#7C3AED", OpenChatGptApp, icon: "🤖"));
-        pins.Children.Add(Tile("GoSo Store", "3000 games + 3000 apps", "#5566F0", () => ShowGoSoStore(true), icon: "🛍"));
-        pins.Children.Add(Tile("AI Assistant", "Open apps/games by asking", "#5566F0", ShowAiAssistant, icon: "🤖"));
-        pins.Children.Add(Tile("Software Update", "Check for GoOS updates", "#5566F0", ShowSoftwareUpdate, icon: "🔄"));
-        pins.Children.Add(Tile("Profile", "Sign in / sign up / profile", "#5566F0", ShowProfile, icon: "👤"));
-        pins.Children.Add(Tile("Tracker / Map", "Console location", "#5566F0", () => Tracker_Click(this, new RoutedEventArgs()), icon: "📍"));
-        pins.Children.Add(Tile("Voice Chat", "LAN voice chat", "#5566F0", ShowVoiceChat, icon: "🎙"));
-        pins.Children.Add(Tile("Settings", "Console settings", "#5566F0", ShowSettings, icon: "⚙"));
-        ContentPanel.Children.Add(pins);
+        BuildLauncher();
     }
 
     private void ShowPins()
@@ -697,6 +689,7 @@ public partial class MainWindow : Window
         ("Setup Wizard", "Run the 9-step GoOS setup again", () => ShowSetupWizard(0)),
         ("Organize Library", "Reorder and group games/apps", ShowOrganizeLibrary),
         ("GoSo Store - Classic", "Free classic GoOS games", ShowStore),
+        ("Wi-Fi & Bluetooth", "Wi-Fi networks, Bluetooth devices and controller battery", ShowConnectivity),
         ("Voice Chat", "LAN voice chat", ShowVoiceChat),
         ("Friends", "Real friends list (starts at 0)", ShowFriends),
         ("GoSo Account", "Account ID", ShowAccount),

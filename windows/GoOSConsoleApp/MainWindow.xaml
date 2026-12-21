@@ -4,7 +4,7 @@
         xmlns:wv2="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf"
         Title="GoOS Gaming Console" Width="1600" Height="900"
         WindowState="Maximized" WindowStyle="None" ResizeMode="NoResize"
-        Background="#080D1F" Icon="Assets/goos-icon.png" KeyDown="Window_KeyDown" PreviewKeyDown="Window_PreviewKeyDown"
+        Background="#2563EB" Icon="Assets/goos-icon.png" KeyDown="Window_KeyDown" PreviewKeyDown="Window_PreviewKeyDown"
         Loaded="Window_Loaded" Stylus.IsPressAndHoldEnabled="False">
   <Window.Resources>
     <!-- Default buttons: dark + white square focus highlight -->
@@ -33,6 +33,248 @@
               </Trigger>
               <Trigger Property="IsPressed" Value="True">
                 <Setter TargetName="bd" Property="Background" Value="#5B6CFF"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <!-- Taskbar icon button (light glass taskbar) -->
+    <Style x:Key="TaskbarButton" TargetType="Button">
+      <Setter Property="Width" Value="38"/>
+      <Setter Property="Height" Value="38"/>
+      <Setter Property="Margin" Value="1,0"/>
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="Foreground" Value="#0F172A"/>
+      <Setter Property="BorderBrush" Value="Transparent"/>
+      <Setter Property="BorderThickness" Value="3"/>
+      <Setter Property="Padding" Value="0"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="9" Padding="{TemplateBinding Padding}">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="bd" Property="Background" Value="#45FFFFFF"/>
+              </Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter TargetName="bd" Property="BorderBrush" Value="#FFFFFF"/>
+                <Setter TargetName="bd" Property="Background" Value="#55FFFFFF"/>
+              </Trigger>
+              <Trigger Property="IsPressed" Value="True">
+                <Setter TargetName="bd" Property="Background" Value="#77FFFFFF"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <!-- System tray button -->
+    <Style x:Key="TrayButton" TargetType="Button">
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="Foreground" Value="#0F172A"/>
+      <Setter Property="BorderBrush" Value="Transparent"/>
+      <Setter Property="BorderThickness" Value="3"/>
+      <Setter Property="Padding" Value="6,4"/>
+      <Setter Property="Margin" Value="1,0"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="8" Padding="{TemplateBinding Padding}">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="bd" Property="Background" Value="#40FFFFFF"/>
+              </Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter TargetName="bd" Property="BorderBrush" Value="#FFFFFF"/>
+                <Setter TargetName="bd" Property="Background" Value="#50FFFFFF"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <!-- Start menu list row / recommended item (light glass) -->
+    <Style x:Key="LauncherRow" TargetType="Button">
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="Foreground" Value="#0F172A"/>
+      <Setter Property="BorderBrush" Value="Transparent"/>
+      <Setter Property="BorderThickness" Value="3"/>
+      <Setter Property="Padding" Value="6,4"/>
+      <Setter Property="Margin" Value="0,1"/>
+      <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="8" Padding="{TemplateBinding Padding}">
+              <ContentPresenter HorizontalAlignment="Stretch" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="bd" Property="Background" Value="#33FFFFFF"/>
+              </Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter TargetName="bd" Property="BorderBrush" Value="#FFFFFF"/>
+                <Setter TargetName="bd" Property="Background" Value="#44FFFFFF"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <!-- Start menu search pill (light glass, dark text) -->
+    <Style x:Key="PillButton" TargetType="Button">
+      <Setter Property="Background" Value="#CCFFFFFF"/>
+      <Setter Property="Foreground" Value="#334155"/>
+      <Setter Property="BorderBrush" Value="#66FFFFFF"/>
+      <Setter Property="BorderThickness" Value="2"/>
+      <Setter Property="Padding" Value="16,9"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="20" Padding="{TemplateBinding Padding}">
+              <ContentPresenter HorizontalAlignment="Stretch" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="bd" Property="Background" Value="#F2FFFFFF"/>
+              </Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter TargetName="bd" Property="BorderBrush" Value="#FFFFFF"/>
+                <Setter TargetName="bd" Property="BorderThickness" Value="3"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <!-- Pinned app card (icon over label) -->
+    <Style x:Key="PinnedCard" TargetType="Button">
+      <Setter Property="Width" Value="110"/>
+      <Setter Property="Height" Value="86"/>
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="Foreground" Value="#0F172A"/>
+      <Setter Property="BorderBrush" Value="Transparent"/>
+      <Setter Property="BorderThickness" Value="3"/>
+      <Setter Property="Padding" Value="3,4"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="12" Padding="{TemplateBinding Padding}">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="bd" Property="Background" Value="#33FFFFFF"/>
+              </Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter TargetName="bd" Property="BorderBrush" Value="#FFFFFF"/>
+                <Setter TargetName="bd" Property="Background" Value="#44FFFFFF"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <!-- Small "More" pill on the launcher -->
+    <Style x:Key="SmallPillButton" TargetType="Button">
+      <Setter Property="Background" Value="#66FFFFFF"/>
+      <Setter Property="Foreground" Value="#1E293B"/>
+      <Setter Property="BorderBrush" Value="Transparent"/>
+      <Setter Property="BorderThickness" Value="2"/>
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="Padding" Value="12,5"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="13" Padding="{TemplateBinding Padding}">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" TextElement.Foreground="{TemplateBinding Foreground}"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="bd" Property="Background" Value="#B3FFFFFF"/>
+              </Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter TargetName="bd" Property="BorderBrush" Value="#FFFFFF"/>
+                <Setter TargetName="bd" Property="BorderThickness" Value="3"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <!-- Top search pill text box -->
+    <Style x:Key="SearchPillBox" TargetType="TextBox">
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="Foreground" Value="#0F172A"/>
+      <Setter Property="CaretBrush" Value="#0F172A"/>
+      <Setter Property="SelectionBrush" Value="#60A5FA"/>
+      <Setter Property="BorderBrush" Value="Transparent"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="FontSize" Value="15"/>
+      <Setter Property="VerticalContentAlignment" Value="Center"/>
+      <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="TextBox">
+            <ScrollViewer x:Name="PART_ContentHost" Focusable="False" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden" Margin="0" VerticalAlignment="Center"/>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <!-- GoOS orb (assistant) button -->
+    <Style x:Key="OrbButton" TargetType="Button">
+      <Setter Property="Width" Value="40"/>
+      <Setter Property="Height" Value="40"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Grid>
+              <Ellipse x:Name="orb" Stroke="#CCFFFFFF" StrokeThickness="1.5">
+                <Ellipse.Fill>
+                  <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Color="#38BDF8" Offset="0"/>
+                    <GradientStop Color="#2563EB" Offset="0.5"/>
+                    <GradientStop Color="#7C3AED" Offset="1"/>
+                  </LinearGradientBrush>
+                </Ellipse.Fill>
+              </Ellipse>
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Grid>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="orb" Property="Stroke" Value="#FFFFFF"/>
+                <Setter TargetName="orb" Property="StrokeThickness" Value="3"/>
+              </Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter TargetName="orb" Property="Stroke" Value="#FFFFFF"/>
+                <Setter TargetName="orb" Property="StrokeThickness" Value="3"/>
               </Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
@@ -142,102 +384,272 @@
         </Setter.Value>
       </Setter>
     </Style>
+
+    <!-- Slim floating scrollbar -->
+    <Style TargetType="ScrollBar">
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="Width" Value="10"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ScrollBar">
+            <Grid Background="Transparent">
+              <Track x:Name="PART_Track" IsDirectionReversed="True" Margin="2,4,2,4">
+                <Track.DecreaseRepeatButton>
+                  <RepeatButton Command="ScrollBar.PageUpCommand" Opacity="0" Focusable="False"/>
+                </Track.DecreaseRepeatButton>
+                <Track.Thumb>
+                  <Thumb>
+                    <Thumb.Template>
+                      <ControlTemplate TargetType="Thumb">
+                        <Border x:Name="tb" Background="#55FFFFFF" CornerRadius="3" Margin="1,0"/>
+                        <ControlTemplate.Triggers>
+                          <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="tb" Property="Background" Value="#99FFFFFF"/>
+                          </Trigger>
+                        </ControlTemplate.Triggers>
+                      </ControlTemplate>
+                    </Thumb.Template>
+                  </Thumb>
+                </Track.Thumb>
+                <Track.IncreaseRepeatButton>
+                  <RepeatButton Command="ScrollBar.PageDownCommand" Opacity="0" Focusable="False"/>
+                </Track.IncreaseRepeatButton>
+              </Track>
+            </Grid>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
   </Window.Resources>
 
-  <Grid>
-    <Grid.Background>
-      <LinearGradientBrush StartPoint="0,0" EndPoint="0.7,1">
-        <GradientStop Color="#0A1030" Offset="0"/>
-        <GradientStop Color="#0B0F24" Offset="0.45"/>
-        <GradientStop Color="#150C33" Offset="1"/>
-      </LinearGradientBrush>
-    </Grid.Background>
-    <Grid.RowDefinitions>
-      <RowDefinition Height="76"/>
-      <RowDefinition Height="58"/>
-      <RowDefinition Height="*"/>
-    </Grid.RowDefinitions>
-
-    <!-- top bar -->
-    <Grid Grid.Row="0" Margin="24,12,24,0">
-      <Grid.ColumnDefinitions>
-        <ColumnDefinition Width="Auto"/>
-        <ColumnDefinition Width="*"/>
-        <ColumnDefinition Width="Auto"/>
-      </Grid.ColumnDefinitions>
-
-      <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-        <Button x:Name="UserTileButton" Width="46" Height="46" Padding="0" Background="#5B6CFF" BorderBrush="#7DD3FC" BorderThickness="2" Click="UserTile_Click" ToolTip="GoSo Account">
-          <TextBlock x:Name="UserTileText" Text="GS" Foreground="#FFFFFF" FontSize="16" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-        </Button>
-        <StackPanel Orientation="Horizontal" Margin="14,0,0,0" VerticalAlignment="Center">
-          <Image Width="40" Height="40" Margin="0,0,8,0" Source="Assets/goos-icon.png" RenderOptions.BitmapScalingMode="HighQuality"/>
-          <TextBlock Text="GoOS" FontSize="24" FontWeight="SemiBold" Foreground="#FFFFFF" VerticalAlignment="Center"/>
-        </StackPanel>
-      </StackPanel>
-
-      <Grid Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center" Width="440">
-        <TextBox x:Name="SearchBox" Height="40" FontSize="16" Padding="12,7,12,7" TextChanged="SearchBox_TextChanged" KeyDown="SearchBox_KeyDown" GotKeyboardFocus="AnyTextBox_Focus"/>
-        <TextBlock x:Name="SearchHint" Text="🔍 Search games, apps, store...   (Y on controller)" Foreground="#8A96C4" Margin="14,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
-      </Grid>
-
-      <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-        <Button x:Name="OskButton" Content="⌨ Keyboard" Click="OskToggle_Click" Margin="0,0,12,0" ToolTip="On-Screen Keyboard (F2 / controller X)"/>
-        <TextBlock x:Name="InputStatus" Text="Input: Keyboard - Mouse - Touch" Foreground="#A5B4FC" FontSize="12" VerticalAlignment="Center" Margin="0,0,12,0"/>
-        <TextBlock x:Name="NetStatus" Text="Online" Foreground="#67E8F9" Margin="0,0,12,0" VerticalAlignment="Center" FontSize="13"/>
-        <TextBlock x:Name="ClockText" Text="" Foreground="#EEF2FF" FontSize="14" VerticalAlignment="Center"/>
-      </StackPanel>
+  <Grid x:Name="RootGrid" ClipToBounds="True">
+    <!-- ============ abstract blue / purple wave wallpaper (GoOS) ============ -->
+    <Grid x:Name="Wallpaper" ClipToBounds="True">
+      <Grid.Background>
+        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+          <GradientStop Color="#1D4ED8" Offset="0"/>
+          <GradientStop Color="#3B82F6" Offset="0.26"/>
+          <GradientStop Color="#6366F1" Offset="0.52"/>
+          <GradientStop Color="#8B5CF6" Offset="0.76"/>
+          <GradientStop Color="#C4B5FD" Offset="1"/>
+        </LinearGradientBrush>
+      </Grid.Background>
+      <Ellipse Width="1700" Height="980" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="-620,-560,0,0" Opacity="0.88" RenderTransformOrigin="0.5,0.5">
+        <Ellipse.RenderTransform><RotateTransform Angle="-14"/></Ellipse.RenderTransform>
+        <Ellipse.Fill>
+          <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+            <GradientStop Color="#22D3EE" Offset="0"/>
+            <GradientStop Color="#1D4ED8" Offset="0.6"/>
+            <GradientStop Color="#1E3A8A" Offset="1"/>
+          </LinearGradientBrush>
+        </Ellipse.Fill>
+        <Ellipse.Effect><BlurEffect Radius="70"/></Ellipse.Effect>
+      </Ellipse>
+      <Ellipse Width="2100" Height="520" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="-240,330,0,0" Opacity="0.78" RenderTransformOrigin="0.5,0.5">
+        <Ellipse.RenderTransform><RotateTransform Angle="-9"/></Ellipse.RenderTransform>
+        <Ellipse.Fill>
+          <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+            <GradientStop Color="#06B6D4" Offset="0"/>
+            <GradientStop Color="#2563EB" Offset="0.55"/>
+            <GradientStop Color="#60A5FA" Offset="1"/>
+          </LinearGradientBrush>
+        </Ellipse.Fill>
+        <Ellipse.Effect><BlurEffect Radius="60"/></Ellipse.Effect>
+      </Ellipse>
+      <Ellipse Width="1500" Height="900" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-560,-520" Opacity="0.85">
+        <Ellipse.Fill>
+          <LinearGradientBrush StartPoint="0,1" EndPoint="1,0">
+            <GradientStop Color="#A78BFA" Offset="0"/>
+            <GradientStop Color="#DDD6FE" Offset="0.7"/>
+            <GradientStop Color="#E9D5FF" Offset="1"/>
+          </LinearGradientBrush>
+        </Ellipse.Fill>
+        <Ellipse.Effect><BlurEffect Radius="80"/></Ellipse.Effect>
+      </Ellipse>
+      <Ellipse Width="1400" Height="620" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="-480,0,0,-420" Opacity="0.85" RenderTransformOrigin="0.5,0.5">
+        <Ellipse.RenderTransform><RotateTransform Angle="8"/></Ellipse.RenderTransform>
+        <Ellipse.Fill>
+          <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+            <GradientStop Color="#1E40AF" Offset="0"/>
+            <GradientStop Color="#3B82F6" Offset="0.6"/>
+            <GradientStop Color="#7C3AED" Offset="1"/>
+          </LinearGradientBrush>
+        </Ellipse.Fill>
+        <Ellipse.Effect><BlurEffect Radius="70"/></Ellipse.Effect>
+      </Ellipse>
+      <Ellipse Width="1100" Height="420" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="180,170,0,0" Opacity="0.42" RenderTransformOrigin="0.5,0.5">
+        <Ellipse.RenderTransform><RotateTransform Angle="12"/></Ellipse.RenderTransform>
+        <Ellipse.Fill>
+          <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+            <GradientStop Color="#7DD3FC" Offset="0"/>
+            <GradientStop Color="#818CF8" Offset="1"/>
+          </LinearGradientBrush>
+        </Ellipse.Fill>
+        <Ellipse.Effect><BlurEffect Radius="90"/></Ellipse.Effect>
+      </Ellipse>
+      <Ellipse Width="700" Height="280" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="380,420,0,0" Opacity="0.35" RenderTransformOrigin="0.5,0.5">
+        <Ellipse.RenderTransform><RotateTransform Angle="-24"/></Ellipse.RenderTransform>
+        <Ellipse.Fill>
+          <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+            <GradientStop Color="#0EA5E9" Offset="0"/>
+            <GradientStop Color="#4338CA" Offset="1"/>
+          </LinearGradientBrush>
+        </Ellipse.Fill>
+        <Ellipse.Effect><BlurEffect Radius="55"/></Ellipse.Effect>
+      </Ellipse>
     </Grid>
 
-    <!-- GoOS style tabs (blue + purple) -->
-    <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="28,6,24,0" VerticalAlignment="Bottom">
-      <Button Style="{StaticResource TabButton}" Content="📌 Pins" Tag="pins" Click="Nav_Click"/>
-      <Button Style="{StaticResource TabButton}" Content="🏠 Home" Tag="home" Click="Nav_Click"/>
-      <Button Style="{StaticResource TabButton}" Content="🎮 Games" Tag="games" Click="Nav_Click"/>
-      <Button Style="{StaticResource TabButton}" Content="🛒 Store" Tag="store" Click="Nav_Click"/>
-      <Button Style="{StaticResource TabButton}" Content="🧩 Apps" Tag="apps" Click="Nav_Click"/>
-      <Button Style="{StaticResource TabButton}" Content="🎵 Music" Tag="music" Click="Nav_Click"/>
-      <Button Style="{StaticResource TabButton}" Content="⚙ Settings" Tag="settings" Click="Nav_Click"/>
-    </StackPanel>
-
-    <!-- main area -->
-    <Grid Grid.Row="2">
+    <!-- ============ main layout: top search, glass panel, floating taskbar ============ -->
+    <Grid>
       <Grid.RowDefinitions>
         <RowDefinition Height="Auto"/>
         <RowDefinition Height="*"/>
+        <RowDefinition Height="Auto"/>
       </Grid.RowDefinitions>
-      <StackPanel Grid.Row="0" Margin="32,10,24,4">
-        <TextBlock x:Name="PageTitle" Text="Home" FontSize="26" FontWeight="SemiBold" Foreground="#EEF2FF"/>
-        <TextBlock x:Name="PageSubtitle" Text="" FontSize="13" Foreground="#9AA6D4" Margin="0,2,0,0"/>
+
+      <!-- top centered search pill + GoOS assistant orb -->
+      <StackPanel Grid.Row="0" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,12,0,0">
+        <Border Width="500" Height="40" CornerRadius="20" Background="#CCEAF2FF" BorderBrush="#66FFFFFF" BorderThickness="2">
+          <Border.Effect><DropShadowEffect BlurRadius="24" ShadowDepth="4" Opacity="0.22" Color="#0B1230"/></Border.Effect>
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*"/>
+              <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <Grid Grid.Column="0">
+              <TextBox x:Name="SearchBox" Style="{StaticResource SearchPillBox}" Height="36" FontSize="14" Margin="16,0,6,0" TextChanged="SearchBox_TextChanged" KeyDown="SearchBox_KeyDown" GotKeyboardFocus="AnyTextBox_Focus"/>
+              <TextBlock x:Name="SearchHint" Text="Type here to search" Foreground="#4B5B73" FontSize="14" Margin="18,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
+            </Grid>
+            <TextBlock Grid.Column="1" Text="&#xE721;" FontFamily="Segoe MDL2 Assets" FontSize="13" Foreground="#1E293B" VerticalAlignment="Center" Margin="6,0,16,0" IsHitTestVisible="False"/>
+          </Grid>
+        </Border>
+        <Button Style="{StaticResource OrbButton}" Margin="8,0,0,0" Click="OpenAssistant_Click" ToolTip="GoOS Assistant - open apps and games with AI">
+          <Image Source="Assets/goos-icon.png" Width="26" Height="26" RenderOptions.BitmapScalingMode="HighQuality"/>
+        </Button>
       </StackPanel>
-      <Grid Grid.Row="1">
-        <ScrollViewer x:Name="ContentScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" PanningMode="VerticalOnly" Focusable="False">
-          <StackPanel x:Name="ContentPanel" Margin="32,12,32,24"/>
-        </ScrollViewer>
-        <Border x:Name="FrameHost" Background="#070B1C" Visibility="Collapsed" Margin="24,0,24,16">
+
+      <!-- glass page panel (Start launcher on Home, deep glass on pages) -->
+      <Grid Grid.Row="1" Margin="0,6,0,0">
+        <Border x:Name="PageGlass" Width="880" HorizontalAlignment="Center" VerticalAlignment="Stretch" Margin="0,0,0,88"
+                CornerRadius="16" BorderThickness="1" Background="#E60A1030" BorderBrush="#40FFFFFF">
+          <Border.Effect><DropShadowEffect BlurRadius="44" ShadowDepth="12" Opacity="0.38" Color="#0B1230"/></Border.Effect>
           <Grid>
             <Grid.RowDefinitions>
               <RowDefinition Height="Auto"/>
               <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
-            <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,8">
-              <Button x:Name="BackToDashboardBtn" Content="⬅ Back to Dashboard" Click="BackToDashboard_Click" Margin="0,0,10,0"/>
-              <Button x:Name="PopOutBtn" Content="⤴ Pop Out" Click="PopOut_Click" Margin="0,0,10,0"/>
-              <TextBlock x:Name="FrameTitle" Foreground="#B4C0F0" VerticalAlignment="Center"/>
+            <StackPanel x:Name="PageHeader" Grid.Row="0" Margin="26,20,26,6">
+              <TextBlock x:Name="PageTitle" Text="Home" FontSize="24" FontWeight="SemiBold" Foreground="#EEF2FF"/>
+              <TextBlock x:Name="PageSubtitle" Text="" FontSize="13" Foreground="#A9B6E6" Margin="0,2,0,0"/>
             </StackPanel>
             <Grid Grid.Row="1">
-              <WebBrowser x:Name="EmbeddedBrowser"/>
-              <wv2:WebView2 x:Name="EmbeddedWeb" Visibility="Collapsed"/>
+              <ScrollViewer x:Name="ContentScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" PanningMode="VerticalOnly" Focusable="False">
+                <StackPanel x:Name="ContentPanel"/>
+              </ScrollViewer>
+              <Border x:Name="FrameHost" Background="#070B1C" Visibility="Collapsed" Margin="20,8,20,18" CornerRadius="10">
+                <Grid>
+                  <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                  </Grid.RowDefinitions>
+                  <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="10,8,10,8">
+                    <Button x:Name="BackToDashboardBtn" Content="⬅ Back to Dashboard" Click="BackToDashboard_Click" Margin="0,0,10,0"/>
+                    <Button x:Name="PopOutBtn" Content="⤴ Pop Out" Click="PopOut_Click" Margin="0,0,10,0"/>
+                    <TextBlock x:Name="FrameTitle" Foreground="#B4C0F0" VerticalAlignment="Center"/>
+                  </StackPanel>
+                  <Grid Grid.Row="1">
+                    <WebBrowser x:Name="EmbeddedBrowser"/>
+                    <wv2:WebView2 x:Name="EmbeddedWeb" Visibility="Collapsed"/>
+                  </Grid>
+                </Grid>
+              </Border>
             </Grid>
           </Grid>
         </Border>
       </Grid>
+
+      <!-- floating taskbar with app icons + system tray (Wi-Fi, Bluetooth, controller battery, clock) -->
+      <Border x:Name="Taskbar" Grid.Row="2" Width="780" Height="54" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,12"
+              CornerRadius="14" Background="#CCEAF2FF" BorderBrush="#66FFFFFF" BorderThickness="1.5">
+        <Border.Effect><DropShadowEffect BlurRadius="28" ShadowDepth="6" Opacity="0.3" Color="#0B1230"/></Border.Effect>
+        <Grid Margin="10,0,10,0">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="Auto"/>
+          </Grid.ColumnDefinitions>
+
+          <!-- app icons cluster -->
+          <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+            <Button Style="{StaticResource TaskbarButton}" Click="Nav_Click" Tag="home" ToolTip="GoOS Start - Home launcher">
+              <Image Source="Assets/goos-icon.png" Width="25" Height="25" RenderOptions.BitmapScalingMode="HighQuality"/>
+            </Button>
+            <Button Style="{StaticResource TaskbarButton}" Click="FocusSearch_Click" ToolTip="Search GoOS">
+              <TextBlock Text="&#xE721;" FontFamily="Segoe MDL2 Assets" FontSize="15" Foreground="#0F172A"/>
+            </Button>
+            <Border Width="1" Height="28" Background="#330F172A" Margin="6,0"/>
+            <Button Style="{StaticResource TaskbarButton}" Click="Nav_Click" Tag="pins" ToolTip="Pins">
+              <TextBlock Text="📌" FontFamily="Segoe UI Emoji" FontSize="15" Foreground="#0F172A"/>
+            </Button>
+            <Button Style="{StaticResource TaskbarButton}" Click="Nav_Click" Tag="games" ToolTip="Games">
+              <TextBlock Text="🎮" FontFamily="Segoe UI Emoji" FontSize="15" Foreground="#0F172A"/>
+            </Button>
+            <Button Style="{StaticResource TaskbarButton}" Click="Nav_Click" Tag="store" ToolTip="GoSo Store - 3000 games + 3000 apps">
+              <TextBlock Text="🛍" FontFamily="Segoe UI Emoji" FontSize="15" Foreground="#0F172A"/>
+            </Button>
+            <Button Style="{StaticResource TaskbarButton}" Click="Nav_Click" Tag="apps" ToolTip="Apps">
+              <TextBlock Text="🧩" FontFamily="Segoe UI Emoji" FontSize="15" Foreground="#0F172A"/>
+            </Button>
+            <Button Style="{StaticResource TaskbarButton}" Click="Nav_Click" Tag="music" ToolTip="Music">
+              <TextBlock Text="🎵" FontFamily="Segoe UI Emoji" FontSize="15" Foreground="#0F172A"/>
+            </Button>
+            <Button Style="{StaticResource TaskbarButton}" Click="ShowConnectivity_Click" ToolTip="Wi-Fi, Bluetooth &amp; controller battery">
+              <TextBlock Text="📶" FontFamily="Segoe UI Emoji" FontSize="14" Foreground="#0F172A"/>
+            </Button>
+            <Button Style="{StaticResource TaskbarButton}" Click="Nav_Click" Tag="settings" ToolTip="Settings">
+              <TextBlock Text="⚙" FontFamily="Segoe UI Emoji" FontSize="15" Foreground="#0F172A"/>
+            </Button>
+          </StackPanel>
+
+          <!-- system tray -->
+          <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+            <Button x:Name="TrayWifiButton" Style="{StaticResource TrayButton}" Click="ShowConnectivity_Click" ToolTip="Wi-Fi">
+              <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock x:Name="TrayWifiGlyph" Text="&#xE701;" FontFamily="Segoe MDL2 Assets" FontSize="13" Foreground="#0F172A" VerticalAlignment="Center"/>
+                <TextBlock x:Name="TrayWifiText" Text="Wi-Fi" Foreground="#0F172A" FontSize="11" VerticalAlignment="Center" Margin="4,0,0,0" MaxWidth="110" TextTrimming="CharacterEllipsis"/>
+              </StackPanel>
+            </Button>
+            <Button x:Name="TrayBtButton" Style="{StaticResource TrayButton}" Click="ShowConnectivity_Click" ToolTip="Bluetooth">
+              <TextBlock x:Name="TrayBtGlyph" Text="&#xE702;" FontFamily="Segoe MDL2 Assets" FontSize="13" Foreground="#0F172A" VerticalAlignment="Center"/>
+            </Button>
+            <Button x:Name="TrayBatteryButton" Style="{StaticResource TrayButton}" Click="ShowConnectivity_Click" ToolTip="Controller battery">
+              <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock Text="🎮" FontFamily="Segoe UI Emoji" FontSize="13" VerticalAlignment="Center"/>
+                <Grid Margin="4,0,3,0" VerticalAlignment="Center" Width="24" Height="12">
+                  <Border Width="21" Height="12" CornerRadius="3" BorderBrush="#0F172A" BorderThickness="1.5" HorizontalAlignment="Left" Background="#1AFFFFFF"/>
+                  <Border Width="2.5" Height="5" CornerRadius="1" Background="#0F172A" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                  <Border x:Name="BatteryFill" Height="6" CornerRadius="1.5" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="3,0,0,0" Width="0" Background="#16A34A"/>
+                </Grid>
+                <TextBlock x:Name="BatteryText" Text="—" Foreground="#0F172A" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center"/>
+              </StackPanel>
+            </Button>
+            <Border Width="1" Height="22" Background="#330F172A" Margin="5,0"/>
+            <TextBlock x:Name="ClockText" Text="" Foreground="#0F172A" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center" Margin="6,0,6,0"/>
+          </StackPanel>
+        </Grid>
+      </Border>
     </Grid>
 
+    <!-- hidden legacy status text blocks (kept for code compatibility) -->
+    <StackPanel Visibility="Collapsed">
+      <TextBlock x:Name="InputStatus" Text="Input: Keyboard - Mouse - Touch"/>
+      <TextBlock x:Name="UserTileText" Text="GS"/>
+    </StackPanel>
+
     <!-- Esc Guide menu overlay -->
-    <Border x:Name="GuideOverlay" Grid.Row="0" Grid.RowSpan="3" Background="#EE070B1C" Visibility="Collapsed" Panel.ZIndex="50">
+    <Border x:Name="GuideOverlay" Background="#EE070B1C" Visibility="Collapsed" Panel.ZIndex="50">
       <Grid>
-        <Border Width="620" Background="#111834" CornerRadius="8" Padding="26" HorizontalAlignment="Center" VerticalAlignment="Center" BorderBrush="#2B3768" BorderThickness="1">
+        <Border Width="620" Background="#111834" CornerRadius="12" Padding="26" HorizontalAlignment="Center" VerticalAlignment="Center" BorderBrush="#2B3768" BorderThickness="1">
           <StackPanel>
             <TextBlock Text="GoOS Guide" FontSize="30" FontWeight="Bold" Foreground="#FFFFFF"/>
             <TextBlock Text="Windows on desktop  -  keyboard/controller/touch: choose and press A/Enter" Foreground="#A3AEE0" FontSize="14" Margin="0,4,0,12"/>
@@ -255,7 +667,7 @@
     </Border>
 
     <!-- On-Screen Keyboard overlay -->
-    <Border x:Name="OskOverlay" Grid.Row="0" Grid.RowSpan="3" Background="#B0070B1C" Visibility="Collapsed" Panel.ZIndex="60" VerticalAlignment="Bottom">
+    <Border x:Name="OskOverlay" Background="#B0070B1C" Visibility="Collapsed" Panel.ZIndex="60" VerticalAlignment="Bottom">
       <Border Background="#131B3A" BorderBrush="#FFFFFF" BorderThickness="3" CornerRadius="8" Margin="24,0,24,18" Padding="14">
         <StackPanel>
           <Grid Margin="0,0,0,8">
