@@ -656,7 +656,7 @@ public partial class MainWindow
 
     private void RenderGoSoStore()
     {
-        SetPage("GoSo Store", "GoSo Store - " + GoSoCatalog.GamesCount + " games + " + GoSoCatalog.AppsCount + " apps + classic freebies. Install free to your USB library.");
+        SetPage("GoSo Store", "GoSo Store - " + GoSoCatalog.GamesCount + " games + " + GoSoCatalog.AppsCount + " apps. 2D games and apps are paid via Stripe; 3D games/classics include free items.");
         var installed = _library.Count(x => !string.IsNullOrEmpty(x.CatalogId));
         var classicOwned = StoreCatalog().Count(i => File.Exists(Path.Combine(_root, "games", i.FileName)));
         ContentPanel.Children.Add(new TextBlock { Text = "GoSo Store catalog: " + GoSoCatalog.GamesCount + " games + " + GoSoCatalog.AppsCount + " apps   -   Installed from GoSo Store: " + installed + "   -   Classic games installed: " + classicOwned, Foreground = Brush("#67E8F9"), Margin = new Thickness(0, 0, 0, 10), TextWrapping = TextWrapping.Wrap });

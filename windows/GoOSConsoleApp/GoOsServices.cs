@@ -24,6 +24,7 @@ public class CatalogItem
     public int SizeMb { get; set; }
     public int Downloads { get; set; }
     public string Version { get; set; } = "1.0.0";
+    public double Price { get; set; } = 0;
 }
 
 public static class GoSoCatalog
@@ -135,6 +136,10 @@ public static class GoSoCatalog
                 Downloads = 1200 + (i * 7919) % 98000,
                 Version = "1." + (i % 10) + "." + (i % 7)
             };
+            // 2D games and all apps cost money (GoSo Store pricing)
+            if (!games) item.Price = 0.99 + ((i % 9) * 0.5); // 2k apps paid
+            else if (string.Equals(item.Category, "2D", StringComparison.OrdinalIgnoreCase) || string.Equals(item.Category, "Puzzle", StringComparison.OrdinalIgnoreCase) || string.Equals(item.Category, "Arcade", StringComparison.OrdinalIgnoreCase))
+                item.Price = 0.99 + ((i % 7) * 0.5);
             list.Add(item);
         }
         return list;
