@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
@@ -68,6 +68,7 @@ public class ExtrasState
     public string LastSeenVersion { get; set; } = "";
     public string StripePublishableKey { get; set; } = ""; // pk_test... (public). Never store secret keys.
     public string PaymentApiUrl { get; set; } = ""; // Cloudflare Worker base URL, e.g. https://goos-payments.<subdomain>.workers.dev
+    public string StripePaymentLink { get; set; } = "https://buy.stripe.com/test_28E8wOewJ7MQdHO7Z58bS00"; // Stripe Payment Link (simple no-backend option)
 }
 
 public class PremiumItem
@@ -83,12 +84,12 @@ public static class PremiumStore
 {
     public static readonly PremiumItem[] Items =
     {
-        new() { Id = "premium-001", Name = "Quantum Drift Deluxe", Desc = "4K remaster + Season Pass + 12 cars", Icon = "🚀", Price = 9.99 },
-        new() { Id = "premium-002", Name = "Neon Drift 3D - Ultimate", Desc = "All tracks, skins and night mode", Icon = "🏎", Price = 4.99 },
-        new() { Id = "premium-003", Name = "GoOS Creator Bundle", Desc = "Dev Kit Pro templates + priority publishing", Icon = "🛠", Price = 7.99 },
-        new() { Id = "premium-004", Name = "Cloud Saves 1 Year", Desc = "Sync your GoOS library across consoles", Icon = "☁", Price = 3.99 },
-        new() { Id = "premium-005", Name = "GoGaming Mode Plus", Desc = "Extra boost profiles + game boost presets", Icon = "⚡", Price = 2.99 },
-        new() { Id = "premium-006", Name = "Space Arena 3D - Nova Pack", Desc = "New arenas, bosses and co-op mode", Icon = "🌌", Price = 4.99 },
+        new() { Id = "premium-001", Name = "Quantum Drift Deluxe", Desc = "4K remaster + Season Pass + 12 cars", Icon = "ðŸš€", Price = 9.99 },
+        new() { Id = "premium-002", Name = "Neon Drift 3D - Ultimate", Desc = "All tracks, skins and night mode", Icon = "ðŸŽ", Price = 4.99 },
+        new() { Id = "premium-003", Name = "GoOS Creator Bundle", Desc = "Dev Kit Pro templates + priority publishing", Icon = "ðŸ› ", Price = 7.99 },
+        new() { Id = "premium-004", Name = "Cloud Saves 1 Year", Desc = "Sync your GoOS library across consoles", Icon = "â˜", Price = 3.99 },
+        new() { Id = "premium-005", Name = "GoGaming Mode Plus", Desc = "Extra boost profiles + game boost presets", Icon = "âš¡", Price = 2.99 },
+        new() { Id = "premium-006", Name = "Space Arena 3D - Nova Pack", Desc = "New arenas, bosses and co-op mode", Icon = "ðŸŒŒ", Price = 4.99 },
     };
     public static PremiumItem? Find(string id) => Items.FirstOrDefault(x => x.Id == id);
 }
@@ -385,7 +386,7 @@ public static class DisplayExtras
             dm.dmPelsWidth = w; dm.dmPelsHeight = h; dm.dmDisplayOrientation = orientation;
             dm.dmFields = 0x80000 | 0x100000 | 0x80; // DM_PELSWIDTH | DM_PELSHEIGHT | DM_DISPLAYORIENTATION
             int res = ChangeDisplaySettingsEx(null, ref dm, IntPtr.Zero, 1, IntPtr.Zero);
-            return res == 0 ? (true, "Screen rotated to " + degrees + "°.") : (false, "This display driver does not support rotation (" + res + "). Rotation works on tablets, convertibles and drivers that support it.");
+            return res == 0 ? (true, "Screen rotated to " + degrees + "Â°.") : (false, "This display driver does not support rotation (" + res + "). Rotation works on tablets, convertibles and drivers that support it.");
         }
         catch (Exception ex) { return (false, "Rotation failed: " + ex.Message); }
     }
@@ -651,7 +652,7 @@ public class GoxManifest
     public string Author { get; set; } = "";
     public string Description { get; set; } = "";
     public string Entry { get; set; } = "index.html";
-    public string Icon { get; set; } = "🎮";
+    public string Icon { get; set; } = "ðŸŽ®";
     public string Type { get; set; } = "web";
     public string MinGoOS { get; set; } = "2.4.0";
 }
@@ -680,7 +681,7 @@ public static class GoxService
                 Directory.CreateDirectory(dir);
                 var entry = Path.Combine(dir, "index.html");
                 File.Copy(packagePath, entry, true);
-                var mf = new GoxManifest { Id = id, Name = string.IsNullOrWhiteSpace(displayName) ? Path.GetFileNameWithoutExtension(packagePath) : displayName, Description = "GoOS Script (.gos)", Entry = "index.html", Icon = "📜", Type = "web" };
+                var mf = new GoxManifest { Id = id, Name = string.IsNullOrWhiteSpace(displayName) ? Path.GetFileNameWithoutExtension(packagePath) : displayName, Description = "GoOS Script (.gos)", Entry = "index.html", Icon = "ðŸ“œ", Type = "web" };
                 return (true, "Loaded GoOS script " + mf.Name, mf, entry);
             }
 
@@ -741,13 +742,13 @@ public static class GoxService
             var manifest = new GoxManifest
             {
                 Id = id, Name = name, Version = "1.0.0", Author = "GoSo Softwares", Type = "web",
-                Description = game ? "A GoOS game built with the GoOS SDK" : "A GoOS app built with the GoOS SDK", Entry = "index.html", Icon = game ? "🎮" : "🧩"
+                Description = game ? "A GoOS game built with the GoOS SDK" : "A GoOS app built with the GoOS SDK", Entry = "index.html", Icon = game ? "ðŸŽ®" : "ðŸ§©"
             };
             File.WriteAllText(Path.Combine(dir, "manifest.json"), JsonSerializer.Serialize(manifest, new JsonSerializerOptions { WriteIndented = true }));
             var body = "<!doctype html><html><head><meta charset=\"utf-8\"><title>" + System.Net.WebUtility.HtmlEncode(name) + "</title><style>" +
                        "html,body{margin:0;height:100%;background:radial-gradient(circle at 30% 20%,#1d4ed8,#0b1030 70%);color:#eef2ff;font-family:'Segoe UI',sans-serif;display:flex;align-items:center;justify-content:center;flex-direction:column;overflow:hidden}" +
                        "h1{font-size:42px;margin:0 0 8px}p{color:#9aa6d4}.box{width:90px;height:90px;border-radius:22px;background:linear-gradient(135deg,#38bdf8,#7c3aed);display:flex;align-items:center;justify-content:center;font-size:44px;margin-bottom:18px;box-shadow:0 16px 40px #0007}</style></head><body>" +
-                       "<div class=\"box\">" + (game ? "🎮" : "🧩") + "</div><h1>" + System.Net.WebUtility.HtmlEncode(name) + "</h1><p>GoOS SDK app - edit index.html, then pack it as " + id + ".gox</p>" +
+                       "<div class=\"box\">" + (game ? "ðŸŽ®" : "ðŸ§©") + "</div><h1>" + System.Net.WebUtility.HtmlEncode(name) + "</h1><p>GoOS SDK app - edit index.html, then pack it as " + id + ".gox</p>" +
                        "<script>window.addEventListener('keydown',e=>{document.title='key:'+e.key});</script></body></html>";
             File.WriteAllText(Path.Combine(dir, "index.html"), body);
             var readme = "GoOS SDK project: " + name + "\n\nFiles:\n  manifest.json  - app identity (id, name, version, entry, icon)\n  index.html     - your app/game (HTML/CSS/JS)\n\nPack it:\n  GoOS Dev Kit -> Pack .gox folder  OR  goos-sdk pack . " + id + ".gox\nRun it:\n  GoOS Dev Kit -> Open .gox / .gos package, or double-click the .gox file in Windows (GoOS Installer Assistant registers the file type).\n";
@@ -1112,3 +1113,4 @@ public static class IsoBuilder
         fs.Write(sec, 0, sec.Length);
     }
 }
+

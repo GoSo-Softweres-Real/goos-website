@@ -342,6 +342,7 @@ public partial class MainWindow : Window
         PageGlass.Background = home ? Brush("#D9EEF4FF") : Brush("#E60A1030");
         PageGlass.BorderBrush = home ? Brush("#99FFFFFF") : Brush("#40FFFFFF");
         ContentPanel.Margin = home ? new Thickness(0) : new Thickness(26, 0, 26, 24);
+        if (DesktopIconsPanel != null) DesktopIconsPanel.Visibility = home ? Visibility.Visible : Visibility.Collapsed;
         ApplyResponsiveLayout();
     }
 

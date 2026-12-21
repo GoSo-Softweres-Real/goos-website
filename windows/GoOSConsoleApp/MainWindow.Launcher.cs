@@ -166,27 +166,33 @@ public partial class MainWindow
         pill.Click += (_, _) => FocusSearch();
         left.Children.Add(pill);
 
-        // alphabetical app list (AppEntries + installed library games)
-        var entries = new List<(string Name, string Sub, string Icon, Action Act)>();
-        foreach (var app in AppEntries())
-            entries.Add((app.Name, app.Sub, IconForApp(app.Name), app.Act));
-        foreach (var g0 in _library)
+        // grouped apps/games list (clear Start menu)
+        void AddGroupHeader(string text, string icon)
+        {
+            var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(4, 12, 0, 4) };
+            row.Children.Add(new TextBlock { Text = icon, FontFamily = new FontFamily("Segoe UI Emoji"), FontSize = 13, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0,0,6,0) });
+            row.Children.Add(new TextBlock { Text = text, Foreground = DarkInk, FontSize = 13, FontWeight = FontWeights.Bold, VerticalAlignment = VerticalAlignment.Center });
+            left.Children.Add(row);
+        }
+
+        AddGroupHeader("Games", "🎮");
+        var games = _library.Where(g => (g.Group ?? "").Equals("Games", StringComparison.OrdinalIgnoreCase) || (g.Kind ?? "").Contains("Game", StringComparison.OrdinalIgnoreCase) || (g.Kind ?? "").Contains("3D", StringComparison.OrdinalIgnoreCase))
+            .GroupBy(g => g.Name).Select(g => g.First()).OrderBy(g => g.Name).Take(8).ToList();
+        foreach (var g0 in games)
         {
             var g = g0;
-            if (entries.Any(e => e.Name.Equals(g.Name, StringComparison.OrdinalIgnoreCase))) continue;
-            entries.Add((g.Name, g.Kind, string.IsNullOrEmpty(g.Icon) ? "🎮" : g.Icon, () => LaunchGame(g)));
+            left.Children.Add(LauncherRowBtn(g.Name, string.IsNullOrEmpty(g.Icon) ? "🎮" : g.Icon, g.Kind, () => LaunchGame(g)));
         }
-        foreach (var grp in entries.GroupBy(e => char.ToUpperInvariant(e.Name.Trim()[0])).OrderBy(g => g.Key))
-        {
-            left.Children.Add(new Border
-            {
-                Width = 26, Height = 26, CornerRadius = new CornerRadius(6), Background = Brush("#66FFFFFF"), HorizontalAlignment = HorizontalAlignment.Left,
-                Margin = new Thickness(4, 10, 0, 4),
-                Child = new TextBlock { Text = grp.Key.ToString(), Foreground = DarkInk, FontSize = 13, FontWeight = FontWeights.Bold, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center }
-            });
-            foreach (var e in grp.OrderBy(x => x.Name, StringComparer.OrdinalIgnoreCase))
-                left.Children.Add(LauncherRowBtn(e.Name, e.Icon, e.Sub, e.Act));
-        }
+        if (games.Count == 0) left.Children.Add(new TextBlock { Text = "No games yet - open GoSo Store", Foreground = MutedInk, FontSize = 12, Margin = new Thickness(6,2,0,2) });
+
+        AddGroupHeader("Apps", "🧩");
+        var appEntries = AppEntries().Take(10).ToList();
+        foreach (var app in appEntries)
+            left.Children.Add(LauncherRowBtn(app.Name, IconForApp(app.Name), app.Sub, app.Act));
+
+        AddGroupHeader("All apps", "📦");
+        foreach (var app in AppEntries().Skip(10).OrderBy(x => x.Name))
+            left.Children.Add(LauncherRowBtn(app.Name, IconForApp(app.Name), app.Sub, app.Act));
         Grid.SetColumn(left, 0);
         root.Children.Add(left);
 
@@ -221,6 +227,51 @@ public partial class MainWindow
         for (int i = 0; i < pinned.Length; i++)
             pinnedWrap.Children.Add(PinnedBtn(pinned[i].Name, pinned[i].Icon, pinned[i].Act, i));
         right.Children.Add(pinnedWrap);
+
+        // Games / Apps groups on home screen
+        var grpHead = new Grid { Margin = new Thickness(0, 14, 0, 8) };
+        grpHead.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        grpHead.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        var grpTitle = new TextBlock { Text = "Games & apps", Foreground = DarkInk, FontSize = 17, FontWeight = FontWeights.SemiBold, Margin = new Thickness(2,0,0,0), VerticalAlignment = VerticalAlignment.Center };
+        Grid.SetColumn(grpTitle, 0); grpHead.Children.Add(grpTitle);
+        var libBtn = new Button { Style = (Style)FindResource("SmallPillButton"), Content = "Library ›", ToolTip = "Open Library" };
+        libBtn.Click += (_, _) => ShowLibrary();
+        Grid.SetColumn(libBtn, 1); grpHead.Children.Add(libBtn);
+        right.Children.Add(grpHead);
+
+        var groupsWrap = new WrapPanel();
+        void AddHomeGroup(string name, string icon, IEnumerable<(string Title,string Sub,string Icon,Action Act)> items, Action openAll)
+        {
+            var card = new Border { Width = 250, Background = Brush("#55FFFFFF"), CornerRadius = new CornerRadius(12), Padding = new Thickness(12), Margin = new Thickness(0,0,10,10) };
+            var sp = new StackPanel();
+            var h = new Grid(); h.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(1,GridUnitType.Star)}); h.ColumnDefinitions.Add(new ColumnDefinition{Width=GridLength.Auto});
+            var t = new StackPanel{Orientation=Orientation.Horizontal}; t.Children.Add(new TextBlock{Text=icon,FontFamily=new FontFamily("Segoe UI Emoji"),FontSize=14,Margin=new Thickness(0,0,6,0)}); t.Children.Add(new TextBlock{Text=name,Foreground=DarkInk,FontSize=14,FontWeight=FontWeights.SemiBold});
+            h.Children.Add(t); var more = new Button{Style=(Style)FindResource("SmallPillButton"),Content="Open"}; more.Click+=(_,_)=>openAll(); Grid.SetColumn(more,1); h.Children.Add(more); sp.Children.Add(h);
+            foreach(var it in items.Take(4))
+            {
+                var b = new Button{Style=(Style)FindResource("LauncherRow"), Padding=new Thickness(4,4,4,4), Margin=new Thickness(0,2,0,0)};
+                var g = new Grid(); g.ColumnDefinitions.Add(new ColumnDefinition{Width=GridLength.Auto}); g.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(1,GridUnitType.Star)});
+                g.Children.Add(new TextBlock{Text=it.Icon,FontFamily=new FontFamily("Segoe UI Emoji"),FontSize=14,VerticalAlignment=VerticalAlignment.Center,Margin=new Thickness(0,0,8,0)});
+                var tx = new StackPanel(); tx.Children.Add(new TextBlock{Text=it.Title,Foreground=DarkInk,FontSize=12.5,FontWeight=FontWeights.SemiBold,TextTrimming=TextTrimming.CharacterEllipsis}); tx.Children.Add(new TextBlock{Text=it.Sub,Foreground=MutedInk,FontSize=11,TextTrimming=TextTrimming.CharacterEllipsis});
+                Grid.SetColumn(tx,1); g.Children.Add(tx); b.Content=g; var act=it.Act; b.Click+=(_,_)=>{try{act();}catch(Exception ex){MessageBox.Show(ex.Message,"GoOS");}}; sp.Children.Add(b);
+            }
+            card.Child = sp; groupsWrap.Children.Add(card);
+        }
+
+        var homeGames = _library.Where(g => (g.Group ?? "").Equals("Games", StringComparison.OrdinalIgnoreCase) || (g.Kind ?? "").Contains("Game", StringComparison.OrdinalIgnoreCase) || (g.Kind ?? "").Contains("3D", StringComparison.OrdinalIgnoreCase))
+            .GroupBy(g=>g.Name).Select(g=>g.First()).Take(4)
+            .Select(g => (Title:g.Name, Sub:g.Kind, Icon:string.IsNullOrEmpty(g.Icon)?"🎮":g.Icon, Act:(Action)(() => LaunchGame(g)))).ToList();
+        if(homeGames.Count==0) homeGames = PreinstalledGames().Select(g => (Title:g.Name, Sub:g.Kind, Icon:"🎮", Act:(Action)(() => LaunchGame(g)))).Take(4).ToList();
+        AddHomeGroup("Games", "🎮", homeGames, ShowGamesDashboard);
+
+        var homeApps = new List<(string Title,string Sub,string Icon,Action Act)> {
+            ("GoSo Store","Games & apps","🛍", () => ShowGoSoStore(true)),
+            ("YouTube","Watch videos","📺", OpenYouTubeApp),
+            ("ChatGPT","AI chat","🤖", OpenChatGptApp),
+            ("PlayForge","Web game","🕹", ShowPlayForge)
+        };
+        AddHomeGroup("Apps", "🧩", homeApps, ShowApps);
+        right.Children.Add(groupsWrap);
 
         var recHead = new Grid { Margin = new Thickness(0, 16, 0, 8) };
         recHead.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });

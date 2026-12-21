@@ -534,8 +534,10 @@
       </Border>
       </StackPanel>
 
-      <!-- glass page panel (Start launcher on Home, deep glass on pages) -->
+      <!-- desktop icons on wallpaper (home screen) -->
       <Grid Grid.Row="1" Margin="0,6,0,0">
+
+      <!-- glass page panel (Start launcher on Home, deep glass on pages) -->
         <Border x:Name="PageGlass" Width="880" HorizontalAlignment="Center" VerticalAlignment="Stretch" Margin="0,0,0,88"
                 CornerRadius="16" BorderThickness="1" Background="#E60A1030" BorderBrush="#40FFFFFF">
           <Grid>
@@ -571,6 +573,27 @@
             </Grid>
           </Grid>
         </Border>
+
+        <WrapPanel x:Name="DesktopIconsPanel" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="18,10,0,0" Width="320" Panel.ZIndex="5">
+          <Button Style="{StaticResource TrayButton}" Click="DesktopIcon_Click" Tag="goso-store" Width="88" Height="86" Margin="4" ToolTip="GoSo Store">
+            <StackPanel><Border Width="44" Height="44" CornerRadius="12" Background="#CC2563EB"><TextBlock Text="🛍" FontFamily="Segoe UI Emoji" FontSize="22" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border><TextBlock Text="GoSo Store" Foreground="White" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,6,0,0" TextWrapping="Wrap" TextAlignment="Center"/></StackPanel>
+          </Button>
+          <Button Style="{StaticResource TrayButton}" Click="DesktopIcon_Click" Tag="games" Width="88" Height="86" Margin="4" ToolTip="Games">
+            <StackPanel><Border Width="44" Height="44" CornerRadius="12" Background="#CC7C3AED"><TextBlock Text="🎮" FontFamily="Segoe UI Emoji" FontSize="22" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border><TextBlock Text="Games" Foreground="White" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,6,0,0"/></StackPanel>
+          </Button>
+          <Button Style="{StaticResource TrayButton}" Click="DesktopIcon_Click" Tag="playforge" Width="88" Height="86" Margin="4" ToolTip="PlayForge">
+            <StackPanel><Border Width="44" Height="44" CornerRadius="12" Background="#CC0EA5E9"><TextBlock Text="🕹" FontFamily="Segoe UI Emoji" FontSize="22" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border><TextBlock Text="PlayForge" Foreground="White" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,6,0,0"/></StackPanel>
+          </Button>
+          <Button Style="{StaticResource TrayButton}" Click="DesktopIcon_Click" Tag="youtube" Width="88" Height="86" Margin="4" ToolTip="YouTube">
+            <StackPanel><Border Width="44" Height="44" CornerRadius="12" Background="#CCEF4444"><TextBlock Text="📺" FontFamily="Segoe UI Emoji" FontSize="22" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border><TextBlock Text="YouTube" Foreground="White" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,6,0,0"/></StackPanel>
+          </Button>
+          <Button Style="{StaticResource TrayButton}" Click="DesktopIcon_Click" Tag="chatgpt" Width="88" Height="86" Margin="4" ToolTip="ChatGPT">
+            <StackPanel><Border Width="44" Height="44" CornerRadius="12" Background="#CC10B981"><TextBlock Text="🤖" FontFamily="Segoe UI Emoji" FontSize="22" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border><TextBlock Text="ChatGPT" Foreground="White" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,6,0,0"/></StackPanel>
+          </Button>
+          <Button Style="{StaticResource TrayButton}" Click="DesktopIcon_Click" Tag="settings" Width="88" Height="86" Margin="4" ToolTip="Settings">
+            <StackPanel><Border Width="44" Height="44" CornerRadius="12" Background="#CC64748B"><TextBlock Text="⚙" FontFamily="Segoe UI Emoji" FontSize="22" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border><TextBlock Text="Settings" Foreground="White" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,6,0,0"/></StackPanel>
+          </Button>
+        </WrapPanel>
       </Grid>
 
       <!-- floating taskbar with app icons + system tray (Wi-Fi, Bluetooth, controller battery, clock) -->
