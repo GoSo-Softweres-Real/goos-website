@@ -295,4 +295,57 @@ public partial class MainWindow
         ContentPanel.Children.Add(card);
         LoadDevices();
     }
+
+    public static string GoOsOwner => "GoSo Softwere's";
+    public static string GoOsAdmin => "GoSo Softwere's (Dev/Owner/Admin)";
+
+    private void ShowDeviceBuildsPage()
+    {
+        SetPage("Device & Builds", "Device name, location, build channel, OEM branding");
+        var card = new Border { Background = Brush("#141D42"), CornerRadius = new CornerRadius(14), Padding = new Thickness(20), Margin = new Thickness(0,0,0,12), MaxWidth = 980, HorizontalAlignment = HorizontalAlignment.Left };
+        var sp = new StackPanel();
+        sp.Children.Add(new TextBlock { Text = "Device & Builds", Foreground = Brush("#EEF2FF"), FontSize = 22, FontWeight = FontWeights.SemiBold });
+        sp.Children.Add(new TextBlock { Text = "Owner/Admin: " + GoOsAdmin, Foreground = Brush("#93C5FD"), Margin = new Thickness(0,4,0,10) });
+
+        sp.Children.Add(new TextBlock { Text = "Device name", Foreground = Brush("#A9B6E6") });
+        var nameBox = new TextBox { Text = _extras.DeviceName ?? Environment.MachineName, Width = 320, Margin = new Thickness(0,4,0,8) };
+        sp.Children.Add(nameBox);
+        sp.Children.Add(new TextBlock { Text = "Location", Foreground = Brush("#A9B6E6") });
+        var locBox = new TextBox { Text = _extras.DeviceLocation ?? "", Width = 320, Margin = new Thickness(0,4,0,8) };
+        sp.Children.Add(locBox);
+
+        sp.Children.Add(new TextBlock { Text = "Build channel", Foreground = Brush("#A9B6E6"), Margin = new Thickness(0,8,0,4) });
+        var channel = new ComboBox { Width = 220, Margin = new Thickness(0,0,0,8) };
+        foreach (var b in new[] { "Stable", "Beta", "Nightly" }) channel.Items.Add(b);
+        channel.SelectedItem = _extras.BuildChannel ?? "Stable";
+        sp.Children.Add(channel);
+
+        sp.Children.Add(new TextBlock { Text = "OEM / Company UI branding", Foreground = Brush("#A9B6E6"), Margin = new Thickness(0,8,0,4) });
+        var oem = new ComboBox { Width = 260, Margin = new Thickness(0,0,0,8) };
+        foreach (var b in new[] { "GoSo Softwere's", "HP", "ASUS", "Microsoft", "Google", "Sony", "Nokia" }) oem.Items.Add(b);
+        oem.SelectedItem = string.IsNullOrWhiteSpace(_extras.OemBrand) ? "GoSo Softwere's" : _extras.OemBrand;
+        sp.Children.Add(oem);
+
+        sp.Children.Add(new TextBlock { Text = "Wallpaper (name/path)", Foreground = Brush("#A9B6E6"), Margin = new Thickness(0,8,0,4) });
+        var wp = new TextBox { Text = _extras.WallpaperName ?? "", Width = 420, Margin = new Thickness(0,0,0,8) };
+        sp.Children.Add(wp);
+
+        var row = new WrapPanel();
+        row.Children.Add(ActionButton("Save", (_,_) => {
+            _extras.DeviceName = string.IsNullOrWhiteSpace(nameBox.Text) ? Environment.MachineName : nameBox.Text.Trim();
+            _extras.DeviceLocation = (locBox.Text ?? "").Trim();
+            _extras.BuildChannel = channel.SelectedItem?.ToString() ?? "Stable";
+            _extras.OemBrand = oem.SelectedItem?.ToString() ?? "GoSo Softwere's";
+            _extras.WallpaperName = (wp.Text ?? "").Trim();
+            SaveExtras();
+            Notify("GoOS", "Device/build/OEM settings saved.", "⚙");
+            ShowDeviceBuildsPage();
+        }, "#16A34A"));
+        row.Children.Add(ActionButton("Apply Wallpaper", (_,_) => { _extras.WallpaperName = (wp.Text ?? "").Trim(); SaveExtras(); ApplyWallpaper(); }, "#2563EB"));
+        sp.Children.Add(row);
+
+        sp.Children.Add(new TextBlock { Text = "Builds: Stable (recommended), Beta (early features), Nightly (latest dev). OEM branding lets companies customize GoOS UI (taskbar/wallpaper/theme) while GoSo Softwere's remains dev/owner/admin.", Foreground = Brush("#9AA6D4"), Margin = new Thickness(0,10,0,0), TextWrapping = TextWrapping.Wrap });
+        card.Child = sp;
+        ContentPanel.Children.Add(card);
+    }
 }

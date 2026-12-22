@@ -885,8 +885,10 @@ public partial class MainWindow
         try
         {
             var g = InstallCatalogItem(item);
-            _chat.Add(new ChatMessage { From = "GoSo Store", Text = "Installed " + item.Name + " (" + item.Type + ").", Time = DateTime.Now.ToString("HH:mm") });
+            try { AddDesktopShortcutForGame(g); } catch { }
+            _chat.Add(new ChatMessage { From = "GoSo Store", Text = "Installed " + item.Name + " (" + item.Type + "). Added to desktop.", Time = DateTime.Now.ToString("HH:mm") });
             SaveJson(_chatFile, _chat);
+            try { RenderDesktopIcons(); } catch { }
             LaunchGame(g);
         }
         catch (Exception ex) { MessageBox.Show("Install failed: " + ex.Message, "GoSo Store"); }

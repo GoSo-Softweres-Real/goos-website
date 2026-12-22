@@ -1,0 +1,81 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GoOS 1™ Trailer</title>
+<style>
+  html,body{margin:0;height:100%;background:#050816;color:#fff;font-family:Segoe UI,Arial,sans-serif;overflow:hidden}
+  .stage{position:relative;height:100%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 20% 20%,#2563eb55,transparent 35%),radial-gradient(circle at 80% 30%,#7c3aed55,transparent 35%),linear-gradient(180deg,#050816,#0b1025)}
+  .scene{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px;opacity:0;transform:scale(.98);transition:opacity .8s ease,transform .8s ease}
+  .scene.show{opacity:1;transform:scale(1)}
+  .kicker{letter-spacing:.25em;text-transform:uppercase;color:#93c5fd;font-size:14px;margin-bottom:14px}
+  h1{font-size:72px;margin:0;line-height:1.05}
+  h2{font-size:48px;margin:0 0 16px}
+  p{font-size:24px;color:#cbd5ff;max-width:1000px;line-height:1.45;margin:14px 0 0}
+  .pill{display:inline-block;padding:10px 18px;border:1px solid #ffffff33;border-radius:999px;background:#ffffff10;margin:8px;font-size:20px}
+  .logo{width:120px;height:120px;border-radius:28px;background:linear-gradient(135deg,#38bdf8,#7c3aed);display:flex;align-items:center;justify-content:center;font-size:42px;font-weight:800;box-shadow:0 20px 60px #0008;margin-bottom:24px}
+  .bar{position:absolute;bottom:0;left:0;height:6px;background:linear-gradient(90deg,#38bdf8,#7c3aed);width:0%}
+  .time{position:absolute;top:18px;right:24px;color:#9fb0e8;font-size:14px}
+  .controls{position:absolute;bottom:18px;right:18px;display:flex;gap:8px}
+  button{background:#ffffff18;color:white;border:1px solid #ffffff2a;border-radius:10px;padding:10px 14px;cursor:pointer}
+</style></head><body>
+<div class="stage">
+  <div class="time" id="time">0:00 / 1:00</div>
+  <div class="scene show" data-start="0" data-end="8">
+    <div class="logo">GO</div>
+    <div class="kicker">GoSo Softwere's presents</div>
+    <h1>GoOS 1™</h1>
+    <p>The portable gaming & desktop OS experience.</p>
+  </div>
+  <div class="scene" data-start="8" data-end="16">
+    <div class="kicker">Plug in. Play.</div>
+    <h2>Run from USB</h2>
+    <p>Auto-open when plugged in. Auto-close when removed. Your GoOS goes where you go.</p>
+  </div>
+  <div class="scene" data-start="16" data-end="26">
+    <div class="kicker">Play everything</div>
+    <h2>GoSo Store + Gaming</h2>
+    <p><span class="pill">Games</span><span class="pill">Apps</span><span class="pill">Stripe Payments</span><span class="pill">Game Collections</span></p>
+    <p>Buy, verify, install, and play — with real Stripe checkout and server-verified fulfillment.</p>
+  </div>
+  <div class="scene" data-start="26" data-end="36">
+    <div class="kicker">Your space</div>
+    <h2>Desktop. Folders. Groups.</h2>
+    <p><span class="pill">App Folders</span><span class="pill">Start Menu Groups</span><span class="pill">Game Libraries</span><span class="pill">Wallpaper</span></p>
+    <p>Make GoOS yours.</p>
+  </div>
+  <div class="scene" data-start="36" data-end="46">
+    <div class="kicker">Connected</div>
+    <h2>Wallet. Camera. Audio.</h2>
+    <p><span class="pill">GoOS Wallet</span><span class="pill">Camera</span><span class="pill">Wireless/Wired Headphones</span><span class="pill">Wireless Charging</span></p>
+  </div>
+  <div class="scene" data-start="46" data-end="54">
+    <div class="kicker">For everyone</div>
+    <h2>Stable. Beta. Nightly.</h2>
+    <p><span class="pill">GoSo Softwere's</span><span class="pill">HP</span><span class="pill">ASUS</span><span class="pill">Microsoft</span><span class="pill">Google</span><span class="pill">Sony</span><span class="pill">Nokia</span></p>
+    <p>OEM-ready UI. GoSo Softwere's is the Dev / Owner / Admin of GoOS.</p>
+  </div>
+  <div class="scene" data-start="54" data-end="60">
+    <div class="logo">GO</div>
+    <h1>GoOS 1™</h1>
+    <p>Download now. Plug in. Go.</p>
+    <p style="font-size:18px;color:#9fb0e8;margin-top:22px">goso-softweres-real.github.io/goos-website</p>
+  </div>
+  <div class="bar" id="bar"></div>
+  <div class="controls"><button onclick="restart()">Restart</button><button onclick="toggle()" id="pp">Pause</button></div>
+</div>
+<script>
+  const scenes=[...document.querySelectorAll('.scene')];
+  const bar=document.getElementById('bar');
+  const time=document.getElementById('time');
+  let t=0, playing=true, last=performance.now();
+  function fmt(s){ s=Math.max(0,Math.floor(s)); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); }
+  function render(){
+    scenes.forEach(s=>{ const a=+s.dataset.start,b=+s.dataset.end; s.classList.toggle('show', t>=a && t<b); });
+    bar.style.width=(Math.min(t,60)/60*100)+'%';
+    time.textContent=fmt(t)+' / 1:00';
+  }
+  function tick(now){ const dt=(now-last)/1000; last=now; if(playing){ t+=dt; if(t>=60){ t=60; playing=false; document.getElementById('pp').textContent='Play'; } } render(); requestAnimationFrame(tick); }
+  function restart(){ t=0; playing=true; document.getElementById('pp').textContent='Pause'; render(); }
+  function toggle(){ playing=!playing; document.getElementById('pp').textContent=playing?'Pause':'Play'; if(playing && t>=60) t=0; }
+  render(); requestAnimationFrame(tick);
+</script>
+</body></html>

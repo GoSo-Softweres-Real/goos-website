@@ -19,7 +19,7 @@ namespace GoOSConsoleApp;
 
 public partial class MainWindow
 {
-    public const string AppVersion = "2.6.10";
+    public const string AppVersion = "2.6.11";
 
     private string _extrasFile = "";
     private ExtrasState _extras = new();
@@ -1792,6 +1792,21 @@ public partial class MainWindow
 
     private string? _copiedDesktopAppId;
 
+    private void AddDesktopShortcutForGame(GameItem g)
+    {
+        if (g == null) return;
+        var name = string.IsNullOrWhiteSpace(g.Name) ? "Game" : g.Name.Trim();
+        // Ensure there's a group/folder entry so installed apps/games are organized on desktop.
+        var folder = _extras.DesktopFolders.FirstOrDefault(f => string.Equals(f.Name, "Installed Games", StringComparison.OrdinalIgnoreCase));
+        if (folder == null) { folder = new DesktopFolder { Name = "Installed Games", AppIds = new List<string>() }; _extras.DesktopFolders.Add(folder); }
+        var appGroups = _extras.AppGroups.FirstOrDefault(f => string.Equals(f.Name, "Installed Games", StringComparison.OrdinalIgnoreCase));
+        if (appGroups == null) { appGroups = new AppFolderGroup { Name = "Installed Games", AppIds = new List<string>() }; _extras.AppGroups.Add(appGroups); }
+        var gc = _extras.GameCollections.FirstOrDefault(x => string.Equals(x.Name, "Installed Games", StringComparison.OrdinalIgnoreCase));
+        if (gc == null) { gc = new GameCollection { Name = "Installed Games", GameNames = new List<string>() }; _extras.GameCollections.Add(gc); }
+        if (!gc.GameNames.Contains(name, StringComparer.OrdinalIgnoreCase)) gc.GameNames.Add(name);
+        SaveExtras();
+    }
+
     private void RenderDesktopIcons()
     {
         if (DesktopIconsPanel == null) return;
@@ -1837,7 +1852,7 @@ public partial class MainWindow
         var cm = new ContextMenu();
         var paste = new MenuItem { Header = "Paste", IsEnabled = !string.IsNullOrWhiteSpace(_copiedDesktopAppId) };
         paste.Click += (_,_) => PasteDesktopApp();
-        var newFolder = new MenuItem { Header = "New Folder" };
+        var newFolder = new MenuItem { Header = "New folder" };
         newFolder.Click += (_,_) => { _extras.DesktopFolders.Add(new DesktopFolder { Name = "New Folder", AppIds = new List<string>() }); SaveExtras(); RenderDesktopIcons(); };
         var refresh = new MenuItem { Header = "Refresh" };
         refresh.Click += (_,_) => RenderDesktopIcons();
@@ -1851,8 +1866,24 @@ public partial class MainWindow
         var open = new MenuItem { Header = "Open" }; open.Click += (_,_) => app.Open();
         var copy = new MenuItem { Header = "Copy" }; copy.Click += (_,_) => { _copiedDesktopAppId = app.Id; Notify("Desktop", app.Name + " copied.", "📋"); };
         var paste = new MenuItem { Header = "Paste", IsEnabled = !string.IsNullOrWhiteSpace(_copiedDesktopAppId) }; paste.Click += (_,_) => PasteDesktopApp();
-        var folder = new MenuItem { Header = "Add to new folder" }; folder.Click += (_,_) => { _extras.DesktopFolders.Add(new DesktopFolder { Name = "Folder", AppIds = new List<string>{ app.Id } }); SaveExtras(); RenderDesktopIcons(); };
-        cm.Items.Add(open); cm.Items.Add(copy); cm.Items.Add(paste); cm.Items.Add(folder);
+        var createGroup = new MenuItem { Header = "Create group/folder (GUI)..." };
+        createGroup.Click += (_,_) => {
+            var name = PromptText("Create Group/Folder", "Name for game/app group or folder:", app.Name + " Group");
+            if (string.IsNullOrWhiteSpace(name)) return;
+            _extras.DesktopFolders.Add(new DesktopFolder { Name = name.Trim(), AppIds = new List<string>{ app.Id } });
+            _extras.AppGroups.Add(new AppFolderGroup { Name = name.Trim(), AppIds = new List<string>{ app.Id } });
+            _extras.GameCollections.Add(new GameCollection { Name = name.Trim(), GameNames = new List<string>{ app.Name } });
+            SaveExtras(); RenderDesktopIcons();
+            Notify("Desktop", "Created group/folder: " + name.Trim(), "📁");
+        };
+        var addToFolder = new MenuItem { Header = "Add to new folder" }; addToFolder.Click += (_,_) => { _extras.DesktopFolders.Add(new DesktopFolder { Name = "Folder", AppIds = new List<string>{ app.Id } }); SaveExtras(); RenderDesktopIcons(); };
+        cm.Items.Add(open);
+        cm.Items.Add(new Separator());
+        cm.Items.Add(copy);
+        cm.Items.Add(paste);
+        cm.Items.Add(new Separator());
+        cm.Items.Add(createGroup);
+        cm.Items.Add(addToFolder);
         return cm;
     }
 
