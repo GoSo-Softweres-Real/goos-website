@@ -2,7 +2,9 @@
   "product": "GoOS 1 Trademark",
   "owner": "goso-softweres-real",
   "latestSupported": "26G01",
-  "endedVersions": [],
-  "message": "Latest stable build is supported.",
-  "updatedAt": "2026-12-22T12:08:23.224Z"
+  "endedVersions": [
+    "2.6.8"
+  ],
+  "message": "Support ended for 2.6.8. Please update to 26G01.",
+  "updatedAt": "2026-12-22T12:14:21.086Z"
 }
