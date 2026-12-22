@@ -662,6 +662,14 @@ public partial class MainWindow : Window
         grid.Children.Add(Tile("Chat", "Text chat", "#5566F0", ShowChat, icon: "💬"));
         grid.Children.Add(Tile("Voice Chat", "LAN voice chat", "#5566F0", ShowVoiceChat, icon: "🎙"));
         grid.Children.Add(Tile("GoSo Account", "Account ID", "#5566F0", ShowAccount, icon: "👤"));
+        grid.Children.Add(Tile("Calendar", "Date and time calendar", "#2563EB", ShowCalendarPage, icon: "📅"));
+        grid.Children.Add(Tile("Wi-Fi Speed Test", "Test connection speed", "#0EA5E9", () => _ = RunWifiSpeedTestAsync(), icon: "📶"));
+        grid.Children.Add(Tile("Split Screen", "Snap app window side-by-side", "#7C3AED", ToggleSplitScreenMode, icon: "🪟"));
+        grid.Children.Add(Tile("Brightness", "Lower or raise brightness", "#F59E0B", () => { _extras.BrightnessLevel = _extras.BrightnessLevel>=100?60:100; ApplyBrightnessLevel(); Notify("Brightness","Brightness " + _extras.BrightnessLevel + "%","☀",null); }, icon: "☀"));
+        grid.Children.Add(Tile("Offline Mode", "Toggle offline mode", "#64748B", () => { _extras.OfflineMode = !_extras.OfflineMode; SaveExtras(); Notify("Offline Mode", _extras.OfflineMode?"Offline mode ON":"Offline mode OFF","📴", null); }, icon: "📴"));
+        grid.Children.Add(Tile("Save Data", "See where GoOS saves data", "#16A34A", ShowSaveDataPage, icon: "💾"));
+        grid.Children.Add(Tile("Payment Methods", "Cards, GoSo Pay, lock", "#F59E0B", ShowPaymentMethodsPage, icon: "💳"));
+        grid.Children.Add(Tile("Winget Apps", "Install apps with winget", "#334155", ShowWingetPage, icon: "📦"));
         ContentPanel.Children.Add(grid);
     }
 

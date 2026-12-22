@@ -669,6 +669,7 @@
       </Border>
     </Grid>
 
+    <Border x:Name="BrightnessOverlay" Background="#000000" Opacity="0" Visibility="Collapsed" IsHitTestVisible="False" Panel.ZIndex="50"/>
     <!-- hidden legacy status text blocks (kept for code compatibility) -->
     <StackPanel Visibility="Collapsed">
       <TextBlock x:Name="InputStatus" Text="Input: Keyboard - Mouse - Touch"/>

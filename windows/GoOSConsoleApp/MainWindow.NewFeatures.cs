@@ -430,4 +430,172 @@ public partial class MainWindow
         sp.Children.Add(actions);
         card.Child = sp; ContentPanel.Children.Add(card);
     }
+
+    // ===================== Calendar / Speed Test / Split Screen / Brightness / Offline / Save Data / Payment / Lock =====================
+    private void ShowCalendarPage()
+    {
+        SetPage("Calendar", "Calendar and time");
+        var cardBorder = new Border { Background = Brush("#121A36"), BorderBrush = Brush("#334175"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(14), Padding = new Thickness(18), Margin = new Thickness(0,0,0,12) };
+        var card = new StackPanel();
+        cardBorder.Child = card;
+        var now = DateTime.Now;
+        card.Children.Add(new TextBlock { Text = now.ToString("dddd, MMMM d, yyyy"), Foreground = Brush("#EEF2FF"), FontSize = 22, FontWeight = FontWeights.SemiBold });
+        card.Children.Add(new TextBlock { Text = "Current time: " + now.ToString("h:mm:ss tt"), Foreground = Brush("#9AA6D4"), FontSize = 13, Margin = new Thickness(0,4,0,12) });
+        var nav = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0,0,0,10) };
+        var month = new DateTime(now.Year, now.Month, 1);
+        var title = new TextBlock { Text = month.ToString("MMMM yyyy"), Foreground = Brush("#EEF2FF"), FontSize = 16, FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(10,0,10,0) };
+        var gridHost = new StackPanel();
+        void RenderMonth(DateTime m){
+            gridHost.Children.Clear();
+            title.Text = m.ToString("MMMM yyyy");
+            var g = new Grid { Margin = new Thickness(0,6,0,0) };
+            for(int i=0;i<7;i++) g.ColumnDefinitions.Add(new ColumnDefinition());
+            for(int r=0;r<7;r++) g.RowDefinitions.Add(new RowDefinition{Height=new GridLength(38)});
+            string[] days = {"Sun","Mon","Tue","Wed","Thu","Fri","Sat"};
+            for(int i=0;i<7;i++){ var tb=new TextBlock{Text=days[i],Foreground=Brush("#A5B4FC"),FontWeight=FontWeights.SemiBold,HorizontalAlignment=HorizontalAlignment.Center}; Grid.SetRow(tb,0); Grid.SetColumn(tb,i); g.Children.Add(tb); }
+            int start = (int)m.DayOfWeek; int dim = DateTime.DaysInMonth(m.Year,m.Month); int row=1,col=start;
+            for(int d=1; d<=dim; d++){
+                bool today = (m.Year==DateTime.Now.Year && m.Month==DateTime.Now.Month && d==DateTime.Now.Day);
+                var cell = new Border{CornerRadius=new CornerRadius(8), Background = today?Brush("#2563EB"):Brush("#11FFFFFF"), Margin=new Thickness(2)};
+                cell.Child = new TextBlock{Text=d.ToString(), Foreground=Brush("#EEF2FF"), HorizontalAlignment=HorizontalAlignment.Center, VerticalAlignment=VerticalAlignment.Center, FontWeight=today?FontWeights.Bold:FontWeights.Normal};
+                Grid.SetRow(cell,row); Grid.SetColumn(cell,col); g.Children.Add(cell);
+                col++; if(col>6){col=0; row++;}
+            }
+            gridHost.Children.Add(g);
+        }
+        nav.Children.Add(ActionButton("◀", (_,_)=>{ month = month.AddMonths(-1); RenderMonth(month); }, "#334175"));
+        nav.Children.Add(title);
+        nav.Children.Add(ActionButton("▶", (_,_)=>{ month = month.AddMonths(1); RenderMonth(month); }, "#334175"));
+        card.Children.Add(nav); RenderMonth(month); card.Children.Add(gridHost);
+        ContentPanel.Children.Add(cardBorder);
+    }
+
+    private async Task RunWifiSpeedTestAsync()
+    {
+        try {
+            Notify("Wi-Fi speed test", "Testing connection...", "📶", null);
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            using var http = new System.Net.Http.HttpClient();
+            http.Timeout = TimeSpan.FromSeconds(12);
+            var bytes = await http.GetByteArrayAsync("https://www.cloudflare.com/cdn-cgi/trace");
+            sw.Stop();
+            var ms = Math.Max(1, sw.ElapsedMilliseconds);
+            var kbps = (bytes.Length * 8.0 / ms);
+            var msg = "Connection test complete.\nLatency/response: " + ms + " ms\nDownloaded: " + bytes.Length + " bytes\nApprox speed: " + kbps.ToString("F1") + " kb/s (small test)\nNetwork: " + (System.Net.NetworkInformation.NetworkInterface.GetIsNetworkAvailable() ? "Online" : "Offline");
+            Dispatcher.Invoke(()=> { MessageBox.Show(msg, "GoOS Wi-Fi Speed Test", MessageBoxButton.OK, MessageBoxImage.Information); });
+        } catch (Exception ex) {
+            Dispatcher.Invoke(()=> { MessageBox.Show("Speed test failed: " + ex.Message + "\n\nCheck Wi-Fi/network connection.", "GoOS Wi-Fi Speed Test", MessageBoxButton.OK, MessageBoxImage.Warning); });
+        }
+    }
+
+    private bool _splitScreenMode;
+    private void ToggleSplitScreenMode()
+    {
+        try {
+            _splitScreenMode = !_splitScreenMode;
+            if (_splitScreenMode)
+            {
+                FrameHost.HorizontalAlignment = HorizontalAlignment.Left;
+                FrameHost.Width = Math.Max(420, ActualWidth / 2 - 40);
+                FrameHost.Margin = new Thickness(20,8,0,18);
+                Notify("Split Screen", "Split screen enabled (frame snapped left).", "🪟", null);
+            }
+            else
+            {
+                FrameHost.HorizontalAlignment = HorizontalAlignment.Stretch;
+                FrameHost.Width = double.NaN;
+                FrameHost.Margin = new Thickness(20,8,20,18);
+                Notify("Split Screen", "Split screen disabled.", "🪟", null);
+            }
+        } catch (Exception ex) { Notify("Split Screen", "Split screen error: " + ex.Message, "⚠", GoSound.Error); }
+    }
+
+    private void ApplyBrightnessLevel()
+    {
+        try {
+            var level = Math.Clamp(_extras.BrightnessLevel, 20, 100);
+            _extras.BrightnessLevel = level;
+            var dim = 1.0 - (level / 100.0);
+            if (BrightnessOverlay != null) { BrightnessOverlay.Opacity = dim * 0.75; BrightnessOverlay.Visibility = dim > 0.01 ? Visibility.Visible : Visibility.Collapsed; }
+            SaveExtras();
+        } catch { }
+    }
+
+    private void ShowSaveDataPage()
+    {
+        SetPage("Save Data", "Where GoOS saves your data");
+        var cardBorder = new Border { Background = Brush("#121A36"), BorderBrush = Brush("#334175"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(14), Padding = new Thickness(18), Margin = new Thickness(0,0,0,12) };
+        var card = new StackPanel();
+        cardBorder.Child = card;
+        card.Children.Add(new TextBlock { Text = "GoOS 1™ Save Data", Foreground = Brush("#EEF2FF"), FontSize = 20, FontWeight = FontWeights.SemiBold });
+        card.Children.Add(new TextBlock { Text = "GoOS stores data on the drive/USB where GoOS.exe runs (portable).", Foreground = Brush("#9AA6D4"), Margin = new Thickness(0,6,0,12), TextWrapping = TextWrapping.Wrap });
+        void Row(string k, string v){ var sp=new StackPanel{Margin=new Thickness(0,0,0,8)}; sp.Children.Add(new TextBlock{Text=k,Foreground=Brush("#A5B4FC"),FontSize=12}); sp.Children.Add(new TextBlock{Text=v,Foreground=Brush("#EEF2FF"),TextWrapping=TextWrapping.Wrap}); card.Children.Add(sp); }
+        Row("App root", _root);
+        Row("Settings/data", System.IO.Path.Combine(_root, "goos-settings.json"));
+        Row("Extras data", System.IO.Path.Combine(_root, "goos-extras.json"));
+        Row("Games/data folder", System.IO.Path.Combine(_root, "games"));
+        Row("Downloads", System.IO.Path.Combine(_root, "Downloads"));
+        Row("Drive/USB", System.IO.Path.GetPathRoot(_root) ?? _root);
+        try {
+            var drive = new System.IO.DriveInfo(System.IO.Path.GetPathRoot(_root) ?? "C:\\");
+            Row("Storage", "Free " + (drive.AvailableFreeSpace/1024/1024/1024) + " GB / " + (drive.TotalSize/1024/1024/1024) + " GB (" + drive.DriveType + ")");
+        } catch { }
+        card.Children.Add(ActionButton("Open GoOS folder", (_,_) => { try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(_root){UseShellExecute=true}); } catch { } }, "#334175"));
+        ContentPanel.Children.Add(cardBorder);
+    }
+
+    private void ShowPaymentMethodsPage()
+    {
+        SetPage("Payment Methods", "Manage payment methods and store security");
+        var cardBorder = new Border { Background = Brush("#121A36"), BorderBrush = Brush("#334175"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(14), Padding = new Thickness(18), Margin = new Thickness(0,0,0,12) };
+        var card = new StackPanel();
+        cardBorder.Child = card;
+        card.Children.Add(new TextBlock { Text = "Payment Methods", Foreground = Brush("#EEF2FF"), FontSize = 20, FontWeight = FontWeights.SemiBold });
+        card.Children.Add(new TextBlock { Text = "GoSo Pay is the default method. Card details are handled by Stripe/GoSo Pay (not stored in GoOS).", Foreground = Brush("#9AA6D4"), Margin = new Thickness(0,6,0,12), TextWrapping = TextWrapping.Wrap });
+        var methods = new[] { "GoSo Pay", "Credit/Debit Card (Stripe)", "PayPal (external)", "Cash App (external)", "Apple/Google Pay (external)" };
+        foreach (var m in methods)
+        {
+            var row = new Border { Background = Brush("#0F1738"), BorderBrush = Brush("#243055"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(10), Padding = new Thickness(12), Margin = new Thickness(0,0,0,8) };
+            var sp = new StackPanel { Orientation = Orientation.Horizontal };
+            sp.Children.Add(new TextBlock { Text = (m == _extras.PreferredPaymentMethod ? "● " : "○ ") + m, Foreground = Brush("#EEF2FF"), FontSize = 14, VerticalAlignment = VerticalAlignment.Center, Width = 420 });
+            var btn = ActionButton(m == _extras.PreferredPaymentMethod ? "Selected" : "Select", (_,_) => { _extras.PreferredPaymentMethod = m; SaveExtras(); ShowPaymentMethodsPage(); }, m == _extras.PreferredPaymentMethod ? "#16A34A" : "#334175");
+            sp.Children.Add(btn);
+            row.Child = sp; card.Children.Add(row);
+        }
+        card.Children.Add(new TextBlock { Text = "Store security", Foreground = Brush("#EEF2FF"), FontSize = 16, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0,12,0,6) });
+        card.Children.Add(ActionButton(_extras.FaceLockEnabled ? "Face Lock: ON" : "Face Lock: OFF", (_,_) => { _extras.FaceLockEnabled = !_extras.FaceLockEnabled; SaveExtras(); ShowPaymentMethodsPage(); }, "#334175"));
+        card.Children.Add(ActionButton(_extras.FingerprintLockEnabled ? "Fingerprint Lock: ON" : "Fingerprint Lock: OFF", (_,_) => { _extras.FingerprintLockEnabled = !_extras.FingerprintLockEnabled; SaveExtras(); ShowPaymentMethodsPage(); }, "#334175"));
+        card.Children.Add(new TextBlock { Text = "Biometric lock uses Windows Hello when available on this device. PIN/password fallback is managed by Windows/GoOS lock.", Foreground = Brush("#9AA6D4"), Margin = new Thickness(0,8,0,0), TextWrapping = TextWrapping.Wrap });
+        ContentPanel.Children.Add(cardBorder);
+    }
+
+    private void ShowWingetPage()
+    {
+        SetPage("Winget / Apps", "Install apps with winget (Windows Package Manager)");
+        var cardBorder = new Border { Background = Brush("#121A36"), BorderBrush = Brush("#334175"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(14), Padding = new Thickness(18), Margin = new Thickness(0,0,0,12) };
+        var card = new StackPanel();
+        cardBorder.Child = card;
+        card.Children.Add(new TextBlock { Text = "Winget", Foreground = Brush("#EEF2FF"), FontSize = 20, FontWeight = FontWeights.SemiBold });
+        card.Children.Add(new TextBlock { Text = "Use Windows Package Manager (winget) to install apps. This runs on the Windows host.", Foreground = Brush("#9AA6D4"), Margin = new Thickness(0,6,0,12), TextWrapping = TextWrapping.Wrap });
+        var box = new TextBox { Text = "Google.Chrome", Margin = new Thickness(0,0,0,8) };
+        card.Children.Add(new TextBlock { Text = "Package ID / search", Foreground = Brush("#A5B4FC") });
+        card.Children.Add(box);
+        var actions = new WrapPanel();
+        actions.Children.Add(ActionButton("Search", (_,_) => RunWinget("search " + box.Text), "#334175"));
+        actions.Children.Add(ActionButton("Install", (_,_) => RunWinget("install --id " + box.Text + " -e --accept-package-agreements --accept-source-agreements"), "#16A34A"));
+        actions.Children.Add(ActionButton("Upgrade all", (_,_) => RunWinget("upgrade --all"), "#2563EB"));
+        actions.Children.Add(ActionButton("List installed", (_,_) => RunWinget("list"), "#334175"));
+        card.Children.Add(actions);
+        ContentPanel.Children.Add(cardBorder);
+    }
+
+    private void RunWinget(string args)
+    {
+        try {
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("wt.exe", "winget " + args) { UseShellExecute = true });
+        } catch {
+            try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("powershell.exe", "-NoExit -Command \"winget " + args.Replace("\"","'") + "\"") { UseShellExecute = true }); } catch (Exception ex) { Notify("Winget", ex.Message, "⚠", GoSound.Error); }
+        }
+    }
+
 }

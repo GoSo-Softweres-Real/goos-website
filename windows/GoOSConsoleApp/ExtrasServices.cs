@@ -44,13 +44,18 @@ public class WalletTx
 
 public class ExtrasState
 {
+    public bool OfflineMode { get; set; } = false;
+    public bool FaceLockEnabled { get; set; } = false;
+    public bool FingerprintLockEnabled { get; set; } = false;
+    public string LockPin { get; set; } = "";
+    public string PreferredPaymentMethod { get; set; } = "GoSo Pay";
+    public int BrightnessLevel { get; set; } = 100;
     public bool SoundEnabled { get; set; } = true;
     public bool AirplaneMode { get; set; }
     public bool AutoRotate { get; set; }
     public bool ShowTabBar { get; set; } = true;
     public bool LockPinEnabled { get; set; }
-    public string LockPin { get; set; } = "";
-    public bool LockPinIsPassword { get; set; }
+   public bool LockPinIsPassword { get; set; }
     public bool CloudSoftEnabled { get; set; } = true;
     public string CloudSoftFolder { get; set; } = "";
     public string CloudSoftLastSync { get; set; } = "";
@@ -805,7 +810,7 @@ public static class IsoBuilder
         public bool IsRoot => Parent == null;
     }
 
-    public static string Build(string outPath, string exeDir, string? workspaceRoot, string volumeLabel = "GOOS_2_6_6")
+    public static string Build(string outPath, string exeDir, string? workspaceRoot, string volumeLabel = "GOOS_2_6_7")
     {
         var root = new Node { IsDir = true, IsoName = "" };
         var date = DateTime.Now;

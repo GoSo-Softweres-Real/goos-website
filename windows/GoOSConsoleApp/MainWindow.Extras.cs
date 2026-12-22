@@ -19,7 +19,7 @@ namespace GoOSConsoleApp;
 
 public partial class MainWindow
 {
-    public const string AppVersion = "2.6.6";
+    public const string AppVersion = "2.6.7";
 
     private string _extrasFile = "";
     private ExtrasState _extras = new();

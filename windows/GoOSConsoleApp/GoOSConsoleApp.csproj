@@ -7,7 +7,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>GoOS</AssemblyName>
     <RootNamespace>GoOSConsoleApp</RootNamespace>
-    <Version>2.6.6</Version>
+    <Version>2.6.7</Version>
     <Company>GoSo Softwere's Copyright</Company>
     <Product>GoOS 1™</Product>
     <ApplicationIcon>Assets\goos.ico</ApplicationIcon>

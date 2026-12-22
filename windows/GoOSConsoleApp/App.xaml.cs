@@ -16,7 +16,7 @@ public partial class App : Application
                 var outPath = Path.GetFullPath(args[idx + 1]);
                 var exeDir = AppDomain.CurrentDomain.BaseDirectory;
                 var ws = idx + 2 < args.Length ? Path.GetFullPath(args[idx + 2]) : Directory.GetCurrentDirectory();
-                IsoBuilder.Build(outPath, exeDir, ws, "GOOS_2_6_6");
+                IsoBuilder.Build(outPath, exeDir, ws, "GOOS_2_6_7");
                 Console.WriteLine("ISO_BUILT " + outPath + " " + new FileInfo(outPath).Length);
                 Shutdown(0);
             }
