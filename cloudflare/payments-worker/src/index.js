@@ -41,9 +41,10 @@ export default {
         const product = (typeof data.product === 'string' && data.product.includes('GoOS 1'))
           ? 'GoOS 1™'
           : data.product;
-        return Response.json({ ok: true, source: upstream, ...data, product }, { headers: { ...cors, 'Cache-Control': 'no-store' } });
+        const body = JSON.stringify({ ok: true, source: upstream, ...data, product }, null, 2);
+        return new Response(body, { headers: { ...cors, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
       } catch (e) {
-        return Response.json({ ok: false, error: 'Update lookup failed' }, { status: 502, headers: cors });
+        return new Response(JSON.stringify({ ok: false, error: 'Update lookup failed' }, null, 2), { status: 502, headers: { ...cors, 'Content-Type': 'application/json; charset=utf-8' } });
       }
     }
 
