@@ -19,7 +19,7 @@ namespace GoOSConsoleApp;
 
 public partial class MainWindow
 {
-    public const string AppVersion = "2.6.11";
+    public const string AppVersion = "2.6.12";
 
     private string _extrasFile = "";
     private ExtrasState _extras = new();
@@ -1759,36 +1759,56 @@ public partial class MainWindow
 
     private record DesktopAppDef(string Id, string Name, string Icon, string Color, Action Open);
 
-    private List<DesktopAppDef> DesktopApps() => new()
+    private List<DesktopAppDef> DesktopApps()
     {
-        new("goso-store","GoSo Store","🛍","#CC2563EB", () => ShowGoSoStore(true)),
-        new("games","Games","🎮","#CC7C3AED", ShowGamesDashboard),
-        new("playforge","PlayForge","🕹","#CC0EA5E9", ShowPlayForge),
-        new("youtube","YouTube","📺","#CCEF4444", OpenYouTubeApp),
-        new("chatgpt","ChatGPT","🤖","#CC10B981", OpenChatGptApp),
-        new("settings","Settings","⚙","#CC64748B", ShowSettings),
-        new("outlook","Outlook","📧","#CC0078D4", OpenOutlookApp),
-        new("copilot","Copilot","✨","#CC9333EA", OpenCopilotApp),
-        new("files","GoSo Files","📁","#CCF59E0B", () => ShowGoSoFileManager()),
-        new("cloudsoft","CloudSoft","☁","#CC0EA5E9", () => ShowCloudSoft()),
-        new("cleanup","Storage Cleanup","🧹","#CC16A34A", () => ShowStorageCleanup()),
-        new("phonelink","Link To GoOS","📱","#CC0EA5E9", () => ShowPhoneLink()),
-        new("remote","Connect to Desktop","🖥","#CC0284C7", () => ShowRemoteDesktop()),
-        new("roblox","Roblox","🎮","#CCDC2626", () => OpenRobloxApp()),
-        new("music","Music","🎵","#CC22C55E", ShowMusic),
-        new("gamebar","Game Bar","🎯","#CC7C3AED", ToggleGameBar),
-        new("pen","Pen","✏","#CC38BDF8", TogglePen),
-        new("switchos","Switch OS","💿","#CC2563EB", ShowSwitchOs),
-        new("gaminggo","GamingGo","🕹","#CCF59E0B", ShowGamingGo),
-        new("family","Family","👨‍👩‍👧","#CC34D399", ShowFamilySettings),
-        new("accounts","Switch Accounts","👤","#CC6366F1", ShowAccounts),
-        new("quickview","Quick View","⚡","#CC0284C7", () => ShowQuickView()),
-        new("antisof","AntiSoft","🛡","#CC0EA5E9", () => ShowAntiSoft()),
-        new("cmd","Command Prompt","⌨","#CC334155", () => ShowCommandPrompt()),
-        new("taskmgr","Task Manager","📊","#CC475569", () => ShowTaskManager()),
-        new("devmgr","Device Manager","🖥","#CC475569", () => ShowDeviceManager()),
-        new("health","GoOS Health","❤","#CC16A34A", () => ShowGoOSHealth()),
-    };
+        var list = new List<DesktopAppDef>
+        {
+            new("goso-store","GoSo Store","🛍","#CC2563EB", () => ShowGoSoStore(true)),
+            new("games","Games","🎮","#CC7C3AED", ShowGamesDashboard),
+            new("playforge","PlayForge","🕹","#CC0EA5E9", ShowPlayForge),
+            new("youtube","YouTube","📺","#CCEF4444", OpenYouTubeApp),
+            new("chatgpt","ChatGPT","🤖","#CC10B981", OpenChatGptApp),
+            new("settings","Settings","⚙","#CC64748B", ShowSettings),
+            new("outlook","Outlook","📧","#CC0078D4", OpenOutlookApp),
+            new("copilot","Copilot","✨","#CC9333EA", OpenCopilotApp),
+            new("files","GoSo Files","📁","#CCF59E0B", () => ShowGoSoFileManager()),
+            new("cloudsoft","CloudSoft","☁","#CC0EA5E9", () => ShowCloudSoft()),
+            new("cleanup","Storage Cleanup","🧹","#CC16A34A", () => ShowStorageCleanup()),
+            new("phonelink","Link To GoOS","📱","#CC0EA5E9", () => ShowPhoneLink()),
+            new("remote","Connect to Desktop","🖥","#CC0284C7", () => ShowRemoteDesktop()),
+            new("roblox","Roblox","🎮","#CCDC2626", () => OpenRobloxApp()),
+            new("music","Music","🎵","#CC22C55E", ShowMusic),
+            new("gamebar","Game Bar","🎯","#CC7C3AED", ToggleGameBar),
+            new("pen","Pen","✏","#CC38BDF8", TogglePen),
+            new("switchos","Switch OS","💿","#CC2563EB", ShowSwitchOs),
+            new("gaminggo","GamingGo","🕹","#CCF59E0B", ShowGamingGo),
+            new("family","Family","👨‍👩‍👧","#CC34D399", ShowFamilySettings),
+            new("accounts","Switch Accounts","👤","#CC6366F1", ShowAccounts),
+            new("quickview","Quick View","⚡","#CC0284C7", () => ShowQuickView()),
+            new("antisof","AntiSoft","🛡","#CC0EA5E9", () => ShowAntiSoft()),
+            new("cmd","Command Prompt","⌨","#CC334155", () => ShowCommandPrompt()),
+            new("taskmgr","Task Manager","📊","#CC475569", () => ShowTaskManager()),
+            new("devmgr","Device Manager","🖥","#CC475569", () => ShowDeviceManager()),
+            new("health","GoOS Health","❤","#CC16A34A", () => ShowGoOSHealth()),
+        };
+        list.AddRange(InstalledDesktopApps());
+        return list;
+    }
+
+    private IEnumerable<DesktopAppDef> InstalledDesktopApps()
+    {
+        if (_library == null) yield break;
+        foreach (var g in _library.Where(x => x != null && !string.IsNullOrWhiteSpace(x.Name)))
+        {
+            // Show installed store/library apps on desktop background (wallpaper/desktop icons).
+            var isStore = !string.IsNullOrWhiteSpace(g.CatalogId) || !string.IsNullOrWhiteSpace(g.Kind);
+            if (!isStore) continue;
+            var item = g;
+            var icon = string.IsNullOrWhiteSpace(item.Icon) ? (string.Equals(item.Kind, "Game", StringComparison.OrdinalIgnoreCase) ? "🎮" : "📦") : item.Icon;
+            var color = string.Equals(item.Kind, "Game", StringComparison.OrdinalIgnoreCase) ? "#CC7C3AED" : "#CC2563EB";
+            yield return new DesktopAppDef("installed-" + (item.CatalogId ?? item.Name ?? Guid.NewGuid().ToString("N")), item.Name ?? "App", icon, color, () => LaunchGame(item));
+        }
+    }
 
     private string? _copiedDesktopAppId;
 

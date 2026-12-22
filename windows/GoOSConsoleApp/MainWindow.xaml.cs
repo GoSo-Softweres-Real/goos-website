@@ -663,8 +663,8 @@ public partial class MainWindow : Window
         grid.Children.Add(Tile("Voice Chat", "LAN voice chat", "#5566F0", ShowVoiceChat, icon: "🎙"));
         grid.Children.Add(Tile("GoSo Account", "Account ID", "#5566F0", ShowAccount, icon: "👤"));
         grid.Children.Add(Tile("Calendar", "Date and time calendar", "#2563EB", ShowCalendarPage, icon: "📅"));
-        grid.Children.Add(Tile("Weather", "Local forecast", "#0EA5E9", ShowWeatherPage, icon: "??"));
-        grid.Children.Add(Tile("GoOS Replay", "Screenshots and clips", "#DC2626", ShowReplayPage, icon: "??"));
+        grid.Children.Add(Tile("Weather", "Local forecast", "#0EA5E9", ShowWeatherPage, icon: "🌤"));
+        grid.Children.Add(Tile("GoOS Replay", "Screenshots and clips", "#DC2626", ShowReplayPage, icon: "⏺"));
         grid.Children.Add(Tile("Wi-Fi Speed Test", "Test connection speed", "#0EA5E9", () => _ = RunWifiSpeedTestAsync(), icon: "📶"));
         grid.Children.Add(Tile("Split Screen", "Snap app window side-by-side", "#7C3AED", ToggleSplitScreenMode, icon: "🪟"));
         grid.Children.Add(Tile("Brightness", "Lower or raise brightness", "#F59E0B", () => { _extras.BrightnessLevel = _extras.BrightnessLevel>=100?60:100; ApplyBrightnessLevel(); Notify("Brightness","Brightness " + _extras.BrightnessLevel + "%","☀",null); }, icon: "☀"));
@@ -677,6 +677,7 @@ public partial class MainWindow : Window
         grid.Children.Add(Tile("Headphones & Audio", "Wireless and wired headphones", "#06B6D4", ShowHeadphonesPage, icon: "HP"));
         grid.Children.Add(Tile("App Groups", "App folders and Start Menu groups", "#8B5CF6", ShowAppGroupsPage, icon: "GRP"));
         grid.Children.Add(Tile("Game Collections", "Console game collections and libraries", "#EC4899", ShowGameCollectionsPage, icon: "COL"));
+        grid.Children.Add(Tile("Device & Builds", "Device name, location, stable/beta/nightly, OEM", "#64748B", ShowDeviceBuildsPage, icon: "DEV"));
         grid.Children.Add(Tile("Winget Apps", "Install apps with winget", "#334155", ShowWingetPage, icon: "📦"));
         ContentPanel.Children.Add(grid);
     }
