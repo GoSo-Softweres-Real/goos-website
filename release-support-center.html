@@ -69,10 +69,10 @@ small{color:#64748b}
 (async function(){
   const statusEl=document.getElementById('status'); const msg=document.getElementById('msg');
   async function load(){
-    try{ const r=await fetch('api/support-status.json?ts='+Date.now()); const s=await r.json();
+    try{ const r=await fetch('./api/support-status.json?ts='+Date.now(), {cache:'no-store'}); const s=await r.json();
       const ended=(s.endedVersions||[]).length?s.endedVersions.join(', '):'none';
       statusEl.textContent=(s.message||'')+' | Latest supported: '+(s.latestSupported||'')+' | Ended: '+ended;
-    }catch(e){ statusEl.textContent='Could not load support status.'; }
+    }catch(e){ statusEl.textContent='Could not load support status ('+(e.message||e)+').'; }
   }
   await load();
   document.getElementById('endBtn').onclick=async()=>{
