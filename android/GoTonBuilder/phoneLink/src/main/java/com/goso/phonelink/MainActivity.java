@@ -347,6 +347,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void updateStatusUi() {
+        try { LinkToGoosWidget.requestRefresh(this); } catch (Throwable ignored) {}
         if (PhonePrefs.paired(this)) {
             String base = GoOsHttp.base(PhonePrefs.host(this), PhonePrefs.port(this));
             statusText.setText("● Linked to GoOS at " + base);
