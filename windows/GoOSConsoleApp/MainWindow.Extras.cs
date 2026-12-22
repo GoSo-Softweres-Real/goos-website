@@ -19,7 +19,8 @@ namespace GoOSConsoleApp;
 
 public partial class MainWindow
 {
-    public const string AppVersion = "2.7.0";
+    public const string AppVersion = "26G01";
+    public const string ProjectCodeName = "Project Go1";
 
     private string _extrasFile = "";
     private ExtrasState _extras = new();
