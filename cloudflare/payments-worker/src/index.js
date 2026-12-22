@@ -26,7 +26,47 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { headers: cors });
 
     if (url.pathname === '/health') {
-      return Response.json({ ok: true, service: 'goos-payments', stripe: !!env.STRIPE_SECRET_KEY, store: !!env.STORE_KV }, { headers: cors });
+      return Response.json({ ok: true, service: 'goos-payments', stripe: !!env.STRIPE_SECRET_KEY, store: !!env.STORE_KV, abstractCompanyEnrichment: !!env.ABSTRACT_COMPANY_ENRICHMENT_API_KEY }, { headers: cors });
+    }
+
+    // ===== GoOS software update API =====
+    if ((url.pathname === '/update' || url.pathname === '/software-update' || url.pathname === '/api/update') && request.method === 'GET') {
+      try {
+        const upstream = 'https://raw.githubusercontent.com/GoSo-Softweres-Real/goos-website/main/api/software-update.json';
+        const r = await fetch(upstream, { headers: { 'User-Agent': 'GoOS-Cloudflare-Worker' } });
+        const data = await r.json();
+        return Response.json({ ok: true, source: upstream, ...data }, { headers: cors });
+      } catch (e) {
+        return Response.json({ ok: false, error: 'Update lookup failed' }, { status: 502, headers: cors });
+      }
+    }
+
+    // ===== GoOS / PlayForge public status =====
+    if (url.pathname === '/status' && request.method === 'GET') {
+      return Response.json({
+        ok: true,
+        service: 'goso-softweres-cloud',
+        products: {
+          goos: { name: 'GoOS 1 Trademark', status: 'online', updateApi: '/update' },
+          playforge: { name: 'PlayForge', status: 'online', note: 'PlayForge public status endpoint' }
+        },
+        time: new Date().toISOString()
+      }, { headers: cors });
+    }
+
+    // ===== Abstract Company Enrichment (server-side key only) =====
+    if (url.pathname === '/company-enrich' && request.method === 'GET') {
+      const domain = clean(url.searchParams.get('domain') || '', 200);
+      if (!domain) return Response.json({ error: 'Missing domain query param' }, { status: 400, headers: cors });
+      if (!env.ABSTRACT_COMPANY_ENRICHMENT_API_KEY) return Response.json({ error: 'ABSTRACT_COMPANY_ENRICHMENT_API_KEY not configured' }, { status: 503, headers: cors });
+      try {
+        const api = 'https://companyenrichment.abstractapi.com/v1/?api_key=' + encodeURIComponent(env.ABSTRACT_COMPANY_ENRICHMENT_API_KEY) + '&domain=' + encodeURIComponent(domain);
+        const r = await fetch(api, { headers: { 'User-Agent': 'GoOS-Cloudflare-Worker' } });
+        const data = await r.json();
+        return Response.json({ ok: r.ok, domain, data }, { status: r.status, headers: cors });
+      } catch (e) {
+        return Response.json({ error: 'Company enrichment failed' }, { status: 502, headers: cors });
+      }
     }
 
     // ===== GoSo Store community API =====
