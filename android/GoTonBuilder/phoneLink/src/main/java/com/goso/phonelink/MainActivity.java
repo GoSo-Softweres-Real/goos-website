@@ -401,11 +401,12 @@ public class MainActivity extends AppCompatActivity {
                     }
                     bytes = bos.toByteArray();
                 }
+                final String fileName = name;
                 JSONObject res = GoOsHttp.postBytes(
-                        GoOsHttp.base(PhonePrefs.host(this), PhonePrefs.port(this)) + "/file?token=" + GoOsHttp.enc(PhonePrefs.token(this)) + "&name=" + GoOsHttp.enc(name),
+                        GoOsHttp.base(PhonePrefs.host(this), PhonePrefs.port(this)) + "/file?token=" + GoOsHttp.enc(PhonePrefs.token(this)) + "&name=" + GoOsHttp.enc(fileName),
                         bytes, "application/octet-stream", 30000);
                 ui.post(() -> {
-                    log("File sent: " + name + " (" + bytes.length + " bytes) -> " + res.optString("saved", "GoOS PhoneLink/Files"));
+                    log("File sent: " + fileName + " (" + bytes.length + " bytes) -> " + res.optString("saved", "GoOS PhoneLink/Files"));
                     toast("File sent to GoOS");
                 });
             } catch (Throwable t) {
