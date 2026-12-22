@@ -81,6 +81,9 @@ public class PremiumItem
     public string Desc { get; set; } = "";
     public string Icon { get; set; } = "";
     public double Price { get; set; }
+    public string Currency { get; set; } = "usd";
+    public string StripeProductId { get; set; } = "";
+    public string StripePriceId { get; set; } = "";
 }
 
 public static class PremiumStore
@@ -93,6 +96,7 @@ public static class PremiumStore
         new() { Id = "premium-004", Name = "Cloud Saves 1 Year", Desc = "Sync your GoOS library across consoles", Icon = "â˜", Price = 3.99 },
         new() { Id = "premium-005", Name = "GoGaming Mode Plus", Desc = "Extra boost profiles + game boost presets", Icon = "âš¡", Price = 2.99 },
         new() { Id = "premium-006", Name = "Space Arena 3D - Nova Pack", Desc = "New arenas, bosses and co-op mode", Icon = "ðŸŒŒ", Price = 4.99 },
+        new() { Id = "goso-store-aud-399", Name = "GoSo Store Item", Desc = "GoOS / GoSo Store paid app or game (Stripe test product)", Icon = "🛍️", Price = 3.99, Currency = "aud", StripeProductId = "prod_Vqydv9E8QuVFam", StripePriceId = "price_1UpGfvBbIdAMEEunNSjOquM2" },
     };
     public static PremiumItem? Find(string id) => Items.FirstOrDefault(x => x.Id == id);
 }

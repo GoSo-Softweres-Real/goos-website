@@ -923,7 +923,7 @@ public partial class MainWindow
             {
                 name = it.Name,
                 amountCents = (int)Math.Round(it.Price * 100),
-                currency = "usd",
+                currency = string.IsNullOrWhiteSpace(it.Currency) ? "usd" : it.Currency.ToLowerInvariant(),
                 quantity = 1,
                 itemId = it.Id,
                 accountId = _account?.AccountId ?? "",
@@ -1045,7 +1045,8 @@ public partial class MainWindow
             top.Children.Add(new Border { Width = 44, Height = 44, CornerRadius = new CornerRadius(11), Background = new LinearGradientBrush((Color)ColorConverter.ConvertFromString("#38BDF8"), (Color)ColorConverter.ConvertFromString("#7C3AED"), 45), Child = new TextBlock { Text = it.Icon, FontFamily = new FontFamily("Segoe UI Emoji"), FontSize = 20, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center } });
             var tsp = new StackPanel { Margin = new Thickness(10, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
             tsp.Children.Add(new TextBlock { Text = it.Name, Foreground = Brush("#EEF2FF"), FontSize = 15, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap, MaxWidth = 260 });
-            tsp.Children.Add(new TextBlock { Text = "$" + it.Price.ToString("0.00"), Foreground = Brush("#FDE68A"), FontSize = 12.5 });
+            var sym = string.Equals(it.Currency, "aud", StringComparison.OrdinalIgnoreCase) ? "A$" : "$";
+            tsp.Children.Add(new TextBlock { Text = sym + it.Price.ToString("0.00") + " " + (it.Currency ?? "usd").ToUpperInvariant(), Foreground = Brush("#FDE68A"), FontSize = 12.5 });
             top.Children.Add(tsp);
             sp.Children.Add(top);
             sp.Children.Add(new TextBlock { Text = it.Desc, Foreground = Brush("#B4C0F0"), FontSize = 12.5, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 8) });
