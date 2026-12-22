@@ -162,7 +162,7 @@ public partial class MainWindow
 
         var sp = new StackPanel { Margin = new Thickness(0, 0, 0, 24) };
         sp.Children.Add(new TextBlock { Text = "📱  Phone Link", Foreground = Brush("#EEF2FF"), FontSize = 28, FontWeight = FontWeights.Bold });
-        sp.Children.Add(new TextBlock { Text = "Install GoOS-PhoneLink.apk on your Android phone, scan the QR over Wi-Fi and link it to GoOS. Share screen, files, Meta Messenger messages, calls via Google Meet and more.", Foreground = Brush("#B4C0F0"), FontSize = 14, Margin = new Thickness(0, 4, 0, 14), TextWrapping = TextWrapping.Wrap });
+        sp.Children.Add(new TextBlock { Text = "Install GoOS-PhoneLink.apk on your Android phone, scan the QR over Wi-Fi and link it to GoOS. Share screen, files, Meta Messenger messages, calls via Google Meet and more. If Windows Firewall prompts, allow GoOS on private networks.", Foreground = Brush("#B4C0F0"), FontSize = 14, Margin = new Thickness(0, 4, 0, 14), TextWrapping = TextWrapping.Wrap });
 
         var cols = new Grid();
         cols.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(420) });

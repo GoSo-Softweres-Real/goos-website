@@ -88,17 +88,31 @@ public sealed class PhoneLinkServer : IDisposable
     {
         try
         {
+            string? best = null; int bestScore = -1;
             foreach (var ni in NetworkInterface.GetAllNetworkInterfaces())
             {
                 if (ni.OperationalStatus != OperationalStatus.Up) continue;
                 if (ni.NetworkInterfaceType == NetworkInterfaceType.Loopback) continue;
                 var props = ni.GetIPProperties();
+                bool hasGw = props.GatewayAddresses.Any(g => g.Address != null && !g.Address.Equals(IPAddress.Any) && g.Address.AddressFamily == AddressFamily.InterNetwork);
+                string desc = (ni.Name + " " + ni.Description).ToLowerInvariant();
+                bool virtualIf = desc.Contains("vethernet") || desc.Contains("hyper-v") || desc.Contains("wsl") || desc.Contains("virtualbox") || desc.Contains("vmware") || desc.Contains("docker") || desc.Contains("tap-") || desc.Contains("vpn") || desc.Contains("bluetooth") || desc.Contains("loopback");
                 foreach (var ua in props.UnicastAddresses)
                 {
-                    if (ua.Address.AddressFamily == AddressFamily.InterNetwork && !IPAddress.IsLoopback(ua.Address))
-                        return ua.Address.ToString();
+                    var addr = ua.Address;
+                    if (addr.AddressFamily != AddressFamily.InterNetwork || IPAddress.IsLoopback(addr)) continue;
+                    var s = addr.ToString();
+                    if (s.StartsWith("169.254.")) continue;
+                    if (s.StartsWith("127.")) continue;
+                    int score = 0;
+                    if (hasGw) score += 4;
+                    if (ni.NetworkInterfaceType == NetworkInterfaceType.Wireless80211) score += 2;
+                    else if (ni.NetworkInterfaceType == NetworkInterfaceType.Ethernet) score += 1;
+                    if (!virtualIf) score += 2;
+                    if (score > bestScore) { bestScore = score; best = s; }
                 }
             }
+            if (best != null) return best;
         }
         catch { }
         try { return Dns.GetHostEntry(Dns.GetHostName()).AddressList.FirstOrDefault(a => a.AddressFamily == AddressFamily.InterNetwork && !IPAddress.IsLoopback(a))?.ToString() ?? "127.0.0.1"; } catch { }

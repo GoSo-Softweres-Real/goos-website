@@ -8,10 +8,10 @@
   "isoUrl": "https://github.com/GoSo-Softweres-Real/goos-website/releases/latest/download/GoOS-2.6.0.iso",
   "apkUrl": "https://github.com/GoSo-Softweres-Real/goos-website/releases/latest/download/GoOS-PhoneLink.apk",
   "notesUrl": "https://github.com/GoSo-Softweres-Real/goos-website",
-  "sha256": "1FBEFF2951B31DC41B23D2DFA8A9D3891B1533C0B223C5092BAD1491595D28AE",
-  "sizeBytes": 72918269,
+  "sha256": "65206CE1518656A936E152A8E5E3BB3A87021EECD3DD643CB55CEC2B6EB9E525",
+  "sizeBytes": 72918521,
   "isoSizeBytes": 73039872,
-  "isoSha256": "C0BC760DFD202242D07A81F9BB2481EA7AAFD3BAD3568DA72083BE298404B444",
+  "isoSha256": "EBA8AE9D538A834E28B9097DB46883C9B193E8EC02331A28CD60DC3CD17EFC69",
   "notes": [
     "Phone Link app in the Start menu (pinned and All apps), desktop and Settings — pair an Android phone over Wi-Fi using the GoOS-PhoneLink.apk and a QR code.",
     "Phone Link panel: phone screen share, file sharing, Meta Messenger messages, Google Meet calls, Bluetooth/Wi-Fi status, phone wallpaper preview and battery status.",
@@ -23,5 +23,7 @@
     "Fits any screen: the GoOS interface is laid out on a 1600x900 design surface scaled to fit any display size or aspect ratio.",
     "Updated portable GoOS.exe and GoOS-2.6.0.iso disc image."
   ],
-  "minSupportedVersion": "2.0.0"
+  "minSupportedVersion": "2.0.0",
+  "apkSha256": "7249038615AFB173AEA2B3D3AF809A7278134437392F5F2D3B27916222C81245",
+  "apkSizeBytes": 6166632
 }
