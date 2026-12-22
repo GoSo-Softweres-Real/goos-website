@@ -19,7 +19,7 @@ namespace GoOSConsoleApp;
 
 public partial class MainWindow
 {
-    public const string AppVersion = "2.6.7";
+    public const string AppVersion = "2.6.8";
 
     private string _extrasFile = "";
     private ExtrasState _extras = new();
@@ -2169,7 +2169,7 @@ public partial class MainWindow
     private void ShowGoSoFileManager() => ShowGoSoFileManagerPath(null);
     private void ShowGoSoFileManagerPath(string? startPath)
     {
-        SetPage("GoSo Files", "File manager by GoSo - browse, open, copy, and manage files");
+        SetPage("GoSo Files", "File manager by GoSo - browse, open, copy, paste, and manage files");
         var root = new StackPanel { Margin = new Thickness(0,0,0,20) };
         var pathBox = new TextBox { MinWidth = 520, Margin = new Thickness(0,0,8,0), Text = startPath ?? Environment.GetFolderPath(Environment.SpecialFolder.UserProfile) };
         var list = new StackPanel();
@@ -2182,12 +2182,14 @@ public partial class MainWindow
                 pathBox.Text = dir;
                 var up = Directory.GetParent(dir);
                 var top = new WrapPanel { Margin = new Thickness(0,0,0,8) };
-                if (up != null) top.Children.Add(ActionButton("⬆ Up", (_,_) => LoadDir(up.FullName)));
-                top.Children.Add(ActionButton("🏠 Home", (_,_) => LoadDir(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile))));
-                top.Children.Add(ActionButton("💾 USB/GoOS", (_,_) => { var d = Path.GetPathRoot(AppContext.BaseDirectory) ?? @"D:\"; LoadDir(d); }));
-                top.Children.Add(ActionButton("📄 Documents", (_,_) => LoadDir(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments))));
-                top.Children.Add(ActionButton("⬇ Downloads", (_,_) => LoadDir(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads"))));
-                top.Children.Add(ActionButton("🔄 Refresh", (_,_) => LoadDir(pathBox.Text)));
+                if (up != null) top.Children.Add(ActionButton("Up", (_,_) => LoadDir(up.FullName)));
+                top.Children.Add(ActionButton("Home", (_,_) => LoadDir(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile))));
+                top.Children.Add(ActionButton("USB/GoOS", (_,_) => { var d = Path.GetPathRoot(AppContext.BaseDirectory) ?? @"C:\"; LoadDir(d); }));
+                top.Children.Add(ActionButton("Documents", (_,_) => LoadDir(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments))));
+                top.Children.Add(ActionButton("Downloads", (_,_) => LoadDir(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads"))));
+                top.Children.Add(ActionButton("Refresh", (_,_) => LoadDir(pathBox.Text)));
+                top.Children.Add(ActionButton("New Folder", (_,_) => { var name = PromptText("Create Folder","Folder name:","New folder"); if(string.IsNullOrWhiteSpace(name)) return; try{ Directory.CreateDirectory(System.IO.Path.Combine(pathBox.Text,name.Trim())); LoadDir(pathBox.Text);} catch(Exception ex){ MessageBox.Show(ex.Message,"GoSo Files"); } } , "#16A34A"));
+                top.Children.Add(ActionButton("Paste", (_,_) => { try { if(string.IsNullOrWhiteSpace(_copiedFilePath) || !File.Exists(_copiedFilePath)) { MessageBox.Show("Nothing to paste."); return; } var dest = System.IO.Path.Combine(pathBox.Text, System.IO.Path.GetFileName(_copiedFilePath)); if(_copiedFileIsCut) { File.Move(_copiedFilePath, dest, true); _copiedFilePath=""; _copiedFileIsCut=false; } else { File.Copy(_copiedFilePath, dest, true); } LoadDir(pathBox.Text);} catch(Exception ex){ MessageBox.Show(ex.Message,"GoSo Files"); } }, "#334155"));
                 list.Children.Add(top);
 
                 foreach (var d in Directory.GetDirectories(dir).OrderBy(x=>x))
@@ -2197,6 +2199,12 @@ public partial class MainWindow
                     var btn = new Button { Style=(Style)FindResource("LauncherRow"), Content = "📁  " + name, HorizontalContentAlignment=HorizontalAlignment.Left };
                     var dd = d;
                     btn.Click += (_,_) => LoadDir(dd);
+                    var cm = new ContextMenu();
+                    var openMi = new MenuItem { Header = "Open" }; openMi.Click += (_,_) => LoadDir(dd);
+                    var copyMi = new MenuItem { Header = "Copy path" }; copyMi.Click += (_,_) => { try { Clipboard.SetText(dd); } catch { } };
+                    var delMi = new MenuItem { Header = "Delete folder" }; delMi.Click += (_,_) => { if(MessageBox.Show("Delete folder "+name+"?","GoSo Files",MessageBoxButton.YesNo)==MessageBoxResult.Yes){ try{ Directory.Delete(dd,true); LoadDir(pathBox.Text);} catch(Exception ex){ MessageBox.Show(ex.Message);} } };
+                    var newMi = new MenuItem { Header = "Create folder here" }; newMi.Click += (_,_) => { var nm = PromptText("Create Folder","Folder name:","New folder"); if(string.IsNullOrWhiteSpace(nm)) return; try{ Directory.CreateDirectory(System.IO.Path.Combine(dd,nm.Trim())); LoadDir(pathBox.Text);} catch(Exception ex){ MessageBox.Show(ex.Message,"GoSo Files"); } };
+                    cm.Items.Add(openMi); cm.Items.Add(copyMi); cm.Items.Add(newMi); cm.Items.Add(delMi); btn.ContextMenu = cm;
                     row.Children.Add(btn);
                     list.Children.Add(row);
                 }
@@ -2209,6 +2217,14 @@ public partial class MainWindow
                     var open = new Button { Style=(Style)FindResource("LauncherRow"), Content = "📄  " + name, HorizontalContentAlignment=HorizontalAlignment.Left };
                     var ff=f;
                     open.Click += (_,_) => { try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(ff){UseShellExecute=true}); } catch(Exception ex){ MessageBox.Show(ex.Message,"GoSo Files"); } };
+                    var cm = new ContextMenu();
+                    var openMi = new MenuItem { Header = "Open" }; openMi.Click += (_,_) => { try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(ff){UseShellExecute=true}); } catch(Exception ex){ MessageBox.Show(ex.Message,"GoSo Files"); } };
+                    var copyMi = new MenuItem { Header = "Copy" }; copyMi.Click += (_,_) => { _copiedFilePath = ff; _copiedFileIsCut = false; Notify("GoSo Files", "Copied " + name, "📄"); };
+                    var cutMi = new MenuItem { Header = "Cut" }; cutMi.Click += (_,_) => { _copiedFilePath = ff; _copiedFileIsCut = true; Notify("GoSo Files", "Cut " + name, "✂"); };
+                    var pasteMi = new MenuItem { Header = "Paste" }; pasteMi.Click += (_,_) => { try { if(string.IsNullOrWhiteSpace(_copiedFilePath) || !File.Exists(_copiedFilePath)) { MessageBox.Show("Nothing to paste."); return; } var dest = System.IO.Path.Combine(pathBox.Text, System.IO.Path.GetFileName(_copiedFilePath)); if(_copiedFileIsCut) { File.Move(_copiedFilePath, dest, true); _copiedFilePath=""; _copiedFileIsCut=false; } else { File.Copy(_copiedFilePath, dest, true); } LoadDir(pathBox.Text);} catch(Exception ex){ MessageBox.Show(ex.Message,"GoSo Files"); } };
+                    var newMi = new MenuItem { Header = "Create folder" }; newMi.Click += (_,_) => { var nm = PromptText("Create Folder","Folder name:","New folder"); if(string.IsNullOrWhiteSpace(nm)) return; try{ Directory.CreateDirectory(System.IO.Path.Combine(pathBox.Text,nm.Trim())); LoadDir(pathBox.Text);} catch(Exception ex){ MessageBox.Show(ex.Message,"GoSo Files"); } };
+                    var delMi = new MenuItem { Header = "Delete" }; delMi.Click += (_,_) => { if(MessageBox.Show("Delete "+name+"?","GoSo Files",MessageBoxButton.YesNo)==MessageBoxResult.Yes){ try{ File.Delete(ff); LoadDir(pathBox.Text);} catch(Exception ex){ MessageBox.Show(ex.Message);} } };
+                    cm.Items.Add(openMi); cm.Items.Add(copyMi); cm.Items.Add(cutMi); cm.Items.Add(pasteMi); cm.Items.Add(newMi); cm.Items.Add(delMi); open.ContextMenu = cm;
                     row.Children.Add(open);
                     var del = new Button { Content="Delete", Style=(Style)FindResource("SmallPillButton"), Margin=new Thickness(8,0,0,0)};
                     del.Click += (_,_) => { if(MessageBox.Show("Delete "+name+"?","GoSo Files",MessageBoxButton.YesNo)==MessageBoxResult.Yes){ try{ File.Delete(ff); LoadDir(pathBox.Text);} catch(Exception ex){ MessageBox.Show(ex.Message);} } };

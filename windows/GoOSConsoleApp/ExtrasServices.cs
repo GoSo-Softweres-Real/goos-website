@@ -87,6 +87,17 @@ public class ExtrasState
     public List<string> FamilyMembers { get; set; } = new();
     public bool FamilyKidSafe { get; set; }
     public bool FamilyRequirePinForPurchases { get; set; }
+    public string WeatherLocation { get; set; } = "New York";
+    public List<StoreReview> StoreReviews { get; set; } = new();
+}
+
+public class StoreReview
+{
+    public string ItemId { get; set; } = "";
+    public string Author { get; set; } = "";
+    public int Stars { get; set; } = 5;
+    public string Text { get; set; } = "";
+    public string Date { get; set; } = "";
 }
 
 public class PremiumItem

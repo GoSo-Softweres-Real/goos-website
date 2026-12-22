@@ -741,13 +741,14 @@ public partial class MainWindow
         {
             var it = item;
             bool isInstalled = _library.Any(x => x.CatalogId == it.Id);
-            string sub = (isInstalled ? "✔ Installed • " : "") + it.Category + " • ⭐ " + it.Rating.ToString("0.0") + " • " + it.SizeMb + " MB";
+            var priceText = it.Price > 0 ? ("$" + it.Price.ToString("0.00")) : "Free";
+            string sub = (isInstalled ? "Installed - " : "") + it.Category + " - * " + it.Rating.ToString("0.0") + " - " + it.SizeMb + " MB - " + priceText;
             var bg = it.Type == "app" ? "#3B1D8F" : "#312E81";
             grid.Children.Add(Tile(it.Name, sub, bg, () => InstallAndOpenCatalogItem(it), 300, 150, it.Icon, 20));
         }
         ContentPanel.Children.Add(grid);
         ContentPanel.Children.Add(BuildStorePager(totalPages));
-        ContentPanel.Children.Add(new TextBlock { Text = "Click a tile to install it free and open it in the GoOS frame. GoSo Store lists 3000 games and 3000 apps, browsable by page, search and category.", Foreground = Brush("#9AA6D4"), Margin = new Thickness(0, 4, 0, 0), TextWrapping = TextWrapping.Wrap });
+        ContentPanel.Children.Add(new TextBlock { Text = "Click a tile to view details. Free items install instantly; paid items use Stripe Checkout, then install. Reviews are available on each item.", Foreground = Brush("#9AA6D4"), Margin = new Thickness(0, 4, 0, 0), TextWrapping = TextWrapping.Wrap });
     }
 
     private FrameworkElement BuildStorePager(int totalPages)
@@ -875,6 +876,11 @@ public partial class MainWindow
     }
 
     private void InstallAndOpenCatalogItem(CatalogItem item)
+    {
+        ShowStoreItemDetail(item);
+    }
+
+    private void InstallCatalogItemNow(CatalogItem item)
     {
         try
         {
