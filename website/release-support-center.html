@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GoOS Release & Support Center</title>
+<style>
+body{margin:0;font-family:Segoe UI,Arial,sans-serif;background:#f8fafc;color:#0f172a}
+.wrap{max-width:1100px;margin:0 auto;padding:24px}
+.hero{background:linear-gradient(135deg,#0f172a,#1d4ed8 55%,#7c3aed);color:#fff;border-radius:24px;padding:28px;box-shadow:0 20px 60px #0002}
+h1{margin:0 0 8px;font-size:40px} .muted{color:#cbd5e1}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:20px}
+.card{background:#fff;border:1px solid #dbe3f0;border-radius:18px;padding:20px;box-shadow:0 10px 30px #0000000d}
+.btn{display:inline-block;padding:10px 14px;border-radius:10px;text-decoration:none;font-weight:700;margin:4px 6px 0 0}
+.primary{background:#2563eb;color:#fff}.secondary{background:#e2e8f0;color:#0f172a}.danger{background:#dc2626;color:#fff;border:0;cursor:pointer}
+input{width:100%;padding:10px;border-radius:10px;border:1px solid #cbd5e1;box-sizing:border-box}
+.tag{display:inline-block;padding:6px 10px;border-radius:999px;background:#dbeafe;color:#1e40af;font-size:12px;font-weight:700;margin-right:6px}
+small{color:#64748b}
+</style></head><body>
+<div class="wrap">
+  <div class="hero">
+    <div style="font-size:14px;opacity:.9">GoSo Softwere's • Project Go1</div>
+    <h1>🚀 GoOS Release & Support Center</h1>
+    <p class="muted">Downloads, releases, support status, and owner controls for GoOS 1 Trademark (26G01).</p>
+    <div style="margin-top:14px">
+      <a class="btn primary" href="https://github.com/GoSo-Softweres-Real/goos-website/releases/latest">⬇ Latest Release</a>
+      <a class="btn secondary" href="https://github.com/GoSo-Softweres-Real/goos-website/releases">📦 All Releases</a>
+      <a class="btn secondary" href="https://goso-softweres-real.github.io/goos-website/">🌐 Main Website</a>
+      <a class="btn secondary" href="https://github.com/GoSo-Softweres-Real/goos-website/issues">🛟 Support Issues</a>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>📦 Current Release</h2>
+      <p><span class="tag">Stable</span><span class="tag">26G01</span><span class="tag">Project Go1</span></p>
+      <p><strong>GoOS 1 Trademark 26G01</strong></p>
+      <p>Includes controller/touch, VR mode, GoSo Rewards, GoSo Hub, USB builder, Stripe payments, Link To GoOS, OS editions.</p>
+      <a class="btn primary" href="https://github.com/GoSo-Softweres-Real/goos-website/releases/download/26G01/GoOS.exe">⬇ GoOS.exe</a>
+      <a class="btn secondary" href="https://github.com/GoSo-Softweres-Real/goos-website/releases/download/26G01/GoOS-26G01.iso">💿 ISO</a>
+    </div>
+    <div class="card">
+      <h2>🛟 Support</h2>
+      <p>Need help? Use GitHub Issues for bugs, requests, and support.</p>
+      <p><a href="https://github.com/GoSo-Softweres-Real/goos-website/issues">Open a support issue</a></p>
+      <p><strong>Owner:</strong> GoSo-Softwere-Real / GoSo Softwere's</p>
+      <p><small>Security: rotate exposed tokens/keys. Never post secrets publicly.</small></p>
+    </div>
+    <div class="card">
+      <h2>🛑 Support Status</h2>
+      <div id="status" style="background:#fff7ed;border:1px solid #fdba74;border-radius:12px;padding:14px;color:#7c2d12;">Loading...</div>
+      <div style="margin-top:12px">
+        <label style="font-size:13px;font-weight:600">Version to end support (owner only)</label>
+        <input id="ver" placeholder="e.g. 2.6.8" />
+        <button id="endBtn" class="btn danger" style="margin-top:10px">🛑 End Support for Version</button>
+        <div id="msg" style="margin-top:10px;font-size:13px;color:#7c2d12"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <h2>📋 Release Notes</h2>
+    <ul>
+      <li><strong>26G01 (Project Go1)</strong> — Latest. GoOS 1 Trademark full update.</li>
+      <li><strong>2.7.0</strong> — Rewards, VR, controller/touch, hub, OS editions.</li>
+      <li><strong>2.6.x</strong> — Store, Stripe payments, Link To GoOS, wallet, camera, USB watcher.</li>
+    </ul>
+  </div>
+</div>
+<script>
+(async function(){
+  const statusEl=document.getElementById('status'); const msg=document.getElementById('msg');
+  async function load(){
+    try{ const r=await fetch('api/support-status.json?ts='+Date.now()); const s=await r.json();
+      const ended=(s.endedVersions||[]).length?s.endedVersions.join(', '):'none';
+      statusEl.textContent=(s.message||'')+' | Latest supported: '+(s.latestSupported||'')+' | Ended: '+ended;
+    }catch(e){ statusEl.textContent='Could not load support status.'; }
+  }
+  await load();
+  document.getElementById('endBtn').onclick=async()=>{
+    const version=(document.getElementById('ver').value||'').trim(); if(!version){msg.textContent='Enter a version.';return;}
+    const owner=prompt('Owner GitHub username (must be goso-softweres-real):','goso-softweres-real');
+    if((owner||'').trim().toLowerCase()!=='goso-softweres-real'){msg.textContent='Owner check failed.';return;}
+    if(!confirm('End support for GoOS version '+version+'?')) return;
+    const token=prompt('Enter GitHub token (repo contents write). Used only in this browser call:'); if(!token) return;
+    msg.textContent='Updating...';
+    try{
+      const api='https://api.github.com/repos/GoSo-Softweres-Real/goos-website/contents/api/support-status.json';
+      const get=await fetch(api,{headers:{'Authorization':'Bearer '+token,'Accept':'application/vnd.github+json'}});
+      if(!get.ok) throw new Error('Read failed '+get.status);
+      const file=await get.json(); const current=JSON.parse(atob((file.content||'').replace(/\n/g,'')));
+      const ended=new Set(current.endedVersions||[]); ended.add(version);
+      current.endedVersions=[...ended]; current.latestSupported=current.latestSupported||'26G01';
+      current.message='Support ended for '+version+'. Please update to '+current.latestSupported+'.'; current.updatedAt=new Date().toISOString();
+      const put=await fetch(api,{method:'PUT',headers:{'Authorization':'Bearer '+token,'Accept':'application/vnd.github+json','Content-Type':'application/json'},body:JSON.stringify({message:'End support for '+version,content:btoa(unescape(encodeURIComponent(JSON.stringify(current,null,2)))),sha:file.sha,branch:'main'})});
+      if(!put.ok) throw new Error('Update failed '+put.status);
+      msg.textContent='Support ended for '+version+'.'; await load();
+    }catch(e){ msg.textContent='Error: '+(e.message||e); }
+  };
+})();
+</script>
+</body></html>
