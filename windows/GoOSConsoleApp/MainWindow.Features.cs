@@ -19,7 +19,7 @@ namespace GoOSConsoleApp;
 
 public partial class MainWindow
 {
-    public const string GoOsVersion = "2.6.5";
+    public const string GoOsVersion = "2.6.6";
 
     // ---- feature state ----
     private AppSettings _settings = new();

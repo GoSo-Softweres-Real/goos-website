@@ -19,7 +19,7 @@ namespace GoOSConsoleApp;
 
 public partial class MainWindow
 {
-    public const string AppVersion = "2.6.5";
+    public const string AppVersion = "2.6.6";
 
     private string _extrasFile = "";
     private ExtrasState _extras = new();
@@ -49,7 +49,7 @@ public partial class MainWindow
     {
         public string Key = "";
         public string Title = "";
-        public string Icon = "ðŸ“„";
+        public string Icon = "📄";
         public string Group = "";
         public string Target = "";
         public bool Minimized;
@@ -211,7 +211,7 @@ public partial class MainWindow
     }
 
     // ===================== notifications =====================
-    private void Notify(string title, string message, string icon = "ðŸ””", GoSound? sound = GoSound.Notify)
+    private void Notify(string title, string message, string icon = "🔔", GoSound? sound = GoSound.Notify)
     {
         try
         {
@@ -261,7 +261,7 @@ public partial class MainWindow
     {
         SetPage("Notifications", "GoOS notification centre - alerts from Wi-Fi, Bluetooth, battery, store and updates");
         var row = new WrapPanel { Margin = new Thickness(0, 0, 0, 10) };
-        row.Children.Add(ActionButton("ðŸ”” Test Notification", (_, _) => Notify("GoOS notifications", "This is a test notification from GoOS " + AppVersion + ".", "ðŸ””"), "#5566F0"));
+        row.Children.Add(ActionButton("🔔 Test Notification", (_, _) => Notify("GoOS notifications", "This is a test notification from GoOS " + AppVersion + ".", "ðŸ””"), "#5566F0"));
         row.Children.Add(ActionButton("ðŸ”Š Test Sound", (_, _) => SoundService.Play(GoSound.Notify), "#7C3AED"));
         row.Children.Add(ActionButton("ðŸ§¹ Clear History", (_, _) => { _notifHistory.Clear(); ShowNotifications(); }));
         ContentPanel.Children.Add(row);
@@ -278,7 +278,7 @@ public partial class MainWindow
         }
     }
 
-    // ===================== window tabs (drag, groups, â€“ â–¡ Ã—) =====================
+    // ===================== window tabs (drag, groups, − □ ×) =====================
     private WindowTab? TabByKey(string key) => _tabs.FirstOrDefault(t => t.Key == key);
     private WindowTab? CurrentTab() => string.IsNullOrEmpty(_activeTabKey) ? null : TabByKey(_activeTabKey);
 
@@ -439,7 +439,7 @@ public partial class MainWindow
         ApplyTabWindowState();
         SaveExtras();
         RefreshTabStrip();
-        Notify(t.Title, t.Maximized ? "Window maximized. Press â–¡ to restore." : "Window restored.", t.Maximized ? "â–¡" : "â", null);
+        Notify(t.Title, t.Maximized ? "Window maximized. Press □ to restore." : "Window restored.", t.Maximized ? "□" : "❐", null);
     }
 
     private void ApplyTabWindowState()
@@ -533,7 +533,7 @@ public partial class MainWindow
             }
             var addChip = new Button
             {
-                Content = "ï¼‹", ToolTip = "Create a new tab group", Width = 26, Height = 24, Padding = new Thickness(0), Margin = new Thickness(2, 0, 0, 0),
+                Content = "+", ToolTip = "Create a new tab group", Width = 26, Height = 24, Padding = new Thickness(0), Margin = new Thickness(2, 0, 0, 0),
                 Background = Brush("#77000000"), Foreground = Brush("#EEF2FF"), BorderBrush = Brush("#66FFFFFF"), BorderThickness = new Thickness(1), FontSize = 13, VerticalAlignment = VerticalAlignment.Center
             };
             addChip.Click += (_, _) =>
@@ -561,7 +561,7 @@ public partial class MainWindow
                     AllowDrop = true, CornerRadius = new CornerRadius(9), Margin = new Thickness(0, 0, 5, 0), Padding = new Thickness(0), VerticalAlignment = VerticalAlignment.Center,
                     Background = active ? Brush("#E62563EB") : Brush("#77000000"), BorderBrush = active ? Brush("#FFFFFF") : Brush("#44FFFFFF"), BorderThickness = new Thickness(active ? 1.5 : 1),
                     Opacity = t.Minimized ? 0.5 : 1.0,
-                    ToolTip = t.Title + (string.IsNullOrEmpty(t.Group) ? "" : "   -   Group: " + t.Group) + "\nDrag the tab to reorder it, or drop it on a group chip to group it.\nâ€“  minimize      â–¡  maximize / restore      Ã—  close"
+                    ToolTip = t.Title + (string.IsNullOrEmpty(t.Group) ? "" : "   -   Group: " + t.Group) + "\nDrag the tab to reorder it, or drop it on a group chip to group it.\n−  minimize      □  maximize / restore      ×  close"
                 };
                 var g = new Grid();
                 g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(4) });
@@ -608,11 +608,11 @@ public partial class MainWindow
                     b.Click += (_, _) => { act(); };
                     return b;
                 }
-                var minBtn = SmallBtn("â€“", "Minimize window", () => ToggleMinimizeTab(t));
+                var minBtn = SmallBtn("−", "Minimize window", () => ToggleMinimizeTab(t));
                 Grid.SetColumn(minBtn, 2); g.Children.Add(minBtn);
-                var maxBtn = SmallBtn(t.Maximized ? "â" : "â–¡", "Maximize / restore window", () => ToggleMaximizeTab(t));
+                var maxBtn = SmallBtn(t.Maximized ? "❐" : "□", "Maximize / restore window", () => ToggleMaximizeTab(t));
                 Grid.SetColumn(maxBtn, 3); g.Children.Add(maxBtn);
-                var closeBtn = SmallBtn("Ã—", "Close window", () => CloseTab(t));
+                var closeBtn = SmallBtn("×", "Close window", () => CloseTab(t));
                 Grid.SetColumn(closeBtn, 4); g.Children.Add(closeBtn);
 
                 border.Child = g;
@@ -701,7 +701,7 @@ public partial class MainWindow
         {
             var g = g0;
             if (games.Any(x => x.Name.Equals(g.Name, StringComparison.OrdinalIgnoreCase))) continue;
-            games.Add((g.Name, g.Kind, string.IsNullOrEmpty(g.Icon) ? "ðŸŽ®" : g.Icon, () => LaunchGame(g)));
+            games.Add((g.Name, g.Kind, string.IsNullOrEmpty(g.Icon) ? "🎮" : g.Icon, () => LaunchGame(g)));
         }
         var colors = new[] { "#1D4ED8", "#6D28D9", "#0E7490", "#BE185D", "#4338CA", "#0F766E", "#7C3AED", "#B91C1C" };
         int ci = 0;
@@ -726,7 +726,7 @@ public partial class MainWindow
             g.Children.Add(new TextBlock { Text = it.Icon, FontFamily = new FontFamily("Segoe UI Emoji"), FontSize = 34 });
             var nm = new TextBlock { Text = it.Name, Foreground = Brushes.White, FontSize = 21, FontWeight = FontWeights.Bold, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center, MaxHeight = 54, TextTrimming = TextTrimming.CharacterEllipsis };
             Grid.SetRow(nm, 1); g.Children.Add(nm);
-            var sb = new TextBlock { Text = it.Sub + "   -   Play â–¶", Foreground = Brush("#C7D2FE"), FontSize = 12.5 };
+            var sb = new TextBlock { Text = it.Sub + "   -   Play ▶", Foreground = Brush("#C7D2FE"), FontSize = 12.5 };
             Grid.SetRow(sb, 2); g.Children.Add(sb);
             card.Child = g;
             card.MouseLeftButtonUp += (_, _) => { try { it.Act(); } catch (Exception ex) { MessageBox.Show(ex.Message, "GoOS"); } };
@@ -1013,17 +1013,17 @@ public partial class MainWindow
             var v = ValidateCard();
             if (!v.Ok) { PlaySnd(GoSound.Error); MessageBox.Show(v.Message, "GoSo Pay"); return; }
             _extras.WalletBalance += amount;
-            _extras.WalletHistory.Insert(0, new WalletTx { Id = "TX" + DateTime.Now.Ticks, Description = "Wallet top-up", Amount = amount, Date = DateTime.Now.ToString("yyyy-MM-dd HH:mm"), Kind = "topup", Method = v.Brand + " â€¢â€¢â€¢â€¢ " + v.Last4 });
+            _extras.WalletHistory.Insert(0, new WalletTx { Id = "TX" + DateTime.Now.Ticks, Description = "Wallet top-up", Amount = amount, Date = DateTime.Now.ToString("yyyy-MM-dd HH:mm"), Kind = "topup", Method = v.Brand + " •••• " + v.Last4 });
             SaveExtras();
             PlaySnd(GoSound.Purchase);
-            Notify("GoSo Pay", "$" + amount.ToString("0.00") + " added using " + v.Brand + " â€¢â€¢â€¢â€¢ " + v.Last4 + ". New balance: $" + _extras.WalletBalance.ToString("0.00"), "ðŸ’³", null);
+            Notify("GoSo Pay", "$" + amount.ToString("0.00") + " added using " + v.Brand + " •••• " + v.Last4 + ". New balance: $" + _extras.WalletBalance.ToString("0.00"), "ðŸ’³", null);
             _payCvc = "";
             ShowGoSoPay();
         }
         foreach (var amt in new[] { 10.0, 25.0, 50.0 })
         {
             var a = amt;
-            payRow.Children.Add(ActionButton("ï¼‹ Add $" + a.ToString("0"), (_, _) => TopUp(a), "#16A34A"));
+            payRow.Children.Add(ActionButton("+ Add $" + a.ToString("0"), (_, _) => TopUp(a), "#16A34A"));
         }
         payRow.Children.Add(ActionButton("ðŸ§ª Fill test card", (_, _) => { _payName = "Alex Console"; _payNo = "4242 4242 4242 4242"; _payExp = "12/29"; _payCvc = "123"; ShowGoSoPay(); }, "#64748B"));
         csp.Children.Add(payRow);
@@ -1187,7 +1187,7 @@ public partial class MainWindow
         try
         {
             var (copied, failed) = CopyPayload(root);
-            Notify("GoOS installed", "GoOS " + AppVersion + " copied to " + root + " (" + copied + " items). Plug in the drive and run GoOS.exe or START-GOOS.bat.", "ðŸŽ®", GoSound.Purchase);
+            Notify("GoOS installed", "GoOS " + AppVersion + " copied to " + root + " (" + copied + " items). Plug in the drive and run GoOS.exe or START-GOOS.bat.", "🎮", GoSound.Purchase);
             MessageBox.Show("GoOS " + AppVersion + " is ready on " + root + "\n\nCopied: " + copied + " items" + (failed > 0 ? " (" + failed + " skipped)" : "") + "\n\nStart it from the drive with GoOS.exe (portable, no boot needed).", "GoOS Installer Assistant");
             ShowInstaller();
         }
@@ -1341,7 +1341,7 @@ public partial class MainWindow
         ib.Children.Add(new TextBlock { Text = "Create a GoOS ISO with the same portable console as GoOS.exe (plus dev kit, drivers notes and ISO mode: setup/guide screens skipped so it opens straight to the dashboard). Mount it in Windows or share it.", Foreground = Brush("#B4C0F0"), FontSize = 13.5, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 8) });
         var ir = new WrapPanel();
         ir.Children.Add(ActionButton("ðŸ’¿ Create GoOS ISO image...", (_, _) => CreateIsoFromUi(), "#5566F0"));
-        ir.Children.Add(ActionButton("ðŸŒ Download ISO from GitHub", (_, _) => Sys.Open("https://github.com/GoSo-Softweres-Real/goos-website/releases/latest"), "#7C3AED"));
+        ir.Children.Add(ActionButton("🌐 Download ISO from GitHub", (_, _) => Sys.Open("https://github.com/GoSo-Softweres-Real/goos-website/releases/latest"), "#7C3AED"));
         ib.Children.Add(ir);
         ContentPanel.Children.Add(isoCard);
 
@@ -1498,7 +1498,7 @@ public partial class MainWindow
         var head = new WrapPanel { Margin = new Thickness(0, 0, 0, 10) };
         head.Children.Add(ActionButton("ðŸªŸ Microsoft Store", (_, _) => Sys.Open("ms-windows-store:"), "#5566F0"));
         head.Children.Add(ActionButton("âš™ Windows Settings", (_, _) => Sys.Open("ms-settings:")));
-        head.Children.Add(ActionButton("ðŸŒ Windows Update", (_, _) => Sys.Open("ms-settings:windowsupdate")));
+        head.Children.Add(ActionButton("🌐 Windows Update", (_, _) => Sys.Open("ms-settings:windowsupdate")));
         head.Children.Add(ActionButton("ðŸ”„ Refresh list", (_, _) => { _winApps = null; ShowWindowsApps(); }));
         ContentPanel.Children.Add(head);
         if (_winApps == null)
@@ -1581,7 +1581,7 @@ public partial class MainWindow
             {
                 var e = exe; var n = name;
                 var er = new WrapPanel { Margin = new Thickness(0, 0, 0, 4) };
-                er.Children.Add(ActionButton("â–¶ Launch " + n, (_, _) => { try { Process.Start(new ProcessStartInfo(e) { UseShellExecute = true }); } catch (Exception ex) { MessageBox.Show(ex.Message); } }, "#5566F0"));
+                er.Children.Add(ActionButton("▶ Launch " + n, (_, _) => { try { Process.Start(new ProcessStartInfo(e) { UseShellExecute = true }); } catch (Exception ex) { MessageBox.Show(ex.Message); } }, "#5566F0"));
                 eb.Children.Add(er);
             }
             ContentPanel.Children.Add(eCard);
@@ -2276,6 +2276,7 @@ public class PromptDialog : Window
     }
 
     
+
 
 
 }

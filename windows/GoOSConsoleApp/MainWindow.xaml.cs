@@ -86,9 +86,9 @@ public partial class MainWindow : Window
         InitPhoneLink();
 
         _clock.Interval = TimeSpan.FromSeconds(1);
-        _clock.Tick += (_, _) => ClockText.Text = DateTime.Now.ToString("h:mm tt");
+        _clock.Tick += (_, _) => { ClockText.Text = DateTime.Now.ToString("h:mm tt"); ClockText.ToolTip = DateTime.Now.ToString("dddd, MMMM d, yyyy  h:mm:ss tt"); };
         _clock.Start();
-        ClockText.Text = DateTime.Now.ToString("h:mm tt");
+        ClockText.Text = DateTime.Now.ToString("h:mm tt"); ClockText.ToolTip = DateTime.Now.ToString("dddd, MMMM d, yyyy  h:mm:ss tt");
         SizeChanged += (_, _) => ApplyResponsiveLayout();
         ApplyResponsiveLayout();
 

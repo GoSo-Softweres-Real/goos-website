@@ -645,13 +645,13 @@
             <Button x:Name="TrayBtButton" Style="{StaticResource TrayButton}" Click="ShowConnectivity_Click" ToolTip="Bluetooth">
               <TextBlock x:Name="TrayBtGlyph" Text="&#xE702;" FontFamily="Segoe MDL2 Assets" FontSize="13" Foreground="#0F172A" VerticalAlignment="Center"/>
             </Button>
-            <Button x:Name="TrayBatteryButton" Style="{StaticResource TrayButton}" Click="ShowConnectivity_Click" ToolTip="Controller battery">
+            <Button x:Name="TrayBatteryButton" Style="{StaticResource TrayButton}" Click="ShowConnectivity_Click" ToolTip="Battery">
               <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                <TextBlock Text="🎮" FontFamily="Segoe UI Emoji" FontSize="13" VerticalAlignment="Center"/>
+                <TextBlock x:Name="TrayBatteryGlyph" Text="🔋" FontFamily="Segoe UI Emoji" FontSize="13" VerticalAlignment="Center"/>
                 <Grid Margin="4,0,3,0" VerticalAlignment="Center" Width="24" Height="12">
                   <Border Width="21" Height="12" CornerRadius="3" BorderBrush="#0F172A" BorderThickness="1.5" HorizontalAlignment="Left" Background="#1AFFFFFF"/>
-                  <Border Width="2.5" Height="5" CornerRadius="1" Background="#0F172A" HorizontalAlignment="Right" VerticalAlignment="Center"/>
-                  <Border x:Name="BatteryFill" Height="6" CornerRadius="1.5" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="3,0,0,0" Width="0" Background="#16A34A"/>
+                  <Border Width="2.5" Height="5" CornerRadius="1" Background="#0F172A" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,0,0"/>
+                  <Border x:Name="BatteryFill" Height="6" CornerRadius="1.5" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="3,0,0,0" Width="0" MaxWidth="15" Background="#16A34A"/>
                 </Grid>
                 <TextBlock x:Name="BatteryText" Text="—" Foreground="#0F172A" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center"/>
               </StackPanel>

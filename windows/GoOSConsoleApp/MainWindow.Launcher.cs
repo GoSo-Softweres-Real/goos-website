@@ -391,16 +391,16 @@ public partial class MainWindow
         {
             if (b.Connected && b.Percent >= 0)
             {
-                BatteryFill.Width = Math.Max(2, 18.0 * b.Percent / 100.0);
+                BatteryFill.Width = Math.Max(0, Math.Min(15, 15.0 * b.Percent / 100.0));
                 BatteryFill.Background = Brush(b.Charging ? "#2563EB" : b.Percent > 50 ? "#16A34A" : b.Percent > 20 ? "#D97706" : "#DC2626");
-                BatteryText.Text = b.Charging ? "⚡" : b.Percent + "%";
-                TrayBatteryButton.ToolTip = (string.IsNullOrWhiteSpace(b.ControllerName) ? "Controller" : b.ControllerName) + "\nBattery: " + b.LevelText + " (" + b.Percent + "%)\nConnection: " + b.Connection + "\n(Bluetooth / XInput controller battery)";
+                BatteryText.Text = b.Percent + "%";
+                TrayBatteryButton.ToolTip = (string.IsNullOrWhiteSpace(b.ControllerName) ? "Controller" : b.ControllerName) + "\nBattery: " + b.LevelText + " (" + b.Percent + "%)\nConnection: " + b.Connection;
             }
             else
             {
                 BatteryFill.Width = 0;
                 BatteryText.Text = "—";
-                TrayBatteryButton.ToolTip = "Controller battery - no controller detected. Connect an Xbox or Bluetooth controller.";
+                TrayBatteryButton.ToolTip = "Battery - no controller detected.";
             }
         }
         catch { }

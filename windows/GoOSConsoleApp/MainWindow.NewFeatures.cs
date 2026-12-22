@@ -110,10 +110,10 @@ public partial class MainWindow
             else
             {
                 int pct = Math.Clamp((int)s.BatteryLifePercent, 0, 100);
-                txt = (charging ? "⚡" : "") + pct + "%";
+                txt = pct + "%";
                 if (BatteryFill != null)
                 {
-                    BatteryFill.Width = Math.Max(2, 18.0 * pct / 100.0);
+                    BatteryFill.Width = Math.Max(0, Math.Min(15, 15.0 * pct / 100.0));
                     BatteryFill.Background = Brush(charging ? "#2563EB" : pct > 50 ? "#16A34A" : pct > 20 ? "#D97706" : "#DC2626");
                 }
                 if (BatteryText != null) BatteryText.Text = txt;
