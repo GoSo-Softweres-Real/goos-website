@@ -1,7 +1,7 @@
 <resources>
     <string name="app_name">GoOS 1™ Game Mode</string>
     <string name="app_title">GoOS 1™ Game Mode</string>
-    <string name="vendor">GoSo Softwere's Copyright</string>
+    <string name="vendor">GoSo Softwere\'s Copyright</string>
     <string name="tagline">GoOS 1™ Game Mode for Android</string>
     <string name="status_ready">GoOS 1™ Gaming Mode ready. Select a game to play.</string>
     <string name="btn_launch">PLAY</string>
