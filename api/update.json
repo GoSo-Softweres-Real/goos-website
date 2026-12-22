@@ -1,19 +1,19 @@
-{
+﻿{
     "product":  "GoOS 1 Trademark",
     "projectCodeName":  "Project Go1",
-    "version":  "26G01",
+    "version":  "26G02",
     "channel":  "stable",
     "releaseDate":  "2026-12-22",
     "publishedAt":  "2026-12-22T11:28:18Z",
     "downloadUrl":  "https://github.com/GoSo-Softweres-Real/goos-website/releases/latest/download/GoOS.exe",
-    "isoUrl":  "https://github.com/GoSo-Softweres-Real/goos-website/releases/latest/download/GoOS-26G01.iso",
+    "isoUrl":  "https://github.com/GoSo-Softweres-Real/goos-website/releases/latest/download/GoOS-26G02.iso",
     "apkUrl":  "https://github.com/GoSo-Softweres-Real/goos-website/releases/latest/download/GoOS-PhoneLink.apk",
     "notesUrl":  "https://github.com/GoSo-Softweres-Real/goos-website",
     "sha256":  "6C94AC4DAB8DEA5A9EEB8A78F276AEABD967A3FF87F6E6B788B41B751DE7FE05",
     "sizeBytes":  72964696,
     "isoSizeBytes":  96649216,
     "isoSha256":  "B4D6C304BA6BC456E3E27E342C1B9848138D17C7F67C1ACB841CAD54FA880FA6",
-    "notes":  "GoOS 1 Trademark 26G01 (Project Go1) - all updates in one.",
+    "notes":  "GoOS 1 Trademark 26G02 (Project Go1) - docs/contact page, Android repo links, AI icons, support center.",
     "minSupportedVersion":  "2.0.0",
     "apkSha256":  "03D324FA8AC0DAFF071DA0AABAB7804CB3BF77BA1C6700BD7460E08942CF59EE",
     "apkSizeBytes":  6167808
