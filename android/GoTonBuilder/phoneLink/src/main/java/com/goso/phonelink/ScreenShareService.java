@@ -51,6 +51,11 @@ public class ScreenShareService extends Service {
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
+        try { return onStartCommandInner(intent, flags, startId); }
+        catch (Throwable t) { Log.e("GoOSPhoneLink", "ScreenShare start failed", t); stopSelf(); running = false; return START_NOT_STICKY; }
+    }
+
+    private int onStartCommandInner(Intent intent, int flags, int startId) {
         if (intent == null) return START_NOT_STICKY;
         if (ACTION_STOP.equals(intent.getAction())) {
             stopSharing();

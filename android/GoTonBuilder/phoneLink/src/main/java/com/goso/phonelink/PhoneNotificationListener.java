@@ -12,6 +12,8 @@ import java.util.Date;
 import java.util.Locale;
 
 public class PhoneNotificationListener extends NotificationListenerService {
+    @Override public void onListenerConnected() { super.onListenerConnected(); }
+    @Override public void onListenerDisconnected() { super.onListenerDisconnected(); }
     private static final String MESSENGER = "com.facebook.orca";
 
     @Override

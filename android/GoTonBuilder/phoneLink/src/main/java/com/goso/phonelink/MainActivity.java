@@ -72,6 +72,7 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        try {
         setContentView(R.layout.activity_phone_link);
 
         hostBox = findViewById(R.id.hostBox);
@@ -124,6 +125,23 @@ public class MainActivity extends AppCompatActivity {
         });
 
         handleIntent(getIntent());
+        } catch (Throwable t) {
+            try {
+                android.util.Log.e("GoOSPhoneLink", "onCreate failed", t);
+                android.widget.LinearLayout l = new android.widget.LinearLayout(this);
+                l.setOrientation(android.widget.LinearLayout.VERTICAL);
+                int p = (int) (16 * getResources().getDisplayMetrics().density);
+                l.setPadding(p,p,p,p);
+                TextView tv = new TextView(this);
+                tv.setTextColor(0xFFFFFFFF);
+                tv.setText("GoOS Phone Link failed to start.\n\n" + t + "\n\n" + android.util.Log.getStackTraceString(t));
+                tv.setTextIsSelectable(true);
+                android.widget.ScrollView sv = new android.widget.ScrollView(this);
+                sv.addView(tv);
+                l.addView(sv);
+                setContentView(l);
+            } catch (Throwable ignored) { }
+        }
     }
 
     @Override
