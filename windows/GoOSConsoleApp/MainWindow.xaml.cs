@@ -97,8 +97,7 @@ public partial class MainWindow : Window
         RenderDesktopIcons();
         ShowDesktop();
         try { var launchArgs = Environment.GetCommandLineArgs(); if (launchArgs.Length > 1 && File.Exists(launchArgs[1])) _launchFile = launchArgs[1]; } catch { }
-        StartupAfterLoad();
-        if (_settings.SetupComplete && _settings.AutoUpdateCheck) StartupUpdateCheck();
+        // Boot screen always appears first; setup wizard / startup runs after boot completes.
         RunBootSplash();
     }
 
@@ -693,6 +692,8 @@ public partial class MainWindow : Window
         grid.Children.Add(Tile("Data Store", "Local GoOS data + backups", "#5566F0", ShowDataStore, icon: "🗄"));
         grid.Children.Add(Tile("GoOS Dev Kit", "Build apps and games", "#5566F0", ShowDevKit, icon: "🛠"));
         grid.Children.Add(Tile("Organize Library", "Groups + drag & drop sorting", "#5566F0", ShowOrganizeLibrary, icon: "🗂"));
+        grid.Children.Add(Tile("CloudSoft", "Cloud storage by GoSo", "#0EA5E9", ShowCloudSoft, icon: "☁"));
+        grid.Children.Add(Tile("Storage Cleanup", "Clean up for space", "#16A34A", ShowStorageCleanup, icon: "🧹"));
         grid.Children.Add(Tile("Settings", "Console settings", "#5566F0", ShowSettings, icon: "⚙"));
         ContentPanel.Children.Add(grid);
     }
@@ -759,6 +760,8 @@ public partial class MainWindow : Window
         ("Microsoft Outlook", "Email and calendar in GoOS frame", OpenOutlookApp),
         ("Microsoft Copilot", "AI copilot in GoOS frame", OpenCopilotApp),
         ("GoSo Files", "File manager by GoSo", ShowGoSoFileManager),
+        ("CloudSoft", "Cloud storage by GoSo", ShowCloudSoft),
+        ("Storage Cleanup", "Free up space on your USB/drive", ShowStorageCleanup),
         ("GoSo Store", "3000 games + 3000 apps - install free", () => ShowGoSoStore(true)),
         ("AI Assistant", "Tell the assistant which app or game to open", ShowAiAssistant),
         ("Profile & GoSo Account", "Profile, sign in / sign up", ShowProfile),
@@ -1300,6 +1303,8 @@ public partial class MainWindow : Window
         featRow.Children.Add(ActionButton("🪟 Windows Apps & Games", (_, _) => ShowWindowsApps(), "#5566F0"));
         featRow.Children.Add(ActionButton("🤖 Android Apps & Games", (_, _) => ShowAndroidApps(), "#0E7490"));
         featRow.Children.Add(ActionButton("🔒 Lock Screen", (_, _) => LockGoOS(), "#5566F0"));
+        featRow.Children.Add(ActionButton("☁ CloudSoft", (_, _) => ShowCloudSoft(), "#0EA5E9"));
+        featRow.Children.Add(ActionButton("🧹 Clean Up for Space", (_, _) => ShowStorageCleanup(), "#16A34A"));
         featRow.Children.Add(ActionButton("🔊 Test Notification + Sound", (_, _) => Notify("GoOS notifications", "Notifications, toasts and sound effects are working.", "🔔", GoSound.Notify), "#5566F0"));
         sp.Children.Add(featRow);
 
@@ -1309,6 +1314,28 @@ public partial class MainWindow : Window
         autoRow.Children.Add(ActionButton("Enable Auto-Open on Login", (_, _) => SetAutoStart(true), "#5566F0"));
         autoRow.Children.Add(ActionButton("Disable Auto-Open on Login", (_, _) => SetAutoStart(false)));
         sp.Children.Add(autoRow);
+
+        sp.Children.Add(new TextBlock { Text = "Security & Lock (PIN / Password)", Foreground = Brush("#EEF2FF"), FontSize = 18, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 10, 0, 8) });
+        sp.Children.Add(new TextBlock { Text = "Status: " + ((_extras.LockPinEnabled && !string.IsNullOrWhiteSpace(_extras.LockPin)) ? "ON - " + (_extras.LockPinIsPassword ? "Password" : "PIN") + " required to unlock" : "OFF - no PIN/password set"), Foreground = Brush("#67E8F9"), Margin = new Thickness(0, 0, 0, 8) });
+        var pinBox = new PasswordBox { Width = 220, Margin = new Thickness(0, 0, 8, 6), ToolTip = "Set a PIN (4-12 digits) or password", Background = Brush("#0E1630"), Foreground = Brush("#EEF2FF"), BorderBrush = Brush("#334175") };
+        var isPassCheck = new CheckBox { Content = "Use a password (letters + numbers)", IsChecked = _extras.LockPinIsPassword, Foreground = Brush("#D7E2FF"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 10, 6) };
+        var secRow = new WrapPanel();
+        secRow.Children.Add(new TextBlock { Text = "New PIN/password: ", Foreground = Brush("#D7E2FF"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 6, 6) });
+        secRow.Children.Add(pinBox);
+        secRow.Children.Add(isPassCheck);
+        secRow.Children.Add(ActionButton("Set PIN/Password", (_, _) =>
+        {
+            var v = pinBox.Password ?? "";
+            bool pass = isPassCheck.IsChecked == true;
+            if (pass && v.Length < 6) { MessageBox.Show("Password must be at least 6 characters.", "GoOS Security"); return; }
+            if (!pass && (v.Length < 4 || v.Length > 12 || !v.All(char.IsDigit))) { MessageBox.Show("PIN must be 4-12 digits.", "GoOS Security"); return; }
+            _extras.LockPin = v; _extras.LockPinIsPassword = pass; _extras.LockPinEnabled = true; SaveExtras();
+            MessageBox.Show((pass ? "Password" : "PIN") + " set. It will be required on the lock screen.", "GoOS Security");
+            ShowSettings();
+        }, "#2563EB"));
+        secRow.Children.Add(ActionButton("Clear PIN/Password", (_, _) => { _extras.LockPin = ""; _extras.LockPinEnabled = false; _extras.LockPinIsPassword = false; SaveExtras(); MessageBox.Show("Lock PIN/password cleared.", "GoOS Security"); ShowSettings(); }));
+        secRow.Children.Add(ActionButton("Lock Now", (_, _) => LockGoOS(), "#5566F0"));
+        sp.Children.Add(secRow);
 
         sp.Children.Add(new TextBlock { Text = "Selection and Input", Foreground = Brush("#EEF2FF"), FontSize = 18, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 6, 0, 8) });
         sp.Children.Add(new TextBlock { Text = "• White square outline = current selection. Move it with keyboard arrows, game controller (D-pad / left stick), mouse or touch.", Foreground = Brush("#B4C0F0"), Margin = new Thickness(0, 0, 0, 4), TextWrapping = TextWrapping.Wrap });

@@ -171,17 +171,31 @@ public partial class MainWindow
         catch { try { BootOverlay.Visibility = Visibility.Collapsed; } catch { } }
     }
 
+    private bool _bootFlowDone;
+
     private void DismissBootSplash()
     {
         try
         {
             _bootTimer?.Stop();
-            if (BootOverlay.Visibility != Visibility.Visible) return;
+            if (BootOverlay.Visibility != Visibility.Visible) { RunStartupAfterBoot(); return; }
             var fade = new DoubleAnimation(1, 0, TimeSpan.FromMilliseconds(280));
-            fade.Completed += (_, _) => { try { BootOverlay.Visibility = Visibility.Collapsed; BootOverlay.Opacity = 1; BootOverlay.BeginAnimation(UIElement.OpacityProperty, null); } catch { } };
+            fade.Completed += (_, _) =>
+            {
+                try { BootOverlay.Visibility = Visibility.Collapsed; BootOverlay.Opacity = 1; BootOverlay.BeginAnimation(UIElement.OpacityProperty, null); } catch { }
+                RunStartupAfterBoot();
+            };
             BootOverlay.BeginAnimation(UIElement.OpacityProperty, fade);
         }
-        catch { try { BootOverlay.Visibility = Visibility.Collapsed; } catch { } }
+        catch { try { BootOverlay.Visibility = Visibility.Collapsed; } catch { } RunStartupAfterBoot(); }
+    }
+
+    private void RunStartupAfterBoot()
+    {
+        if (_bootFlowDone) return;
+        _bootFlowDone = true;
+        try { StartupAfterLoad(); } catch { }
+        try { if (_settings.SetupComplete && _settings.AutoUpdateCheck) StartupUpdateCheck(); } catch { }
     }
 
     private void BootOverlay_Click(object sender, MouseButtonEventArgs e) => DismissBootSplash();
@@ -750,6 +764,8 @@ public partial class MainWindow
             LockUserText.Text = string.IsNullOrWhiteSpace(_account.DisplayName) ? "Guest" : _account.DisplayName;
             bool pin = _extras.LockPinEnabled && !string.IsNullOrWhiteSpace(_extras.LockPin);
             LockPinBox.Visibility = pin ? Visibility.Visible : Visibility.Collapsed;
+            LockPinBox.ToolTip = _extras.LockPinIsPassword ? "Enter your GoOS password" : "Enter your GoOS lock PIN";
+            LockPinError.Text = _extras.LockPinIsPassword ? "Wrong password - try again." : "Wrong PIN - try again.";
             LockPinBox.Password = "";
             LockPinError.Visibility = Visibility.Collapsed;
             _lockTimer?.Stop();
@@ -1705,6 +1721,8 @@ public partial class MainWindow
         new("outlook","Outlook","📧","#CC0078D4", OpenOutlookApp),
         new("copilot","Copilot","✨","#CC9333EA", OpenCopilotApp),
         new("files","GoSo Files","📁","#CCF59E0B", () => ShowGoSoFileManager()),
+        new("cloudsoft","CloudSoft","☁","#CC0EA5E9", () => ShowCloudSoft()),
+        new("cleanup","Storage Cleanup","🧹","#CC16A34A", () => ShowStorageCleanup()),
     };
 
     private string? _copiedDesktopAppId;
@@ -1885,6 +1903,207 @@ public partial class MainWindow
         if (bg is LinearGradientBrush lgb) lgb.Freeze();
         Wallpaper.Background = bg;
     }
+    // ===================== CloudSoft cloud storage =====================
+    private string CloudSoftFolderPath()
+    {
+        var p = (_extras.CloudSoftFolder ?? "").Trim();
+        if (string.IsNullOrWhiteSpace(p)) p = Path.Combine(_root, "CloudSoft");
+        return p;
+    }
+
+    private string CloudSoftBackupFolder() => Path.Combine(CloudSoftFolderPath(), "GoOS-Backup");
+
+    private static long DirBytes(string dir)
+    {
+        try
+        {
+            if (!Directory.Exists(dir)) return 0;
+            return new DirectoryInfo(dir).EnumerateFiles("*", SearchOption.AllDirectories).Sum(f => { try { return f.Length; } catch { return 0; } });
+        }
+        catch { return 0; }
+    }
+
+    private static string FmtBytes(long b)
+    {
+        if (b >= 1024L * 1024 * 1024) return (b / 1024.0 / 1024 / 1024).ToString("0.00") + " GB";
+        if (b >= 1024L * 1024) return (b / 1024.0 / 1024).ToString("0.0") + " MB";
+        if (b >= 1024) return (b / 1024.0).ToString("0.0") + " KB";
+        return b + " B";
+    }
+
+    private void CloudSoftSync(bool restore)
+    {
+        try
+        {
+            var cloud = CloudSoftFolderPath();
+            var backup = CloudSoftBackupFolder();
+            if (restore)
+            {
+                if (!Directory.Exists(backup) || Directory.GetFiles(backup).Length == 0)
+                {
+                    MessageBox.Show("No CloudSoft backup found at:\n" + backup, "CloudSoft");
+                    return;
+                }
+                if (MessageBox.Show("Restore GoOS data from CloudSoft?\nThis overwrites your current local data files.", "CloudSoft", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+            }
+            Directory.CreateDirectory(restore ? _dataDir : backup);
+            int copied = 0; long bytes = 0;
+            var src = restore ? backup : _dataDir;
+            var dst = restore ? _dataDir : backup;
+            foreach (var f in Directory.GetFiles(src))
+            {
+                var name = Path.GetFileName(f);
+                if (!restore && name.Equals("extras.json", StringComparison.OrdinalIgnoreCase)) { /* include extras too */ }
+                var target = Path.Combine(dst, name);
+                File.Copy(f, target, true);
+                copied++; try { bytes += new FileInfo(target).Length; } catch { }
+            }
+            if (!restore) { _extras.CloudSoftLastSync = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"); SaveExtras(); }
+            Notify("CloudSoft", (restore ? "Restored " : "Synced ") + copied + " files (" + FmtBytes(bytes) + ").", "☁", GoSound.Notify);
+            ShowCloudSoft();
+        }
+        catch (Exception ex) { MessageBox.Show("CloudSoft sync failed: " + ex.Message, "CloudSoft"); }
+    }
+
+    private void ShowCloudSoft()
+    {
+        SetPage("CloudSoft", "Cloud storage by GoSo - sync your GoOS data to your CloudSoft folder");
+        var cloud = CloudSoftFolderPath();
+        try { Directory.CreateDirectory(cloud); } catch { }
+        long used = DirBytes(cloud);
+        int fileCount = 0;
+        try { if (Directory.Exists(cloud)) fileCount = Directory.GetFiles(cloud, "*", SearchOption.AllDirectories).Length; } catch { }
+
+        var sp = new StackPanel { Margin = new Thickness(0, 0, 0, 20) };
+        sp.Children.Add(new TextBlock { Text = "☁  CloudSoft Storage", Foreground = Brush("#EEF2FF"), FontSize = 28, FontWeight = FontWeights.Bold });
+        sp.Children.Add(new TextBlock { Text = "Cloud storage for GoOS saves, settings and library backups.", Foreground = Brush("#B4C0F0"), FontSize = 14, Margin = new Thickness(0, 4, 0, 14), TextWrapping = TextWrapping.Wrap });
+        sp.Children.Add(new TextBlock { Text = "Cloud folder: " + cloud, Foreground = Brush("#EEF2FF"), FontSize = 14, TextWrapping = TextWrapping.Wrap });
+        sp.Children.Add(new TextBlock { Text = "Used: " + FmtBytes(used) + "   •   Files: " + fileCount + "   •   Last sync: " + (string.IsNullOrWhiteSpace(_extras.CloudSoftLastSync) ? "Never" : _extras.CloudSoftLastSync), Foreground = Brush("#67E8F9"), FontSize = 14, Margin = new Thickness(0, 6, 0, 12) });
+
+        var row = new WrapPanel { Margin = new Thickness(0, 0, 0, 12) };
+        row.Children.Add(ActionButton("🔄 Sync GoOS to CloudSoft", (_, _) => CloudSoftSync(false), "#2563EB"));
+        row.Children.Add(ActionButton("⬇ Restore from CloudSoft", (_, _) => CloudSoftSync(true), "#5566F0"));
+        row.Children.Add(ActionButton("📂 Open Cloud Folder", (_, _) => { try { Directory.CreateDirectory(cloud); OpenFolder(cloud); } catch (Exception ex) { MessageBox.Show(ex.Message, "CloudSoft"); } }));
+        row.Children.Add(ActionButton("✏ Change Folder", (_, _) =>
+        {
+            try
+            {
+                var dlg = new Microsoft.Win32.OpenFolderDialog { Title = "Choose CloudSoft folder" };
+                if (dlg.ShowDialog() == true) { _extras.CloudSoftFolder = dlg.FolderName; SaveExtras(); ShowCloudSoft(); }
+            }
+            catch (Exception ex) { MessageBox.Show(ex.Message, "CloudSoft"); }
+        }));
+        row.Children.Add(ActionButton("🧹 Clean Cloud Temp", (_, _) =>
+        {
+            long freed = 0; int n = 0;
+            try
+            {
+                if (Directory.Exists(cloud))
+                    foreach (var f in Directory.GetFiles(cloud, "*", SearchOption.AllDirectories))
+                    {
+                        var e = Path.GetExtension(f).ToLowerInvariant();
+                        if (e == ".tmp" || e == ".log" || e == ".part")
+                        {
+                            try { var len = new FileInfo(f).Length; File.Delete(f); freed += len; n++; } catch { }
+                        }
+                    }
+            }
+            catch { }
+            Notify("CloudSoft", "Cleaned " + n + " temp files, freed " + FmtBytes(freed) + ".", "🧹", GoSound.Notify);
+            ShowCloudSoft();
+        }));
+        sp.Children.Add(row);
+
+        sp.Children.Add(new TextBlock { Text = "CloudSoft files", Foreground = Brush("#EEF2FF"), FontSize = 17, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 6, 0, 6) });
+        if (!Directory.Exists(cloud) || Directory.GetFiles(cloud, "*", SearchOption.AllDirectories).Length == 0)
+            sp.Children.Add(new TextBlock { Text = "No CloudSoft files yet. Click Sync to upload your GoOS data.", Foreground = Brush("#9AA6D4"), FontSize = 14 });
+        else
+            foreach (var f in Directory.GetFiles(cloud, "*", SearchOption.AllDirectories).OrderBy(x => x).Take(200))
+            {
+                var rel = Path.GetRelativePath(cloud, f);
+                long len = 0; try { len = new FileInfo(f).Length; } catch { }
+                sp.Children.Add(new TextBlock { Text = "☁  " + rel + "  •  " + FmtBytes(len), Foreground = Brush("#D7E2FF"), FontSize = 13, Margin = new Thickness(0, 2, 0, 2) });
+            }
+        ContentPanel.Children.Add(sp);
+    }
+
+    // ===================== storage cleanup =====================
+    private void ShowStorageCleanup()
+    {
+        SetPage("Storage Cleanup", "Free up space on your USB/drive - GoOS clean up utility");
+        var data = _dataDir;
+        var games = Path.Combine(_root, "games");
+        var cloud = CloudSoftFolderPath();
+        long dataSize = DirBytes(data), gamesSize = DirBytes(games), cloudSize = DirBytes(cloud);
+
+        var sp = new StackPanel { Margin = new Thickness(0, 0, 0, 20) };
+        sp.Children.Add(new TextBlock { Text = "🧹  Clean Up for Space", Foreground = Brush("#EEF2FF"), FontSize = 28, FontWeight = FontWeights.Bold });
+        sp.Children.Add(new TextBlock { Text = "Scan and remove temporary files, logs and old chat data from GoOS.", Foreground = Brush("#B4C0F0"), FontSize = 14, Margin = new Thickness(0, 4, 0, 14), TextWrapping = TextWrapping.Wrap });
+        sp.Children.Add(new TextBlock { Text = "GoOS data: " + FmtBytes(dataSize) + "   •   Games: " + FmtBytes(gamesSize) + "   •   CloudSoft: " + FmtBytes(cloudSize), Foreground = Brush("#67E8F9"), FontSize = 14, Margin = new Thickness(0, 0, 0, 14) });
+
+        var row = new WrapPanel { Margin = new Thickness(0, 0, 0, 12) };
+        row.Children.Add(ActionButton("🧹 Clean Temp & Logs", (_, _) =>
+        {
+            long freed = 0; int n = 0;
+            var exts = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { ".tmp", ".log", ".bak", ".old", ".part" };
+            foreach (var dir in new[] { data, games, cloud })
+            {
+                try
+                {
+                    if (!Directory.Exists(dir)) continue;
+                    foreach (var f in Directory.GetFiles(dir, "*", SearchOption.AllDirectories))
+                    {
+                        if (!exts.Contains(Path.GetExtension(f))) continue;
+                        try { var len = new FileInfo(f).Length; File.Delete(f); freed += len; n++; } catch { }
+                    }
+                }
+                catch { }
+            }
+            Notify("Storage Cleanup", "Removed " + n + " files, freed " + FmtBytes(freed) + ".", "🧹", GoSound.Notify);
+            ShowStorageCleanup();
+        }, "#2563EB"));
+        row.Children.Add(ActionButton("💬 Clear Chat History", (_, _) =>
+        {
+            try
+            {
+                long freed = 0;
+                if (File.Exists(_chatFile)) { freed = new FileInfo(_chatFile).Length; File.Delete(_chatFile); }
+                Notify("Storage Cleanup", "Chat history cleared, freed " + FmtBytes(freed) + ".", "🧹", GoSound.Notify);
+            }
+            catch (Exception ex) { MessageBox.Show(ex.Message, "Storage Cleanup"); }
+            ShowStorageCleanup();
+        }));
+        row.Children.Add(ActionButton("📦 Clear Library Cache", (_, _) =>
+        {
+            try
+            {
+                long freed = 0; int n = 0;
+                if (Directory.Exists(_dataDir))
+                    foreach (var f in Directory.GetFiles(_dataDir, "*.cache"))
+                    { try { freed += new FileInfo(f).Length; File.Delete(f); n++; } catch { } }
+                Notify("Storage Cleanup", "Removed " + n + " cache files, freed " + FmtBytes(freed) + ".", "🧹", GoSound.Notify);
+            }
+            catch { }
+            ShowStorageCleanup();
+        }));
+        row.Children.Add(ActionButton("📂 Open Data Folder", (_, _) => OpenFolder(data)));
+        row.Children.Add(ActionButton("🔄 Rescan", (_, _) => ShowStorageCleanup()));
+        sp.Children.Add(row);
+
+        sp.Children.Add(new TextBlock { Text = "Largest items", Foreground = Brush("#EEF2FF"), FontSize = 17, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 8, 0, 6) });
+        try
+        {
+            if (Directory.Exists(_dataDir))
+                foreach (var f in Directory.GetFiles(_dataDir).OrderByDescending(f => { try { return new FileInfo(f).Length; } catch { return 0; } }).Take(15))
+                {
+                    long len = 0; try { len = new FileInfo(f).Length; } catch { }
+                    sp.Children.Add(new TextBlock { Text = "•  " + Path.GetFileName(f) + "  —  " + FmtBytes(len), Foreground = Brush("#D7E2FF"), FontSize = 13, Margin = new Thickness(0, 2, 0, 2) });
+                }
+        }
+        catch { }
+        ContentPanel.Children.Add(sp);
+    }
+
     private void ShowGoSoFileManager() => ShowGoSoFileManagerPath(null);
     private void ShowGoSoFileManagerPath(string? startPath)
     {

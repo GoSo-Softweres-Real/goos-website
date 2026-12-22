@@ -50,6 +50,10 @@ public class ExtrasState
     public bool ShowTabBar { get; set; } = true;
     public bool LockPinEnabled { get; set; }
     public string LockPin { get; set; } = "";
+    public bool LockPinIsPassword { get; set; }
+    public bool CloudSoftEnabled { get; set; } = true;
+    public string CloudSoftFolder { get; set; } = "";
+    public string CloudSoftLastSync { get; set; } = "";
     public bool GamingPerfMode { get; set; } = true;
     public List<WindowTabState> Tabs { get; set; } = new();
     public List<TabGroupDef> Groups { get; set; } = new()
