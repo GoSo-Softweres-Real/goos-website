@@ -350,7 +350,7 @@
 
   <section id="end-of-support" style="max-width:1100px;margin:28px auto;padding:0 20px;">
     <div style="background:#fff7ed;border:1px solid #fdba74;border-radius:18px;padding:24px;color:#7c2d12;">
-      <h2 style="margin:0 0 10px;font-size:28px;color:#9a3412;">End of Support (Owners)</h2>
+      <h2 style="margin:0 0 10px;font-size:28px;color:#9a3412;">🛑 End of Support (Owners)</h2>
       <p style="margin:0 0 10px;">For GoOS owners/maintainers (including <strong>GoSo-Softwere-Real</strong> on GitHub): when a GoOS build reaches end of support, it may stop receiving security fixes, feature updates, and compatibility updates.</p>
       <ul style="margin:0 0 10px 18px;line-height:1.7;">
         <li><strong>Supported:</strong> latest Stable release and current Beta/Nightly testing builds.</li>
@@ -358,9 +358,63 @@
         <li><strong>End of support:</strong> older builds remain downloadable but are unsupported.</li>
         <li><strong>Contact/owner:</strong> GoSo Softwere's / GoSo-Softwere-Real (GitHub).</li>
       </ul>
-      <p style="margin:0;color:#9a3412;">Security note: rotate exposed keys/secrets and keep Cloudflare/Stripe/GitHub credentials private.</p>
+      <div id="eos-status" style="background:#fff;border:1px solid #fed7aa;border-radius:12px;padding:14px;margin:12px 0;">
+        <strong>Support status:</strong> <span id="eos-status-text">Loading...</span>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-top:10px;">
+        <div style="flex:1;min-width:220px;">
+          <label style="display:block;font-size:13px;margin-bottom:4px;">Version to end support</label>
+          <input id="eos-version" placeholder="e.g. 2.6.8" style="width:100%;padding:10px;border-radius:10px;border:1px solid #fdba74;">
+        </div>
+        <button id="eos-btn" style="background:#dc2626;color:#fff;border:0;padding:11px 16px;border-radius:10px;font-weight:700;cursor:pointer;">🛑 Owner: End Support for Version</button>
+      </div>
+      <p id="eos-msg" style="margin:10px 0 0;color:#9a3412;"></p>
+      <p style="margin:10px 0 0;color:#9a3412;font-size:13px;">Owner button (goso-softweres-real): prompts for a GitHub token and updates <code>api/support-status.json</code> in the repo. Token is used only for the API call in your browser.</p>
     </div>
   </section>
+  <script>
+  (async function(){
+    const statusEl=document.getElementById('eos-status-text');
+    const msg=document.getElementById('eos-msg');
+    async function loadStatus(){
+      try{
+        const r=await fetch('api/support-status.json?ts='+Date.now());
+        const s=await r.json();
+        const ended=(s.endedVersions||[]).length?('Ended: '+s.endedVersions.join(', ')):'No ended versions listed';
+        statusEl.textContent=(s.message||'')+' | Latest supported: '+(s.latestSupported||'')+' | '+ended;
+      }catch(e){ statusEl.textContent='Could not load support status.'; }
+    }
+    await loadStatus();
+    document.getElementById('eos-btn').addEventListener('click', async ()=>{
+      const version=(document.getElementById('eos-version').value||'').trim();
+      if(!version){ msg.textContent='Enter a version.'; return; }
+      const owner=prompt('Owner GitHub username (must be goso-softweres-real):','goso-softweres-real');
+      if((owner||'').trim().toLowerCase()!=='goso-softweres-real'){ msg.textContent='Owner check failed.'; return; }
+      if(!confirm('End support for GoOS version '+version+'? This updates support-status.json in the repo.')) return;
+      const token=prompt('Enter GitHub token (repo contents write access). It is used only in this browser call:');
+      if(!token) return;
+      msg.textContent='Updating support status...';
+      try{
+        const api='https://api.github.com/repos/GoSo-Softweres-Real/goos-website/contents/api/support-status.json';
+        const get=await fetch(api,{headers:{'Authorization':'Bearer '+token,'Accept':'application/vnd.github+json'}});
+        if(!get.ok) throw new Error('GitHub read failed: '+get.status);
+        const file=await get.json();
+        const current=JSON.parse(atob((file.content||'').replace(/\n/g,'')));
+        const ended=new Set(current.endedVersions||[]);
+        ended.add(version);
+        current.endedVersions=[...ended];
+        current.latestSupported=current.latestSupported||'26G01';
+        current.message='Support ended for '+version+'. Please update to '+current.latestSupported+'.';
+        current.updatedAt=new Date().toISOString();
+        const body={message:'End support for '+version, content:btoa(unescape(encodeURIComponent(JSON.stringify(current,null,2)))), sha:file.sha, branch:'main'};
+        const put=await fetch(api,{method:'PUT',headers:{'Authorization':'Bearer '+token,'Accept':'application/vnd.github+json','Content-Type':'application/json'},body:JSON.stringify(body)});
+        if(!put.ok){ const t=await put.text(); throw new Error('GitHub update failed: '+put.status+' '+t); }
+        msg.textContent='Support ended for '+version+'. status updated.';
+        await loadStatus();
+      }catch(e){ msg.textContent='Error: '+(e.message||e); }
+    });
+  })();
+  </script>
 
   <section id="support-help" style="max-width:1100px;margin:28px auto;padding:0 20px;">
     <div style="background:#0f172a;border:1px solid #334155;border-radius:20px;padding:28px;color:#e5e7eb;">
