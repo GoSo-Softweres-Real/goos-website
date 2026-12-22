@@ -33,9 +33,15 @@ export default {
     if ((url.pathname === '/update' || url.pathname === '/software-update' || url.pathname === '/api/update') && request.method === 'GET') {
       try {
         const upstream = 'https://raw.githubusercontent.com/GoSo-Softweres-Real/goos-website/main/api/software-update.json';
-        const r = await fetch(upstream, { headers: { 'User-Agent': 'GoOS-Cloudflare-Worker' } });
+        const r = await fetch(upstream, {
+          headers: { 'User-Agent': 'GoOS-Cloudflare-Worker', 'Cache-Control': 'no-cache', 'Pragma': 'no-cache' },
+          cf: { cacheTtl: 0, cacheEverything: false }
+        });
         const data = await r.json();
-        return Response.json({ ok: true, source: upstream, ...data }, { headers: cors });
+        const product = (typeof data.product === 'string' && data.product.includes('GoOS 1'))
+          ? 'GoOS 1™'
+          : data.product;
+        return Response.json({ ok: true, source: upstream, ...data, product }, { headers: { ...cors, 'Cache-Control': 'no-store' } });
       } catch (e) {
         return Response.json({ ok: false, error: 'Update lookup failed' }, { status: 502, headers: cors });
       }
