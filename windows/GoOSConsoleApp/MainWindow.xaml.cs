@@ -650,7 +650,7 @@ public partial class MainWindow : Window
         grid.Children.Add(Tile("YouTube", "Watch in GoOS", "#5B21B6", OpenYouTubeApp, icon: "📺"));
         grid.Children.Add(Tile("Google Chrome", "Browse in GoOS frame", "#2563EB", OpenChromeApp, icon: "🌐"));
         grid.Children.Add(Tile("ChatGPT", "AI chat in GoOS frame", "#7C3AED", OpenChatGptApp, icon: "🤖"));
-        grid.Children.Add(Tile("Phone Link", "Connect your Android phone", "#0EA5E9", ShowPhoneLink, icon: "📱"));
+        grid.Children.Add(Tile("Link To GoOS", "Connect your Android phone", "#0EA5E9", ShowPhoneLink, icon: "📱"));
         grid.Children.Add(Tile("Roblox", "Play Roblox in GoOS", "#DC2626", OpenRobloxApp, icon: "🎮"));
         grid.Children.Add(Tile("GoSo Store", "3000 games + 3000 apps", "#5566F0", () => ShowGoSoStore(true), icon: "🛍"));
         grid.Children.Add(Tile("AI Assistant", "Open apps/games by asking", "#5566F0", ShowAiAssistant, icon: "🤖"));
@@ -730,7 +730,7 @@ public partial class MainWindow : Window
         grid.Children.Add(Tile("Command Prompt", "Run commands", "#334155", ShowCommandPrompt, icon: "⌨"));
         grid.Children.Add(Tile("AntiSoft", "Anti-virus", "#0EA5E9", ShowAntiSoft, icon: "🛡"));
         grid.Children.Add(Tile("GoSo Store Community", "Developer submissions", "#7C3AED", () => ShowGoSoStoreCommunity(), icon: "🌐"));
-        grid.Children.Add(Tile("Phone Link", "Link your Android phone", "#0EA5E9", ShowPhoneLink, icon: "📱"));
+        grid.Children.Add(Tile("Link To GoOS", "Link your Android phone", "#0EA5E9", ShowPhoneLink, icon: "📱"));
         grid.Children.Add(Tile("Connect to Desktop", "Remote Desktop from phone", "#0284C7", ShowRemoteDesktop, icon: "🖥"));
         grid.Children.Add(Tile("Roblox", "Roblox web game", "#DC2626", OpenRobloxApp, icon: "🎮"));
         grid.Children.Add(Tile("CloudSoft", "Cloud storage by GoSo", "#0EA5E9", ShowCloudSoft, icon: "☁"));
@@ -828,7 +828,7 @@ public partial class MainWindow : Window
         ("ChatGPT", "AI chat inside GoOS frame", OpenChatGptApp),
         ("Microsoft Outlook", "Email and calendar in GoOS frame", OpenOutlookApp),
         ("Microsoft Copilot", "AI copilot in GoOS frame", OpenCopilotApp),
-        ("Phone Link", "Link your Android phone over Wi-Fi", ShowPhoneLink),
+        ("Link To GoOS", "Link your Android phone over Wi-Fi", ShowPhoneLink),
         ("Connect to Desktop", "Remote Desktop from your phone", ShowRemoteDesktop),
         ("Roblox", "Roblox web game in GoOS frame", OpenRobloxApp),
         ("GoSo Files", "File manager by GoSo", ShowGoSoFileManager),
@@ -1467,7 +1467,7 @@ public partial class MainWindow : Window
         featRow.Children.Add(ActionButton("🪟 Windows Apps & Games", (_, _) => ShowWindowsApps(), "#5566F0"));
         featRow.Children.Add(ActionButton("🤖 Android Apps & Games", (_, _) => ShowAndroidApps(), "#0E7490"));
         featRow.Children.Add(ActionButton("🔒 Lock Screen", (_, _) => LockGoOS(), "#5566F0"));
-        featRow.Children.Add(ActionButton("📱 Phone Link", (_, _) => ShowPhoneLink(), "#0EA5E9"));
+        featRow.Children.Add(ActionButton("📱 Link To GoOS", (_, _) => ShowPhoneLink(), "#0EA5E9"));
         featRow.Children.Add(ActionButton("🖥 Connect to Desktop", (_, _) => ShowRemoteDesktop(), "#0284C7"));
         featRow.Children.Add(ActionButton("🎮 Roblox", (_, _) => OpenRobloxApp(), "#DC2626"));
         featRow.Children.Add(ActionButton("☁ CloudSoft", (_, _) => ShowCloudSoft(), "#0EA5E9"));

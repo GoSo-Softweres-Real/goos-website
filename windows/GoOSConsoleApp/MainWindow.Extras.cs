@@ -19,7 +19,7 @@ namespace GoOSConsoleApp;
 
 public partial class MainWindow
 {
-    public const string AppVersion = "2.6.4";
+    public const string AppVersion = "2.6.5";
 
     private string _extrasFile = "";
     private ExtrasState _extras = new();
@@ -1772,7 +1772,7 @@ public partial class MainWindow
         new("files","GoSo Files","📁","#CCF59E0B", () => ShowGoSoFileManager()),
         new("cloudsoft","CloudSoft","☁","#CC0EA5E9", () => ShowCloudSoft()),
         new("cleanup","Storage Cleanup","🧹","#CC16A34A", () => ShowStorageCleanup()),
-        new("phonelink","Phone Link","📱","#CC0EA5E9", () => ShowPhoneLink()),
+        new("phonelink","Link To GoOS","📱","#CC0EA5E9", () => ShowPhoneLink()),
         new("remote","Connect to Desktop","🖥","#CC0284C7", () => ShowRemoteDesktop()),
         new("roblox","Roblox","🎮","#CCDC2626", () => OpenRobloxApp()),
         new("music","Music","🎵","#CC22C55E", ShowMusic),

@@ -806,9 +806,9 @@
               <Image x:Name="LockQrImage" Stretch="Uniform" RenderOptions.BitmapScalingMode="NearestNeighbor"/>
             </Border>
             <StackPanel Margin="14,4,0,0" VerticalAlignment="Center" MaxWidth="300">
-              <TextBlock Text="📱 Login with Phone Link" Foreground="#FFFFFF" FontSize="16" FontWeight="SemiBold"/>
+              <TextBlock Text="📱 Login with Link To GoOS" Foreground="#FFFFFF" FontSize="16" FontWeight="SemiBold"/>
               <TextBlock x:Name="LockQrCodeText" Text="Pair code: ------" Foreground="#67E8F9" FontSize="20" FontWeight="Bold" FontFamily="Consolas" Margin="0,6,0,4"/>
-              <TextBlock Text="Scan this QR with the GoOS Phone Link APK on your phone over Wi-Fi, then tap Unlock GoOS." Foreground="#BFDBFE" FontSize="12" TextWrapping="Wrap"/>
+              <TextBlock Text="Scan this QR with the Link To GoOS APK on your phone over Wi-Fi, then tap Unlock GoOS." Foreground="#BFDBFE" FontSize="12" TextWrapping="Wrap"/>
             </StackPanel>
           </StackPanel>
         </Border>

@@ -88,7 +88,7 @@ public class ScreenShareService extends Service {
             if (nm != null) nm.createNotificationChannel(ch);
         }
         Notification n = new NotificationCompat.Builder(this, CHANNEL)
-                .setContentTitle("GoOS Phone Link")
+                .setContentTitle("Link To GoOS 1™")
                 .setContentText("Sharing your screen with GoOS")
                 .setSmallIcon(R.drawable.ic_launcher)
                 .setOngoing(true)

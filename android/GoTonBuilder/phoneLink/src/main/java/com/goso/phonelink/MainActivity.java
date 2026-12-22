@@ -73,75 +73,92 @@ public class MainActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         try {
-        setContentView(R.layout.activity_phone_link);
+            setContentView(R.layout.activity_phone_link);
 
-        hostBox = findViewById(R.id.hostBox);
-        codeBox = findViewById(R.id.codeBox);
-        statusText = findViewById(R.id.statusText);
-        phoneInfoText = findViewById(R.id.phoneInfoText);
-        logText = findViewById(R.id.logText);
+            hostBox = findViewById(R.id.hostBox);
+            codeBox = findViewById(R.id.codeBox);
+            statusText = findViewById(R.id.statusText);
+            phoneInfoText = findViewById(R.id.phoneInfoText);
+            logText = findViewById(R.id.logText);
 
-        hostBox.setText(PhonePrefs.host(this));
-        updateStatusUi();
+            try { hostBox.setText(PhonePrefs.host(this)); } catch (Throwable ignored) {}
+            try { updateStatusUi(); } catch (Throwable ignored) {}
 
-        MaterialButton scanBtn = findViewById(R.id.scanBtn);
-        scanBtn.setOnClickListener(v -> openScanner());
-        MaterialButton pairBtn = findViewById(R.id.pairBtn);
-        pairBtn.setOnClickListener(v -> manualPair());
-        MaterialButton shareWallpaperBtn = findViewById(R.id.shareWallpaperBtn);
-        shareWallpaperBtn.setOnClickListener(v -> shareWallpaper());
-        MaterialButton pickFileBtn = findViewById(R.id.pickFileBtn);
-        pickFileBtn.setOnClickListener(v -> fileLauncher.launch(new String[]{"*/*"}));
-        MaterialButton screenBtn = findViewById(R.id.screenBtn);
-        screenBtn.setOnClickListener(v -> requestScreenShare());
-        MaterialButton stopScreenBtn = findViewById(R.id.stopScreenBtn);
-        stopScreenBtn.setOnClickListener(v -> {
-            Intent i = new Intent(this, ScreenShareService.class);
-            i.setAction(ScreenShareService.ACTION_STOP);
-            startService(i);
-            log("Screen sharing stopped.");
-        });
-        MaterialButton remoteBtn = findViewById(R.id.remoteBtn);
-        remoteBtn.setOnClickListener(v -> openRemoteDesktop());
-        MaterialButton unlockBtn = findViewById(R.id.unlockBtn);
-        unlockBtn.setOnClickListener(v -> unlockGoOs());
-        MaterialButton messengerBtn = findViewById(R.id.messengerBtn);
-        messengerBtn.setOnClickListener(v -> openMessenger());
-        MaterialButton meetBtn = findViewById(R.id.meetBtn);
-        meetBtn.setOnClickListener(v -> openUrl("https://meet.google.com/new"));
-        MaterialButton notifBtn = findViewById(R.id.notifBtn);
-        notifBtn.setOnClickListener(v -> {
-            try {
-                startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS));
-            } catch (Throwable t) {
-                toast("Open Settings > Notification access and enable GoOS Phone Link.");
-            }
-        });
-        MaterialButton refreshBtn = findViewById(R.id.refreshBtn);
-        refreshBtn.setOnClickListener(v -> {
-            refreshStatusAsync();
-            sendHeartbeatNow();
-            log("Status refreshed.");
-        });
+            bindClick(R.id.scanBtn, v -> openScanner());
+            bindClick(R.id.pairBtn, v -> manualPair());
+            bindClick(R.id.shareWallpaperBtn, v -> shareWallpaper());
+            bindClick(R.id.pickFileBtn, v -> { try { fileLauncher.launch(new String[]{"*/*"}); } catch (Throwable t) { toast("Could not open file picker: " + t.getMessage()); } });
+            bindClick(R.id.screenBtn, v -> requestScreenShare());
+            bindClick(R.id.stopScreenBtn, v -> {
+                try {
+                    Intent i = new Intent(this, ScreenShareService.class);
+                    i.setAction(ScreenShareService.ACTION_STOP);
+                    startService(i);
+                    log("Screen sharing stopped.");
+                } catch (Throwable t) { toast("Could not stop screen share: " + t.getMessage()); }
+            });
+            bindClick(R.id.remoteBtn, v -> openRemoteDesktop());
+            bindClick(R.id.unlockBtn, v -> unlockGoOs());
+            bindClick(R.id.messengerBtn, v -> openMessenger());
+            bindClick(R.id.meetBtn, v -> openUrl("https://meet.google.com/new"));
+            bindClick(R.id.notifBtn, v -> {
+                try { startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)); }
+                catch (Throwable t) { toast("Open Settings > Notification access and enable Link To GoOS 1™."); }
+            });
+            bindClick(R.id.refreshBtn, v -> {
+                try { refreshStatusAsync(); sendHeartbeatNow(); log("Status refreshed."); } catch (Throwable t) { log("Refresh failed: " + t.getMessage()); }
+            });
 
-        handleIntent(getIntent());
+            try { handleIntent(getIntent()); } catch (Throwable t) { log("Intent error: " + t.getMessage()); }
         } catch (Throwable t) {
-            try {
-                android.util.Log.e("GoOSPhoneLink", "onCreate failed", t);
-                android.widget.LinearLayout l = new android.widget.LinearLayout(this);
-                l.setOrientation(android.widget.LinearLayout.VERTICAL);
-                int p = (int) (16 * getResources().getDisplayMetrics().density);
-                l.setPadding(p,p,p,p);
-                TextView tv = new TextView(this);
-                tv.setTextColor(0xFFFFFFFF);
-                tv.setText("GoOS Phone Link failed to start.\n\n" + t + "\n\n" + android.util.Log.getStackTraceString(t));
-                tv.setTextIsSelectable(true);
-                android.widget.ScrollView sv = new android.widget.ScrollView(this);
-                sv.addView(tv);
-                l.addView(sv);
-                setContentView(l);
-            } catch (Throwable ignored) { }
+            showStartupError(t);
         }
+    }
+
+    private void bindClick(int id, View.OnClickListener l) {
+        try {
+            View v = findViewById(id);
+            if (v != null) v.setOnClickListener(l);
+        } catch (Throwable ignored) {}
+    }
+
+    private void showStartupError(Throwable t) {
+        try {
+            android.util.Log.e("GoOSPhoneLink", "onCreate failed", t);
+            android.widget.LinearLayout l = new android.widget.LinearLayout(this);
+            l.setOrientation(android.widget.LinearLayout.VERTICAL);
+            l.setBackgroundColor(0xFF070B1C);
+            int p = (int) (16 * getResources().getDisplayMetrics().density);
+            l.setPadding(p,p,p,p);
+            TextView title = new TextView(this);
+            title.setTextColor(0xFFFFFFFF);
+            title.setTextSize(20);
+            title.setText("Link To GoOS 1™ failed to start");
+            l.addView(title);
+            TextView hint = new TextView(this);
+            hint.setTextColor(0xFFB4C0F0);
+            hint.setText("\nTap Copy error and send it to GoSo support. You can still use the web Link To GoOS page from your PC.\n");
+            l.addView(hint);
+            final String details = String.valueOf(t) + "\n\n" + android.util.Log.getStackTraceString(t);
+            TextView tv = new TextView(this);
+            tv.setTextColor(0xFFFFFFFF);
+            tv.setText(details);
+            tv.setTextIsSelectable(true);
+            android.widget.Button copy = new android.widget.Button(this);
+            copy.setText("Copy error");
+            copy.setOnClickListener(v -> {
+                try {
+                    android.content.ClipboardManager cm = (android.content.ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+                    cm.setPrimaryClip(android.content.ClipData.newPlainText("Link To GoOS error", details));
+                    Toast.makeText(this, "Error copied.", Toast.LENGTH_SHORT).show();
+                } catch (Throwable ignored) {}
+            });
+            l.addView(copy);
+            android.widget.ScrollView sv = new android.widget.ScrollView(this);
+            sv.addView(tv);
+            l.addView(sv);
+            setContentView(l);
+        } catch (Throwable ignored) { }
     }
 
     @Override
@@ -188,7 +205,7 @@ public class MainActivity extends AppCompatActivity {
 
     private void openScanner() {
         ScanOptions options = new ScanOptions();
-        options.setPrompt("Scan the QR code shown in GoOS Phone Link / Connect to Desktop");
+        options.setPrompt("Scan the QR code shown in Link To GoOS 1™ / Connect to Desktop");
         options.setBeepEnabled(false);
         options.setOrientationLocked(false);
         scanLauncher.launch(options);
@@ -202,7 +219,7 @@ public class MainActivity extends AppCompatActivity {
             String code = uri.getQueryParameter("code");
             if (host == null || code == null) {
                 // Maybe raw host/code pasted
-                toast("That QR code is not a GoOS pairing QR. Use the QR shown in GoOS Phone Link.");
+                toast("That QR code is not a GoOS pairing QR. Use the QR shown in Link To GoOS 1™.");
                 return;
             }
             int port = 47806;
@@ -334,7 +351,7 @@ public class MainActivity extends AppCompatActivity {
             String base = GoOsHttp.base(PhonePrefs.host(this), PhonePrefs.port(this));
             statusText.setText("● Linked to GoOS at " + base);
         } else {
-            statusText.setText("Not linked yet. Scan the QR code shown in GoOS Phone Link on your PC.");
+            statusText.setText("Not linked yet. Scan the QR code shown in Link To GoOS 1™ on your PC.");
             phoneInfoText.setText("🔋 Battery: —\n📶 Wi-Fi: —\n🔵 Bluetooth: —\n📡 Network: —");
         }
     }
@@ -361,7 +378,7 @@ public class MainActivity extends AppCompatActivity {
             svc.putExtra("port", PhonePrefs.port(this));
             svc.putExtra("token", PhonePrefs.token(this));
             ContextCompat.startForegroundService(this, svc);
-            log("Screen sharing started — streaming to GoOS Phone Link.");
+            log("Screen sharing started — streaming to Link To GoOS 1™.");
         } catch (Throwable t) {
             log("Could not start screen service: " + t.getMessage());
         }

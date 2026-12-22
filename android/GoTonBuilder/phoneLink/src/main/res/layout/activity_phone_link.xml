@@ -14,7 +14,7 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="GoOS Phone Link"
+            android:text="Link To GoOS 1™"
             android:textColor="#EEF2FF"
             android:textSize="28sp"
             android:textStyle="bold" />
@@ -23,7 +23,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:text="Link your Android phone to GoOS over Wi-Fi: share screen, files, wallpaper, Meta Messenger messages, Google Meet calls and remote desktop."
+            android:text="Link your Android device to GoOS 1™ over Wi-Fi: share screen, files, wallpaper, messages, calls and remote desktop."
             android:textColor="#B4C0F0"
             android:textSize="13sp" />
 
@@ -34,7 +34,7 @@
             android:layout_marginTop="12dp"
             android:background="#121A36"
             android:padding="12dp"
-            android:text="Not linked yet. Scan the QR code shown in GoOS Phone Link on your PC."
+            android:text="Not linked yet. Scan the QR code shown in Link To GoOS 1™ on your PC."
             android:textColor="#67E8F9"
             android:textSize="14sp" />
 

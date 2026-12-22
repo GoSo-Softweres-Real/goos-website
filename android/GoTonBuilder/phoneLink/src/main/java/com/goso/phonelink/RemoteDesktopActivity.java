@@ -67,7 +67,7 @@ public class RemoteDesktopActivity extends AppCompatActivity {
         buildKeyButtons();
         imageView.setOnTouchListener(this::onScreenTouch);
         if (token.isEmpty()) {
-            status.setText("Not paired. Close this screen and pair from GoOS Phone Link first.");
+            status.setText("Not paired. Close this screen and pair from Link To GoOS 1™ first.");
         }
     }
 

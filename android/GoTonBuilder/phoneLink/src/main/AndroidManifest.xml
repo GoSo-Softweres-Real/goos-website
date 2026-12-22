@@ -43,7 +43,7 @@
             android:name=".RemoteDesktopActivity"
             android:exported="false"
             android:configChanges="orientation|screenSize|keyboardHidden"
-            android:label="GoOS Remote Desktop" />
+            android:label="GoOS 1™ Remote Desktop" />
 
         <service
             android:name=".ScreenShareService"

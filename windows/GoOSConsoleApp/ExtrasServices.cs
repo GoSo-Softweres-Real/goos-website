@@ -805,7 +805,7 @@ public static class IsoBuilder
         public bool IsRoot => Parent == null;
     }
 
-    public static string Build(string outPath, string exeDir, string? workspaceRoot, string volumeLabel = "GOOS_2_6_4")
+    public static string Build(string outPath, string exeDir, string? workspaceRoot, string volumeLabel = "GOOS_2_6_5")
     {
         var root = new Node { IsDir = true, IsoName = "" };
         var date = DateTime.Now;

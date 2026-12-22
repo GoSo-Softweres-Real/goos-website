@@ -13,7 +13,7 @@ namespace GoOSConsoleApp;
 
 public partial class MainWindow
 {
-    // ===================== Phone Link + Remote Desktop (state) =====================
+    // ===================== Link To GoOS + Remote Desktop (state) =====================
     private PhoneLinkServer? _phoneLinkServer;
     private DispatcherTimer? _phoneTimer;
     private string _lockQrCodeLoaded = "";
@@ -40,7 +40,7 @@ public partial class MainWindow
             _phoneTimer.Tick += (_, _) => PhoneLinkTick();
             _phoneTimer.Start();
         }
-        catch (Exception ex) { try { Notify("Phone Link", "Could not start Phone Link server: " + ex.Message, "📱", GoSound.Error); } catch { } }
+        catch (Exception ex) { try { Notify("Link To GoOS", "Could not start Link To GoOS server: " + ex.Message, "📱", GoSound.Error); } catch { } }
     }
 
     private void StopPhoneLink()
@@ -86,7 +86,7 @@ public partial class MainWindow
         _lastPhoneScreenLen = -1;
         _lockQrCodeLoaded = "";
         LoadPairingQr();
-        if (_currentPage == "Phone Link") UpdatePhoneLinkPage();
+        if (_currentPage == "Link To GoOS") UpdatePhoneLinkPage();
         if (_currentPage == "Remote Desktop") UpdateRemoteDesktopPage();
     }
 
@@ -117,7 +117,7 @@ public partial class MainWindow
             _lockTimer?.Stop();
             LockOverlay.Visibility = Visibility.Collapsed;
             PlaySnd(GoSound.Unlock);
-            Notify("Phone Link", "Unlocked from your paired phone.", "📱", null);
+            Notify("Link To GoOS", "Unlocked from your paired phone.", "📱", null);
             RefreshTabStrip();
         }
         catch { }
@@ -128,7 +128,7 @@ public partial class MainWindow
         try
         {
             if (_locked) LoadLockQr();
-            if (_currentPage == "Phone Link") UpdatePhoneLinkPage();
+            if (_currentPage == "Link To GoOS") UpdatePhoneLinkPage();
             else if (_currentPage == "Remote Desktop") UpdateRemoteDesktopPage();
         }
         catch { }
@@ -152,16 +152,16 @@ public partial class MainWindow
         return b;
     }
 
-    // ===================== Phone Link page =====================
+    // ===================== Link To GoOS page =====================
     private void ShowPhoneLink()
     {
         InitPhoneLink();
-        SetPage("Phone Link", "Connect your Android phone over Wi-Fi — screen, files, messages, wallpaper, battery, calls and Google Meet");
+        SetPage("Link To GoOS", "Connect your Android phone over Wi-Fi — screen, files, messages, wallpaper, battery, calls and Google Meet");
         _plStatusText = null; _plQrImage = null; _plWallpaperImage = null; _plScreenImage = null;
         _lastPhoneScreenLen = -1; _lastWallpaperLen = -1; _lastPhoneMsgCount = -1; _lastPhoneFileCount = -1;
 
         var sp = new StackPanel { Margin = new Thickness(0, 0, 0, 24) };
-        sp.Children.Add(new TextBlock { Text = "📱  Phone Link", Foreground = Brush("#EEF2FF"), FontSize = 28, FontWeight = FontWeights.Bold });
+        sp.Children.Add(new TextBlock { Text = "📱  Link To GoOS", Foreground = Brush("#EEF2FF"), FontSize = 28, FontWeight = FontWeights.Bold });
         sp.Children.Add(new TextBlock { Text = "Install GoOS-PhoneLink.apk on your Android phone, scan the QR over Wi-Fi and link it to GoOS. Share screen, files, Meta Messenger messages, calls via Google Meet and more. If Windows Firewall prompts, allow GoOS on private networks.", Foreground = Brush("#B4C0F0"), FontSize = 14, Margin = new Thickness(0, 4, 0, 14), TextWrapping = TextWrapping.Wrap });
 
         var cols = new Grid();
@@ -171,7 +171,7 @@ public partial class MainWindow
         var right = new StackPanel();
 
         // ---- Pairing card ----
-        var pairCard = PlCard("Scan QR to link your phone", "Open GoOS Phone Link on Android → Scan QR (or type the login code).", out var pairBody);
+        var pairCard = PlCard("Scan QR to link your phone", "Open GoOS Link To GoOS on Android → Scan QR (or type the login code).", out var pairBody);
         var qrWrap = new Border { Background = Brushes.White, CornerRadius = new CornerRadius(10), Padding = new Thickness(8), Width = 220, Height = 220, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 0, 0, 10) };
         _plQrImage = new Image { Stretch = Stretch.Uniform };
         RenderOptions.SetBitmapScalingMode(_plQrImage, BitmapScalingMode.NearestNeighbor);
@@ -185,7 +185,7 @@ public partial class MainWindow
         pairRow.Children.Add(ActionButton("🔄 New Code / QR", (_, _) => RefreshPairingCode(), "#2563EB"));
         pairRow.Children.Add(ActionButton("📋 Copy Link", (_, _) =>
         {
-            try { Clipboard.SetText(_phoneLinkServer?.PairingUri() ?? ""); Notify("Phone Link", "Pairing link copied.", "📱", null); } catch { }
+            try { Clipboard.SetText(_phoneLinkServer?.PairingUri() ?? ""); Notify("Link To GoOS", "Pairing link copied.", "📱", null); } catch { }
         }));
         pairRow.Children.Add(ActionButton("⬇ Download APK", (_, _) => Sys.Open("https://github.com/GoSo-Softweres-Real/goos-website/releases/latest/download/GoOS-PhoneLink.apk"), "#7C3AED"));
         pairBody.Children.Add(pairRow);
@@ -193,7 +193,7 @@ public partial class MainWindow
 
         // ---- Connection status ----
         var stCard = PlCard("Connection", "Wi-Fi IP + paired phone status", out var stBody);
-        _plStatusText = new TextBlock { Text = "Starting Phone Link...", Foreground = Brush("#A7F3D0"), FontSize = 14, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 6) };
+        _plStatusText = new TextBlock { Text = "Starting Link To GoOS...", Foreground = Brush("#A7F3D0"), FontSize = 14, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 6) };
         stBody.Children.Add(_plStatusText);
         _plPhoneName = new TextBlock { Foreground = Brush("#EEF2FF"), FontSize = 15, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 4) };
         _plBattery = new TextBlock { Foreground = Brush("#67E8F9"), FontSize = 14, Margin = new Thickness(0, 2, 0, 2) };
@@ -203,7 +203,7 @@ public partial class MainWindow
         stBody.Children.Add(_plPhoneName); stBody.Children.Add(_plBattery); stBody.Children.Add(_plWifi); stBody.Children.Add(_plBt); stBody.Children.Add(_plCarrier);
         var connRow = new WrapPanel { Margin = new Thickness(0, 6, 0, 0) };
         connRow.Children.Add(ActionButton("🖥 Remote Desktop", (_, _) => ShowRemoteDesktop(), "#0EA5E9"));
-        connRow.Children.Add(ActionButton("🔓 Unlock GoOS", (_, _) => { if (_locked) ForceUnlockGoOS(); else Notify("Phone Link", "GoOS is already unlocked.", "📱", null); }));
+        connRow.Children.Add(ActionButton("🔓 Unlock GoOS", (_, _) => { if (_locked) ForceUnlockGoOS(); else Notify("Link To GoOS", "GoOS is already unlocked.", "📱", null); }));
         connRow.Children.Add(ActionButton("📂 Phone Files", (_, _) => { try { Directory.CreateDirectory(_phoneLinkServer?.FilesDir ?? _root); OpenFolder(_phoneLinkServer!.FilesDir); } catch { } }));
         connRow.Children.Add(ActionButton("✖ Disconnect", (_, _) => { _phoneLinkServer?.ResetPairing(); _lockQrCodeLoaded = ""; ShowPhoneLink(); }));
         stBody.Children.Add(connRow);
@@ -253,18 +253,18 @@ public partial class MainWindow
         commRow.Children.Add(ActionButton("💬 Meta Messenger", (_, _) =>
         {
             SendPhoneCommand(new { type = "open_app", pkg = "com.facebook.orca", url = "https://www.messenger.com/" });
-            Notify("Phone Link", "Asked your phone to open Meta Messenger.", "💬", null);
+            Notify("Link To GoOS", "Asked your phone to open Meta Messenger.", "💬", null);
         }, "#7C3AED"));
         commRow.Children.Add(ActionButton("📞 Meet on phone", (_, _) =>
         {
             SendPhoneCommand(new { type = "open_url", url = "https://meet.google.com/new" });
-            Notify("Phone Link", "Google Meet link sent to your phone.", "📞", null);
+            Notify("Link To GoOS", "Google Meet link sent to your phone.", "📞", null);
         }, "#0EA5E9"));
         commRow.Children.Add(ActionButton("🔄 Refresh", (_, _) => UpdatePhoneLinkPage(), "#5566F0"));
         commBody.Children.Add(commRow);
 
         commBody.Children.Add(new TextBlock { Text = "Meta Messenger messages (forwarded from phone notifications)", Foreground = Brush("#EEF2FF"), FontSize = 15, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 10, 0, 6) });
-        _plMessagesText = new TextBlock { Text = "No messages from Meta Messenger yet. Enable Notification access for GoOS Phone Link on your phone.", Foreground = Brush("#D7E2FF"), FontSize = 13, TextWrapping = TextWrapping.Wrap, LineHeight = 20 };
+        _plMessagesText = new TextBlock { Text = "No messages from Meta Messenger yet. Enable Notification access for GoOS Link To GoOS on your phone.", Foreground = Brush("#D7E2FF"), FontSize = 13, TextWrapping = TextWrapping.Wrap, LineHeight = 20 };
         var msgScroll = new ScrollViewer { Height = 170, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = _plMessagesText };
         commBody.Children.Add(msgScroll);
 
@@ -284,7 +284,7 @@ public partial class MainWindow
     private void SendPhoneCommand(object payload)
     {
         if (_phoneLinkServer == null) return;
-        if (!_phoneLinkServer.Paired) { MessageBox.Show("Pair your phone first by scanning the QR code in Phone Link.", "Phone Link"); return; }
+        if (!_phoneLinkServer.Paired) { MessageBox.Show("Pair your phone first by scanning the QR code in Link To GoOS.", "Link To GoOS"); return; }
         _phoneLinkServer.AddCommand(payload);
     }
 
@@ -333,7 +333,7 @@ public partial class MainWindow
             {
                 _lastPhoneMsgCount = msgs.Count;
                 _plMessagesText.Text = msgs.Count == 0
-                    ? "No messages from Meta Messenger yet. Enable Notification access for GoOS Phone Link on your phone."
+                    ? "No messages from Meta Messenger yet. Enable Notification access for GoOS Link To GoOS on your phone."
                     : string.Join("\n", msgs.Take(30).Select(m => "[" + m.Time + "] " + m.App + " — " + (string.IsNullOrEmpty(m.Title) ? "Message" : m.Title) + ": " + m.Text));
             }
             var files = s.FilesCopy();
@@ -356,13 +356,13 @@ public partial class MainWindow
 
         var sp = new StackPanel { Margin = new Thickness(0, 0, 0, 24) };
         sp.Children.Add(new TextBlock { Text = "🖥  Connect to Desktop / Remote Desktop", Foreground = Brush("#EEF2FF"), FontSize = 28, FontWeight = FontWeights.Bold });
-        sp.Children.Add(new TextBlock { Text = "Pair your phone with GoOS Phone Link APK, then tap Remote Desktop on the phone to see this PC screen and control the mouse and keyboard over Wi-Fi.", Foreground = Brush("#B4C0F0"), FontSize = 14, Margin = new Thickness(0, 4, 0, 14), TextWrapping = TextWrapping.Wrap });
+        sp.Children.Add(new TextBlock { Text = "Pair your phone with GoOS Link To GoOS APK, then tap Remote Desktop on the phone to see this PC screen and control the mouse and keyboard over Wi-Fi.", Foreground = Brush("#B4C0F0"), FontSize = 14, Margin = new Thickness(0, 4, 0, 14), TextWrapping = TextWrapping.Wrap });
 
         var cols = new Grid();
         cols.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(400) });
         cols.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         var left = new StackPanel();
-        var pairCard = PlCard("Pair your phone", "Scan this QR in the GoOS Phone Link APK (Android) or type the pair code.", out var pb);
+        var pairCard = PlCard("Pair your phone", "Scan this QR in the GoOS Link To GoOS APK (Android) or type the pair code.", out var pb);
         var qrWrap = new Border { Background = Brushes.White, CornerRadius = new CornerRadius(10), Padding = new Thickness(8), Width = 220, Height = 220, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 0, 0, 10) };
         _rdQrImage = new Image { Stretch = Stretch.Uniform };
         RenderOptions.SetBitmapScalingMode(_rdQrImage, BitmapScalingMode.NearestNeighbor);
@@ -372,7 +372,7 @@ public partial class MainWindow
         pb.Children.Add(_rdCodeText);
         var row = new WrapPanel { HorizontalAlignment = HorizontalAlignment.Center };
         row.Children.Add(ActionButton("🔄 New Code / QR", (_, _) => RefreshPairingCode(), "#2563EB"));
-        row.Children.Add(ActionButton("📱 Phone Link", (_, _) => ShowPhoneLink(), "#0EA5E9"));
+        row.Children.Add(ActionButton("📱 Link To GoOS", (_, _) => ShowPhoneLink(), "#0EA5E9"));
         row.Children.Add(ActionButton("⬇ Download APK", (_, _) => Sys.Open("https://github.com/GoSo-Softweres-Real/goos-website/releases/latest/download/GoOS-PhoneLink.apk"), "#7C3AED"));
         pb.Children.Add(row);
         left.Children.Add(pairCard);
@@ -426,7 +426,7 @@ public partial class MainWindow
             var s = _phoneLinkServer;
             var status = s.IsRunning
                 ? (s.Paired ? "● Phone paired: " + (string.IsNullOrWhiteSpace(s.PhoneName) ? "Android phone" : s.PhoneName) + " • Remote input events: " + s.RemoteInputCount : "● Waiting for phone to pair on " + PhoneLinkServer.LocalIp() + ":" + s.Port)
-                : "● Phone Link server not running";
+                : "● Link To GoOS server not running";
             if (_rdStatusText.Text != status) _rdStatusText.Text = status;
             if (_rdCodeText != null) _rdCodeText.Text = "Pair code: " + s.PairCode;
             if (_currentPage == "Remote Desktop" && _rdPreviewImage != null)

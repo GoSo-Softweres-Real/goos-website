@@ -339,6 +339,171 @@ public sealed class PhoneLinkServer : IDisposable
         lock (_sync) return _paired && !string.IsNullOrEmpty(_token) && token == _token;
     }
 
+private static string WebAppHtml() => """
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Link To GoOS 1™</title>
+<style>
+:root{--bg:#070b1c;--card:#121a36;--ink:#eef2ff;--muted:#b4c0f0;--accent:#2563eb;--good:#34d399;--bad:#f87171;--line:rgba(255,255,255,.1)}
+*{box-sizing:border-box} body{margin:0;font-family:Segoe UI,system-ui,sans-serif;background:radial-gradient(circle at top left,#1d4ed8,transparent 35%),linear-gradient(135deg,#050814,#121a36 55%,#0b1030);color:var(--ink);min-height:100vh}
+.wrap{max-width:1100px;margin:0 auto;padding:16px}.hero{display:flex;gap:14px;align-items:center;flex-wrap:wrap;background:rgba(18,26,54,.92);border:1px solid var(--line);border-radius:22px;padding:18px}
+.logo{width:56px;height:56px;border-radius:16px;background:linear-gradient(135deg,#2563eb,#7c3aed);display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800}
+h1{margin:0;font-size:28px} p{color:var(--muted);line-height:1.5} .pill{display:inline-block;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid var(--line);font-size:12px;margin:6px 6px 0 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-top:14px}
+.card{background:rgba(18,26,54,.92);border:1px solid var(--line);border-radius:18px;padding:16px}
+.card h2{margin:0 0 10px;font-size:18px} label{display:block;font-size:12px;color:var(--muted);margin:8px 0 4px}
+input,button,textarea{font:inherit} input,textarea{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:#0b1330;color:var(--ink)}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+button{padding:11px 14px;border-radius:12px;border:0;background:var(--accent);color:white;font-weight:700;cursor:pointer}
+button.secondary{background:#27345f} button.good{background:#059669} button.bad{background:#dc2626}
+#status{white-space:pre-wrap;font-size:13px;color:var(--muted)} .ok{color:var(--good)} .err{color:var(--bad)}
+#frame{width:100%;max-height:52vh;object-fit:contain;border-radius:12px;background:#000;border:1px solid var(--line)}
+.log{max-height:220px;overflow:auto;font-size:12px;color:#cbd5ff;background:#0b1330;border-radius:12px;padding:10px;border:1px solid var(--line);white-space:pre-wrap}
+.small{font-size:12px;color:var(--muted)} a{color:#93c5fd}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="logo">G1</div>
+    <div style="flex:1;min-width:240px">
+      <div class="pill">GoOS 1™</div><div class="pill">Web Link</div><div class="pill">© GoSo Softwere's Copyright</div>
+      <h1>Link To GoOS 1™</h1>
+      <p>Web version of Link To GoOS. Pair with your PC running GoOS 1™ on the same Wi‑Fi/network, then view and control the desktop.</p>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>Connect</h2>
+      <label>PC host / IP</label>
+      <input id="host" placeholder="192.168.1.10" />
+      <div class="row">
+        <div><label>Port</label><input id="port" value="47806" /></div>
+        <div><label>Pair code</label><input id="code" placeholder="123456" /></div>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button id="pairBtn">Pair / Connect</button>
+        <button id="refreshBtn" class="secondary">Refresh</button>
+      </div>
+      <p class="small" style="margin-top:10px">Tip: open this page from GoOS (Link To GoOS page shows the web address) for same-network use. If opened from HTTPS, your browser may block HTTP local connections.</p>
+      <div id="status">Not connected.</div>
+    </div>
+
+    <div class="card">
+      <h2>Remote Desktop</h2>
+      <img id="frame" alt="Desktop preview" />
+      <div class="row" style="margin-top:10px">
+        <button id="startView" class="good">Start view</button>
+        <button id="stopView" class="secondary">Stop</button>
+        <button id="ctrlAltDel" class="bad">Ctrl+Alt+Del</button>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <input id="textInput" placeholder="Type text to send..." />
+        <button id="sendText" class="secondary" style="flex:0 0 120px">Send</button>
+      </div>
+      <p class="small">Tap the preview to click. Use Send for text.</p>
+    </div>
+
+    <div class="card">
+      <h2>Files & Messages</h2>
+      <div class="row">
+        <input type="file" id="fileInput" />
+        <button id="uploadBtn" class="secondary" style="flex:0 0 130px">Upload</button>
+      </div>
+      <div style="margin-top:10px" class="row">
+        <button id="meetBtn" class="secondary">Open Meet</button>
+        <button id="messengerBtn" class="secondary">Open Messenger</button>
+      </div>
+      <h3 style="margin:14px 0 8px;font-size:15px">Activity</h3>
+      <div id="log" class="log">Ready.</div>
+    </div>
+  </div>
+  <p class="small" style="margin-top:14px">© 2026 GoSo Softwere's Copyright. GoOS 1™ Trademark. Link To GoOS web client.</p>
+</div>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const host=$('host'), port=$('port'), code=$('code'), status=$('status'), frame=$('frame'), logEl=$('log');
+  const st = { token: localStorage.getItem('goos_link_token')||'', host: localStorage.getItem('goos_link_host')||'', port: localStorage.getItem('goos_link_port')||'47806', viewing:false, timer:null, busy:false };
+  host.value = st.host || location.hostname || '';
+  port.value = st.port || (location.port || '47806');
+  code.value = localStorage.getItem('goos_link_code')||'';
+  function log(m){ const t=new Date().toLocaleTimeString(); logEl.textContent = '['+t+'] '+m+'\n'+logEl.textContent.slice(0,4000); }
+  function base(){ const h=(host.value||'').trim().replace(/^https?:\/\//,'').replace(/\/$/,''); const p=(port.value||'47806').trim(); return 'http://'+h+':'+p; }
+  function save(){ localStorage.setItem('goos_link_host',host.value.trim()); localStorage.setItem('goos_link_port',port.value.trim()); localStorage.setItem('goos_link_code',code.value.trim()); localStorage.setItem('goos_link_token',st.token); }
+  async function api(path, opts={}){
+    const url = base()+path;
+    const r = await fetch(url, opts);
+    const txt = await r.text();
+    try { return JSON.parse(txt); } catch { return {ok:r.ok, raw:txt}; }
+  }
+  async function pair(){
+    try{
+      status.textContent='Connecting...';
+      const body = { code: code.value.trim() };
+      const j = await api('/pair', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)});
+      if(j && j.token){ st.token=j.token; save(); status.innerHTML='<span class="ok">Paired.</span> Token saved.'; log('Paired successfully.'); await refresh(); }
+      else { status.innerHTML='<span class="err">Pair failed.</span> '+(j && (j.error||j.message||JSON.stringify(j))||'Unknown error'); log('Pair failed.'); }
+    }catch(e){ status.innerHTML='<span class="err">Connection failed.</span> '+e; log('Connection error: '+e); }
+  }
+  async function refresh(){
+    try{
+      if(!st.token){ status.textContent='Enter code and pair first.'; return; }
+      const s = await api('/status?token='+encodeURIComponent(st.token));
+      const d = await api('/remote/info?token='+encodeURIComponent(st.token)).catch(()=>null);
+      status.innerHTML = '<span class="ok">Connected.</span>\n' + JSON.stringify(s,null,2) + (d?('\nDesktop: '+JSON.stringify(d)):'');
+      log('Status refreshed.');
+    }catch(e){ status.innerHTML='<span class="err">Refresh failed.</span> '+e; }
+  }
+  async function tickFrame(){
+    if(!st.viewing || st.busy || !st.token) return;
+    st.busy=true;
+    try{ frame.src = base()+'/remote/frame?token='+encodeURIComponent(st.token)+'&t='+Date.now(); }
+    finally{ st.busy=false; }
+  }
+  function startView(){ if(st.viewing) return; st.viewing=true; log('Desktop view started.'); tickFrame(); st.timer=setInterval(tickFrame, 1000); }
+  function stopView(){ st.viewing=false; if(st.timer){clearInterval(st.timer); st.timer=null;} log('Desktop view stopped.'); }
+  async function sendInput(payload){
+    if(!st.token) { log('Pair first.'); return; }
+    try{ await api('/remote/input?token='+encodeURIComponent(st.token), {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload)}); }
+    catch(e){ log('Input error: '+e); }
+  }
+  frame.addEventListener('click', async (ev) => {
+    const r = frame.getBoundingClientRect();
+    const x = (ev.clientX - r.left) / Math.max(1, r.width);
+    const y = (ev.clientY - r.top) / Math.max(1, r.height);
+    await sendInput({type:'click', x, y, button:'left'});
+    log('Click sent.');
+  });
+  $('pairBtn').onclick = pair;
+  $('refreshBtn').onclick = refresh;
+  $('startView').onclick = startView;
+  $('stopView').onclick = stopView;
+  $('ctrlAltDel').onclick = () => sendInput({type:'keys', keys:['ctrl','alt','delete']}).then(()=>log('Ctrl+Alt+Del sent.'));
+  $('sendText').onclick = async () => { const t=$('textInput').value; if(!t) return; await sendInput({type:'text', text:t}); $('textInput').value=''; log('Text sent.'); };
+  $('uploadBtn').onclick = async () => {
+    const f=$('fileInput').files && $('fileInput').files[0]; if(!f){ log('Choose a file first.'); return; }
+    if(!st.token){ log('Pair first.'); return; }
+    try{
+      const buf = await f.arrayBuffer();
+      const r = await fetch(base()+'/file?token='+encodeURIComponent(st.token)+'&name='+encodeURIComponent(f.name), {method:'POST', headers:{'Content-Type':'application/octet-stream'}, body: buf});
+      const txt = await r.text();
+      log('Upload: '+txt);
+    }catch(e){ log('Upload failed: '+e); }
+  };
+  $('meetBtn').onclick = ()=> window.open('https://meet.google.com/new','_blank');
+  $('messengerBtn').onclick = ()=> window.open('https://www.messenger.com','_blank');
+  if(st.token) { status.textContent='Saved token found. Refreshing...'; refresh(); }
+})();
+</script>
+</body>
+</html>
+""";
+
     private static byte[] Json(object o) => Encoding.UTF8.GetBytes(JsonSerializer.Serialize(o));
     private static byte[] Err(string msg) => Json(new { ok = false, error = msg });
 
@@ -524,7 +689,7 @@ public sealed class PhoneLinkServer : IDisposable
             return;
         }
 
-        if (path == "/remote/frame" && method == "GET")
+        if ((path == "/remote/frame" || path == "/remote/frame.jpg") && method == "GET")
         {
             if (!ValidToken(qs, out _)) { status = 401; resp = Err("Not paired"); return; }
             byte[]? frame;
@@ -574,10 +739,43 @@ public sealed class PhoneLinkServer : IDisposable
                 else if (type == "key")
                 {
                     string key = Str("key").ToLowerInvariant();
-                    int vk = key switch { "backspace" => 0x08, "enter" => 0x0D, "esc" or "escape" => 0x1B, "tab" => 0x09, "space" => 0x20, "left" => 0x25, "up" => 0x26, "right" => 0x27, "down" => 0x28, "delete" => 0x2E, "win" => 0x5B, "alt" => 0x12, _ => 0 };
+                    int vk = key switch { "backspace" => 0x08, "enter" => 0x0D, "esc" or "escape" => 0x1B, "tab" => 0x09, "space" => 0x20, "left" => 0x25, "up" => 0x26, "right" => 0x27, "down" => 0x28, "delete" => 0x2E, "win" => 0x5B, "alt" => 0x12, "ctrl" or "control" => 0x11, "shift" => 0x10, _ => 0 };
                     if (vk == 0x5B) { keybd_event(0x5B, 0, 0, UIntPtr.Zero); keybd_event(0x5B, 0, 2, UIntPtr.Zero); }
                     else if (vk != 0) { keybd_event((byte)vk, 0, 0, UIntPtr.Zero); keybd_event((byte)vk, 0, 2, UIntPtr.Zero); }
                     RemoteInputCount++;
+                }
+                else if (type == "text")
+                {
+                    var text = Str("text");
+                    foreach (var ch in text)
+                    {
+                        short scan = VkKeyScan(ch);
+                        if (scan == -1) continue;
+                        byte vk = (byte)(scan & 0xFF);
+                        bool shift = (scan & 0x100) != 0;
+                        if (shift) keybd_event(0x10, 0, 0, UIntPtr.Zero);
+                        keybd_event(vk, 0, 0, UIntPtr.Zero);
+                        keybd_event(vk, 0, 2, UIntPtr.Zero);
+                        if (shift) keybd_event(0x10, 0, 2, UIntPtr.Zero);
+                    }
+                    RemoteInputCount++;
+                }
+                else if (type == "keys")
+                {
+                    // support combo like ctrl+alt+delete
+                    var keys = new List<byte>();
+                    if (root.TryGetProperty("keys", out var arr) && arr.ValueKind == JsonValueKind.Array)
+                    {
+                        foreach (var it in arr.EnumerateArray())
+                        {
+                            var k = (it.GetString() ?? "").ToLowerInvariant();
+                            int vk = k switch { "backspace" => 0x08, "enter" => 0x0D, "esc" or "escape" => 0x1B, "tab" => 0x09, "space" => 0x20, "left" => 0x25, "up" => 0x26, "right" => 0x27, "down" => 0x28, "delete" => 0x2E, "win" => 0x5B, "alt" => 0x12, "ctrl" or "control" => 0x11, "shift" => 0x10, _ => 0 };
+                            if (vk != 0) keys.Add((byte)vk);
+                        }
+                    }
+                    foreach (var vk in keys) keybd_event(vk, 0, 0, UIntPtr.Zero);
+                    for (int ki = keys.Count - 1; ki >= 0; ki--) keybd_event(keys[ki], 0, 2, UIntPtr.Zero);
+                    if (keys.Count > 0) RemoteInputCount++;
                 }
             }
             catch { }
@@ -585,10 +783,10 @@ public sealed class PhoneLinkServer : IDisposable
             return;
         }
 
-        if (path == "/" && method == "GET")
+        if ((path == "/" || path == "/link" || path == "/app" || path == "/index.html") && method == "GET")
         {
             contentType = "text/html; charset=utf-8";
-            resp = Encoding.UTF8.GetBytes("<!doctype html><meta charset='utf-8'><title>GoOS Phone Link</title><body style='font-family:Segoe UI,sans-serif;background:#0b1030;color:#eef2ff;padding:30px'><h1>GoOS Phone Link Server</h1><p>Open GoOS and pair with the GoOS Phone Link APK using the QR code on your PC.</p><p>Pairing URI: <code>" + WebUtility.HtmlEncode(PairingUri()) + "</code></p></body>");
+            resp = Encoding.UTF8.GetBytes(WebAppHtml());
             return;
         }
 
@@ -621,6 +819,7 @@ public sealed class PhoneLinkServer : IDisposable
     [DllImport("gdi32.dll")] private static extern bool BitBlt(IntPtr dst, int x, int y, int w, int h, IntPtr src, int sx, int sy, uint rop);
     [DllImport("gdi32.dll")] private static extern IntPtr CreateDIBSection(IntPtr hdc, ref BITMAPINFOHEADER pbmi, uint usage, out IntPtr bits, IntPtr hSection, uint offset);
     [DllImport("user32.dll")] private static extern int GetSystemMetrics(int nIndex);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern short VkKeyScan(char ch);
     [DllImport("user32.dll")] private static extern bool SetCursorPos(int X, int Y);
     [DllImport("user32.dll")] private static extern void mouse_event(uint dwFlags, uint dx, uint dy, int dwData, UIntPtr dwExtraInfo);
     [DllImport("user32.dll")] private static extern void keybd_event(byte bVk, byte bScan, uint dwFlags, UIntPtr dwExtraInfo);
