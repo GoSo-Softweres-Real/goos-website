@@ -19,7 +19,7 @@ namespace GoOSConsoleApp;
 
 public partial class MainWindow
 {
-    public const string AppVersion = "2.5.2";
+    public const string AppVersion = "2.6.0";
 
     private string _extrasFile = "";
     private ExtrasState _extras = new();
@@ -452,7 +452,7 @@ public partial class MainWindow
             TopSearchBar.Visibility = Visibility.Visible;
             if (max)
             {
-                PageGlass.Width = Math.Max(700, ActualWidth - 16);
+                PageGlass.Width = 1584;
                 PageGlass.Margin = new Thickness(0, 4, 0, 76);
             }
             else
@@ -773,6 +773,7 @@ public partial class MainWindow
             _lockTimer.Tick += (_, _) => { LockClockText.Text = DateTime.Now.ToString("h:mm"); LockDateText.Text = DateTime.Now.ToString("dddd, d MMMM yyyy"); };
             _lockTimer.Start();
             PlaySnd(GoSound.Lock);
+            try { InitPhoneLink(); LoadLockQr(); } catch { }
             if (pin) Dispatcher.BeginInvoke(new Action(() => { try { LockPinBox.Focus(); } catch { } }), DispatcherPriority.Input);
         }
         catch { }
@@ -1723,6 +1724,9 @@ public partial class MainWindow
         new("files","GoSo Files","📁","#CCF59E0B", () => ShowGoSoFileManager()),
         new("cloudsoft","CloudSoft","☁","#CC0EA5E9", () => ShowCloudSoft()),
         new("cleanup","Storage Cleanup","🧹","#CC16A34A", () => ShowStorageCleanup()),
+        new("phonelink","Phone Link","📱","#CC0EA5E9", () => ShowPhoneLink()),
+        new("remote","Connect to Desktop","🖥","#CC0284C7", () => ShowRemoteDesktop()),
+        new("roblox","Roblox","🎮","#CCDC2626", () => OpenRobloxApp()),
         new("quickview","Quick View","⚡","#CC0284C7", () => ShowQuickView()),
         new("antisof","AntiSoft","🛡","#CC0EA5E9", () => ShowAntiSoft()),
         new("cmd","Command Prompt","⌨","#CC334155", () => ShowCommandPrompt()),

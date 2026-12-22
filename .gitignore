@@ -8,6 +8,7 @@ goton/build/cache/
 android/GoTonBuilder/.gradle/
 android/GoTonBuilder/build/
 android/GoTonBuilder/app/build/
+android/GoTonBuilder/phoneLink/build/
 android/GoTonBuilder/local.properties
 android/GoTonBuilder/.idea/
 *.iml

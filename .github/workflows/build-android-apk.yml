@@ -1,4 +1,4 @@
-﻿name: Build GoDroid APK
+name: Build GoDroid and GoOS Phone Link APKs
 
 on:
   workflow_dispatch:
@@ -23,10 +23,12 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Install Android SDK packages
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install SDK packages
         run: |
-          echo "y" | ${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager --licenses || true
-          ${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -36,13 +38,24 @@ jobs:
       - name: Build debug APK
         run: gradle assembleDebug
 
-      - name: Rename APK
+      - name: Build Phone Link APK
+        run: gradle :phoneLink:assembleDebug
+
+      - name: Collect APKs
         run: |
           mkdir -p dist
           cp app/build/outputs/apk/debug/app-debug.apk dist/GoDroid.apk
+          cp phoneLink/build/outputs/apk/debug/phoneLink-debug.apk dist/GoOS-PhoneLink.apk
+          ls -la dist
 
-      - name: Upload APK artifact
+      - name: Upload GoDroid APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: GoDroid-apk
           path: android/GoTonBuilder/dist/GoDroid.apk
+
+      - name: Upload Phone Link APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: GoOS-PhoneLink-apk
+          path: android/GoTonBuilder/dist/GoOS-PhoneLink.apk

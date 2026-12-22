@@ -81,6 +81,9 @@ public partial class MainWindow : Window
         EnsureSettingsDefaults();
         UpdateUserTile();
         InitExtras();
+        AddHandler(TextBox.GotKeyboardFocusEvent, new KeyboardFocusChangedEventHandler((s, e) => { if (s is TextBox tb) _lastTextBox = tb; }), true);
+        PreviewTouchDown += (s, e) => { _touchMode = true; if (!_oskOpen) TryOpenOskForTouch(e.OriginalSource as DependencyObject); };
+        InitPhoneLink();
 
         _clock.Interval = TimeSpan.FromSeconds(1);
         _clock.Tick += (_, _) => ClockText.Text = DateTime.Now.ToString("h:mm tt");
@@ -116,6 +119,7 @@ public partial class MainWindow : Window
             _voicePageTimer?.Stop();
             _voice.Dispose();
             StopShare();
+            StopPhoneLink();
             try { _lockTimer?.Stop(); _gamingTimer?.Stop(); _bootTimer?.Stop(); } catch { }
             SaveExtras();
         }
@@ -317,6 +321,26 @@ public partial class MainWindow : Window
     private void WireTextBox(TextBox tb)
     {
         tb.GotKeyboardFocus += AnyTextBox_Focus;
+    }
+
+    private bool _touchMode;
+
+    private void TryOpenOskForTouch(DependencyObject? d)
+    {
+        try
+        {
+            while (d != null)
+            {
+                if (d is TextBox tb && tb.IsVisible)
+                {
+                    _lastTextBox = tb; _oskTarget = tb;
+                    if (!_oskOpen) ToggleOsk();
+                    return;
+                }
+                d = VisualTreeHelper.GetParent(d);
+            }
+        }
+        catch { }
     }
 
     private void AnyTextBox_Focus(object sender, KeyboardFocusChangedEventArgs e)
@@ -622,6 +646,8 @@ public partial class MainWindow : Window
         grid.Children.Add(Tile("YouTube", "Watch in GoOS", "#5B21B6", OpenYouTubeApp, icon: "📺"));
         grid.Children.Add(Tile("Google Chrome", "Browse in GoOS frame", "#2563EB", OpenChromeApp, icon: "🌐"));
         grid.Children.Add(Tile("ChatGPT", "AI chat in GoOS frame", "#7C3AED", OpenChatGptApp, icon: "🤖"));
+        grid.Children.Add(Tile("Phone Link", "Connect your Android phone", "#0EA5E9", ShowPhoneLink, icon: "📱"));
+        grid.Children.Add(Tile("Roblox", "Play Roblox in GoOS", "#DC2626", OpenRobloxApp, icon: "🎮"));
         grid.Children.Add(Tile("GoSo Store", "3000 games + 3000 apps", "#5566F0", () => ShowGoSoStore(true), icon: "🛍"));
         grid.Children.Add(Tile("AI Assistant", "Open apps/games by asking", "#5566F0", ShowAiAssistant, icon: "🤖"));
         grid.Children.Add(Tile("Software Update", "Check for GoOS updates", "#5566F0", ShowSoftwareUpdate, icon: "🔄"));
@@ -700,6 +726,9 @@ public partial class MainWindow : Window
         grid.Children.Add(Tile("Command Prompt", "Run commands", "#334155", ShowCommandPrompt, icon: "⌨"));
         grid.Children.Add(Tile("AntiSoft", "Anti-virus", "#0EA5E9", ShowAntiSoft, icon: "🛡"));
         grid.Children.Add(Tile("GoSo Store Community", "Developer submissions", "#7C3AED", () => ShowGoSoStoreCommunity(), icon: "🌐"));
+        grid.Children.Add(Tile("Phone Link", "Link your Android phone", "#0EA5E9", ShowPhoneLink, icon: "📱"));
+        grid.Children.Add(Tile("Connect to Desktop", "Remote Desktop from phone", "#0284C7", ShowRemoteDesktop, icon: "🖥"));
+        grid.Children.Add(Tile("Roblox", "Roblox web game", "#DC2626", OpenRobloxApp, icon: "🎮"));
         grid.Children.Add(Tile("CloudSoft", "Cloud storage by GoSo", "#0EA5E9", ShowCloudSoft, icon: "☁"));
         grid.Children.Add(Tile("Storage Cleanup", "Clean up for space", "#16A34A", ShowStorageCleanup, icon: "🧹"));
         grid.Children.Add(Tile("Settings", "Console settings", "#5566F0", ShowSettings, icon: "⚙"));
@@ -767,6 +796,9 @@ public partial class MainWindow : Window
         ("ChatGPT", "AI chat inside GoOS frame", OpenChatGptApp),
         ("Microsoft Outlook", "Email and calendar in GoOS frame", OpenOutlookApp),
         ("Microsoft Copilot", "AI copilot in GoOS frame", OpenCopilotApp),
+        ("Phone Link", "Link your Android phone over Wi-Fi", ShowPhoneLink),
+        ("Connect to Desktop", "Remote Desktop from your phone", ShowRemoteDesktop),
+        ("Roblox", "Roblox web game in GoOS frame", OpenRobloxApp),
         ("GoSo Files", "File manager by GoSo", ShowGoSoFileManager),
         ("Quick View", "Power, sound, storage controls", ShowQuickView),
         ("GoOS Updates", "Software update for GoOS", ShowSoftwareUpdate),
@@ -881,6 +913,7 @@ public partial class MainWindow : Window
             _oskShift = false;
             OskTargetLabel.Text = target == SearchBox ? "Target: search bar" : (target.Name == "ChatInputBox" ? "Target: chat message" : "Target: text field");
             BuildOsk();
+            if (OskAppsHost != null && OskAppsHost.Children.Count == 0) BuildOskApps();
             OskOverlay.Visibility = Visibility.Visible;
             Dispatcher.BeginInvoke(new Action(() =>
             {
@@ -1319,6 +1352,9 @@ public partial class MainWindow : Window
         featRow.Children.Add(ActionButton("🪟 Windows Apps & Games", (_, _) => ShowWindowsApps(), "#5566F0"));
         featRow.Children.Add(ActionButton("🤖 Android Apps & Games", (_, _) => ShowAndroidApps(), "#0E7490"));
         featRow.Children.Add(ActionButton("🔒 Lock Screen", (_, _) => LockGoOS(), "#5566F0"));
+        featRow.Children.Add(ActionButton("📱 Phone Link", (_, _) => ShowPhoneLink(), "#0EA5E9"));
+        featRow.Children.Add(ActionButton("🖥 Connect to Desktop", (_, _) => ShowRemoteDesktop(), "#0284C7"));
+        featRow.Children.Add(ActionButton("🎮 Roblox", (_, _) => OpenRobloxApp(), "#DC2626"));
         featRow.Children.Add(ActionButton("☁ CloudSoft", (_, _) => ShowCloudSoft(), "#0EA5E9"));
         featRow.Children.Add(ActionButton("🧹 Clean Up for Space", (_, _) => ShowStorageCleanup(), "#16A34A"));
         featRow.Children.Add(ActionButton("⚡ Quick View", (_, _) => ShowQuickView(), "#0EA5E9"));

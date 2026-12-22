@@ -19,7 +19,7 @@ namespace GoOSConsoleApp;
 
 public partial class MainWindow
 {
-    public const string GoOsVersion = "2.5.0";
+    public const string GoOsVersion = "2.6.0";
 
     // ---- feature state ----
     private AppSettings _settings = new();
@@ -328,7 +328,7 @@ public partial class MainWindow
         SaveSettings();
         if (_setupOverlay != null)
         {
-            try { ((Grid)this.Content).Children.Remove(_setupOverlay); } catch { }
+            try { RootGrid.Children.Remove(_setupOverlay); } catch { }
             _setupOverlay = null;
         }
         ShowHome();
@@ -344,7 +344,7 @@ public partial class MainWindow
     {
         _setupStep = Math.Max(0, Math.Min(SetupStepCount - 1, step));
         CloseOskIfOpen();
-        var root = (Grid)this.Content;
+        var root = RootGrid;
         if (_setupOverlay != null) { try { root.Children.Remove(_setupOverlay); } catch { } _setupOverlay = null; }
 
         var overlay = new Border { Background = Brush("#F5070B1C") };

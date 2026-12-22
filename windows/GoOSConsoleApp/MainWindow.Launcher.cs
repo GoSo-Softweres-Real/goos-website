@@ -40,9 +40,10 @@ public partial class MainWindow
     {
         try
         {
-            double w = ActualWidth > 0 ? ActualWidth : 1600;
-            PageGlass.Width = _currentPage == "Home" ? Math.Min(980, Math.Max(900, w - 420)) : Math.Min(1240, Math.Max(940, w - 80));
-            Taskbar.Width = Math.Min(820, Math.Max(760, w - 400));
+            // The whole UI lives on a fixed 1600x900 design surface inside a Viewbox that scales to fit any screen.
+            double w = 1600;
+            PageGlass.Width = _currentPage == "Home" ? 980 : 1240;
+            Taskbar.Width = 820;
         }
         catch { }
     }
@@ -51,6 +52,9 @@ public partial class MainWindow
     private static string IconForApp(string name)
     {
         var n = (name ?? "").ToLowerInvariant();
+        if (n.Contains("phone link")) return "📱";
+        if (n.Contains("connect to desktop") || n.Contains("remote")) return "🖥";
+        if (n.Contains("roblox")) return "🎮";
         if (n.Contains("store")) return "🛍";
         if (n.Contains("youtube")) return "📺";
         if (n.Contains("chrome")) return "🌐";
@@ -207,6 +211,9 @@ public partial class MainWindow
             ("GoSo Store", "🛍", () => ShowGoSoStore(true)),
             ("YouTube", "📺", OpenYouTubeApp),
             ("Chrome", "🌐", OpenChromeApp),
+            ("Phone Link", "📱", ShowPhoneLink),
+            ("Connect to Desktop", "🖥", ShowRemoteDesktop),
+            ("Roblox", "🎮", OpenRobloxApp),
             ("ChatGPT", "🤖", OpenChatGptApp),
             ("AI Assistant", "✨", ShowAiAssistant),
             ("Games", "🎮", ShowGamesDashboard),

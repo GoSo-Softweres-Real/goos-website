@@ -16,3 +16,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "GoTonBuilder"
 include(":app")
+include(":phoneLink")

@@ -1,0 +1,12 @@
+<resources>
+    <style name="Theme.PhoneLink" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="colorPrimary">#2563EB</item>
+        <item name="colorPrimaryVariant">#1D4ED8</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorSecondary">#7C3AED</item>
+        <item name="colorOnSecondary">#FFFFFF</item>
+        <item name="android:windowBackground">#070B1C</item>
+        <item name="android:statusBarColor">#070B1C</item>
+        <item name="android:navigationBarColor">#070B1C</item>
+    </style>
+</resources>
