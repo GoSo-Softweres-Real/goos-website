@@ -97,6 +97,15 @@ public class ExtrasState
     public List<GameCollection> GameCollections { get; set; } = new(); // gaming console collections
     public bool WirelessChargingEnabled { get; set; } = true;
     public string LastCameraPhoto { get; set; } = "";
+    public string DeviceName { get; set; } = Environment.MachineName;
+    public string DeviceLocation { get; set; } = "";
+    public string BuildChannel { get; set; } = "Stable"; // Stable, Beta, Nightly
+    public string OemBrand { get; set; } = "GoSo Softwere's"; // GoSo Softwere's, HP, ASUS, Microsoft, Google, Sony, Nokia
+    public string TaskbarAccent { get; set; } = "#E6EAF2FF";
+    public string UiTheme { get; set; } = "GoOS Blue";
+    public bool VrHeadsetEnabled { get; set; } = false;
+    public int GoSoRewardsPoints { get; set; } = 0;
+    public bool ControllerOskEnabled { get; set; } = true;
 }
 
 public class AppFolderGroup

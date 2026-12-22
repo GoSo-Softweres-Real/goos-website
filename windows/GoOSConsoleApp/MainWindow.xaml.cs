@@ -349,7 +349,15 @@ public partial class MainWindow : Window
 
     private void AnyTextBox_Focus(object sender, KeyboardFocusChangedEventArgs e)
     {
-        if (sender is TextBox tb) _lastTextBox = tb;
+        if (sender is TextBox tb)
+        {
+            _lastTextBox = tb;
+            // Controller/touch/VR support: auto-show on-screen keyboard for search/text bars.
+            if (_extras != null && (_extras.ControllerOskEnabled || _touchMode || _extras.VrHeadsetEnabled))
+            {
+                try { if ((!_oskOpen)) ToggleOsk(); } catch { }
+            }
+        }
     }
 
     private void SetPage(string title, string subtitle, bool focusFirst = true)

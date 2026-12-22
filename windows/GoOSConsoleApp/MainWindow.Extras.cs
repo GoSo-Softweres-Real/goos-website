@@ -19,7 +19,7 @@ namespace GoOSConsoleApp;
 
 public partial class MainWindow
 {
-    public const string AppVersion = "2.6.12";
+    public const string AppVersion = "2.6.13";
 
     private string _extrasFile = "";
     private ExtrasState _extras = new();
@@ -1790,6 +1790,10 @@ public partial class MainWindow
             new("taskmgr","Task Manager","📊","#CC475569", () => ShowTaskManager()),
             new("devmgr","Device Manager","🖥","#CC475569", () => ShowDeviceManager()),
             new("health","GoOS Health","❤","#CC16A34A", () => ShowGoOSHealth()),
+            new("rewards","GoSo Rewards","🏆","#CCF59E0B", ShowGoSoRewards),
+            new("vr","VR Headset","🥽","#CC7C3AED", ShowVrHeadset),
+            new("controller","Controller Guide","🎮","#CC2563EB", ShowControllerGuide),
+            new("hub","GoSo Hub","🏢","#CC0F766E", () => { try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("https://github.com/GoSo-Softweres-Real") { UseShellExecute = true }); } catch { } ShowGoSoRewards(); }),
         };
         list.AddRange(InstalledDesktopApps());
         return list;
@@ -2299,6 +2303,53 @@ public partial class MainWindow
         ContentPanel.Children.Add(new ScrollViewer { Content = root, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
         LoadDir(pathBox.Text);
     }
+
+    private void ShowGoSoRewards()
+    {
+        SetPage("GoSo Rewards", "Earn and redeem GoSo Rewards");
+        var card = new Border { Background = Brush("#141D42"), CornerRadius = new CornerRadius(14), Padding = new Thickness(20), Margin = new Thickness(0,0,0,12), MaxWidth = 900, HorizontalAlignment = HorizontalAlignment.Left };
+        var sp = new StackPanel();
+        sp.Children.Add(new TextBlock { Text = "GoSo Rewards", Foreground = Brush("#EEF2FF"), FontSize = 26, FontWeight = FontWeights.SemiBold });
+        sp.Children.Add(new TextBlock { Text = "Earn points for playing games, using GoOS daily, and shopping in GoSo Store. Redeem for themes, apps, games, and perks.", Foreground = Brush("#A9B6E6"), Margin = new Thickness(0,6,0,12), TextWrapping = TextWrapping.Wrap });
+        int points = _extras.GoSoRewardsPoints + (_extras.OwnedPremium?.Count ?? 0) * 25 + (_library?.Count ?? 0) * 10;
+        sp.Children.Add(new TextBlock { Text = "Points: " + points, Foreground = Brush("#FDE68A"), FontSize = 24, FontWeight = FontWeights.Bold, Margin = new Thickness(0,0,0,10) });
+        foreach (var perk in new[] { "100 pts - GoOS Theme Pack", "250 pts - Store discount", "500 pts - Premium game perk", "1000 pts - GoOS Pro badge" })
+            sp.Children.Add(new TextBlock { Text = "• " + perk, Foreground = Brush("#D7E2FF"), Margin = new Thickness(0,2,0,2) });
+        sp.Children.Add(ActionButton("Redeem 100 pts (theme)", (_,_) => { _extras.GoSoRewardsPoints = Math.Max(0, _extras.GoSoRewardsPoints + 100); SaveExtras(); Notify("GoSo Rewards","Reward redeemed (demo).","🏆"); ShowGoSoRewards(); }, "#16A34A"));
+        card.Child = sp; ContentPanel.Children.Add(card);
+    }
+
+    private void ShowVrHeadset()
+    {
+        SetPage("VR Headset", "VR headset support and setup");
+        var card = new Border { Background = Brush("#141D42"), CornerRadius = new CornerRadius(14), Padding = new Thickness(20), Margin = new Thickness(0,0,0,12), MaxWidth = 900, HorizontalAlignment = HorizontalAlignment.Left };
+        var sp = new StackPanel();
+        sp.Children.Add(new TextBlock { Text = "VR Headset Support", Foreground = Brush("#EEF2FF"), FontSize = 24, FontWeight = FontWeights.SemiBold });
+        sp.Children.Add(new TextBlock { Text = "Connect a VR headset (USB/DisplayPort/HDMI/Bluetooth as supported by your PC). GoOS can launch VR-ready games/apps and show controller guidance.", Foreground = Brush("#A9B6E6"), Margin = new Thickness(0,6,0,12), TextWrapping = TextWrapping.Wrap });
+        sp.Children.Add(new TextBlock { Text = "Status: " + (_extras.VrHeadsetEnabled ? "Enabled" : "Disabled"), Foreground = Brush("#FDE68A"), Margin = new Thickness(0,0,0,8) });
+        var row = new WrapPanel();
+        row.Children.Add(ActionButton(_extras.VrHeadsetEnabled ? "Disable VR" : "Enable VR", (_,_) => { _extras.VrHeadsetEnabled = !_extras.VrHeadsetEnabled; SaveExtras(); ShowVrHeadset(); }, "#2563EB"));
+        row.Children.Add(ActionButton("Open Controller Guide", (_,_) => ShowControllerGuide(), "#7C3AED"));
+        sp.Children.Add(row);
+        card.Child = sp; ContentPanel.Children.Add(card);
+    }
+
+    private void ShowControllerGuide()
+    {
+        SetPage("Controller Guide", "Xbox / PS4 / PS5 / Bluetooth controller icons");
+        var card = new Border { Background = Brush("#141D42"), CornerRadius = new CornerRadius(14), Padding = new Thickness(20), Margin = new Thickness(0,0,0,12), MaxWidth = 980, HorizontalAlignment = HorizontalAlignment.Left };
+        var sp = new StackPanel();
+        sp.Children.Add(new TextBlock { Text = "Controller Guide Buttons", Foreground = Brush("#EEF2FF"), FontSize = 24, FontWeight = FontWeights.SemiBold });
+        sp.Children.Add(new TextBlock { Text = "Supported: Xbox, PlayStation 4, PlayStation 5, generic Bluetooth controllers. Use on-screen keyboard for search bars when using controller.", Foreground = Brush("#A9B6E6"), Margin = new Thickness(0,6,0,12), TextWrapping = TextWrapping.Wrap });
+        void line(string name, string icons){ sp.Children.Add(new TextBlock { Text = name + ": " + icons, Foreground = Brush("#D7E2FF"), Margin = new Thickness(0,3,0,3), TextWrapping = TextWrapping.Wrap }); }
+        line("Xbox", "A Ⓐ  B Ⓑ  X ⒳  Y Ⓨ  LB  RB  LT  RT  View ⧉  Menu ≡  LS  RS  D-Pad ↑↓←→  Xbox ⊞");
+        line("PS5 / PS4", "Cross ✕  Circle ○  Square □  Triangle △  L1  R1  L2  R2  Create/Share  Options  L3  R3  D-Pad ↑↓←→  PS");
+        line("Bluetooth/Generic", "A/B/X/Y or 1/2/3/4  Shoulder L/R  Trigger L/R  Select  Start  Home  D-Pad ↑↓←→");
+        sp.Children.Add(new TextBlock { Text = "Search bars: press the keyboard icon / OSK button to open on-screen keyboard; controller can navigate and type.", Foreground = Brush("#93C5FD"), Margin = new Thickness(0,10,0,0), TextWrapping = TextWrapping.Wrap });
+        sp.Children.Add(ActionButton("Open On-Screen Keyboard", (_,_) => ToggleOsk(), "#16A34A"));
+        card.Child = sp; ContentPanel.Children.Add(card);
+    }
+
 }
 
 // ===================== small modal prompt window =====================
@@ -2341,9 +2392,4 @@ public class PromptDialog : Window
         Loaded += (_, _) => { try { if (pb != null) pb.Focus(); else { tb?.Focus(); tb?.SelectAll(); } } catch { } };
         KeyDown += (_, e) => { if (e.Key == Key.Escape) DialogResult = false; };
     }
-
-    
-
-
-
 }
