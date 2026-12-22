@@ -14,6 +14,6 @@
     "isoSha256":  "7EA3BA48FA74FBFB169F3B8759E301259BB14CBD158DDC0E2D52E10510776D45",
     "notes":  "GoOS 1 Trademark 2.6.5\r\n- Fixed Link To GoOS Android app startup crash (defensive startup + copy-error screen)\r\n- Renamed GoOS Phone Link to Link To GoOS (app, Windows, website)\r\n- Added web version of Link To GoOS (served by GoOS server at /link and website/link-to-goos/)\r\n- Link To GoOS web: pair, remote desktop view/click/text/keys, file upload, Meet/Messenger links\r\n- Includes rotation fit, emoji/GIF keyboard, pen, Game Bar, music, charger/USB, accounts, GamingGo/family, Switch OS",
     "minSupportedVersion":  "2.0.0",
-    "apkSha256":  "7249038615AFB173AEA2B3D3AF809A7278134437392F5F2D3B27916222C81245",
-    "apkSizeBytes":  6166632
+    "apkSha256":  "03D324FA8AC0DAFF071DA0AABAB7804CB3BF77BA1C6700BD7460E08942CF59EE",
+    "apkSizeBytes":  6167808
 }
