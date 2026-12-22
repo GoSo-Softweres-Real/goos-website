@@ -1455,7 +1455,7 @@ public partial class MainWindow : Window
 
     private void ShowSettings()
     {
-        SetPage("Settings", "GoOS 1™ settings");
+        SetPage("Settings", "GoOS 1 Trademark settings");
         var card = new Border { Background = Brush("#121A36"), CornerRadius = new CornerRadius(0), Padding = new Thickness(18), MaxWidth = 980, HorizontalAlignment = HorizontalAlignment.Left };
         var sp = new StackPanel();
         sp.Children.Add(new TextBlock { Text = "Console: GoOS Portable Gaming Console", Foreground = Brush("#EEF2FF"), Margin = new Thickness(0, 0, 0, 6) });
@@ -1463,7 +1463,15 @@ public partial class MainWindow : Window
         sp.Children.Add(new TextBlock { Text = "USB Root: " + _root, Foreground = Brush("#B4C0F0"), Margin = new Thickness(0, 0, 0, 6), TextWrapping = TextWrapping.Wrap });
         sp.Children.Add(new TextBlock { Text = "Mode: Portable (No Bootable USB)  -  Just Play. Play Anywhere.", Foreground = Brush("#B4C0F0"), Margin = new Thickness(0, 0, 0, 12) });
 
-        sp.Children.Add(new TextBlock { Text = "GoOS Features", Foreground = Brush("#EEF2FF"), FontSize = 18, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 8) });
+        sp.Children.Add(new TextBlock { Text = "GoOS 1 Trademark Features", Foreground = Brush("#EEF2FF"), FontSize = 18, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 8) });
+        var modeRow = new WrapPanel { Margin = new Thickness(0,0,0,8) };
+        modeRow.Children.Add(ActionButton(_extras.ControllerOskEnabled ? "Controller/Touch OSK: ON" : "Controller/Touch OSK: OFF", (_,_) => { _extras.ControllerOskEnabled = !_extras.ControllerOskEnabled; SaveExtras(); ShowSettings(); }, "#2563EB"));
+        modeRow.Children.Add(ActionButton(_extras.VrHeadsetEnabled ? "VR Headset: ON" : "VR Headset: OFF", (_,_) => { _extras.VrHeadsetEnabled = !_extras.VrHeadsetEnabled; SaveExtras(); ShowSettings(); }, "#7C3AED"));
+        modeRow.Children.Add(ActionButton("GoSo Rewards", (_,_) => ShowGoSoRewards(), "#F59E0B"));
+        modeRow.Children.Add(ActionButton("Controller Guide", (_,_) => ShowControllerGuide(), "#0EA5E9"));
+        modeRow.Children.Add(ActionButton("VR Headset", (_,_) => ShowVrHeadset(), "#8B5CF6"));
+        sp.Children.Add(modeRow);
+        sp.Children.Add(new TextBlock { Text = "Controller/touch support: tap-friendly UI, on-screen keyboard for search/text bars, gamepad guide (Xbox/PS4/PS5/Bluetooth).", Foreground = Brush("#B4C0F0"), Margin = new Thickness(0, 0, 0, 10), TextWrapping = TextWrapping.Wrap });
         var featRow = new WrapPanel { Margin = new Thickness(0, 0, 0, 10) };
         featRow.Children.Add(ActionButton("👤 Profile & Sign In", (_, _) => ShowProfile(), "#5566F0"));
         featRow.Children.Add(ActionButton("🔄 Software Update", (_, _) => ShowSoftwareUpdate(), "#5566F0"));
