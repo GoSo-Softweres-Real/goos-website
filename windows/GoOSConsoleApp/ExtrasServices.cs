@@ -78,7 +78,7 @@ public class ExtrasState
     public bool NotifiedLowBattery { get; set; }
     public string LastSeenVersion { get; set; } = "";
     public string StripePublishableKey { get; set; } = ""; // pk_test... (public). Never store secret keys.
-    public string PaymentApiUrl { get; set; } = ""; // Cloudflare Worker base URL, e.g. https://goos-payments.<subdomain>.workers.dev
+    public string PaymentApiUrl { get; set; } = "https://goso-pay.goso-pay.workers.dev"; // Cloudflare Worker base URL (GoOS payments)
     public string StripePaymentLink { get; set; } = "https://buy.stripe.com/test_4gM3cu1JX3wA9rycfl8bS01";
     public string WallpaperName { get; set; } = "GoOS Wave";
     public List<DesktopFolder> DesktopFolders { get; set; } = new(); // Stripe Payment Link (simple no-backend option)

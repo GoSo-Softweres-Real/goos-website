@@ -931,11 +931,8 @@ public partial class MainWindow
                 return;
             }
             var api = (_extras.PaymentApiUrl ?? "").Trim().TrimEnd('/');
-            if (string.IsNullOrWhiteSpace(api))
-            {
-                MessageBox.Show("Set a Stripe Payment Link or a Payments Worker URL first. Secret keys must never be stored in GoOS.", "Stripe Checkout");
-                return;
-            }
+            if (string.IsNullOrWhiteSpace(api)) api = "https://goso-pay.goso-pay.workers.dev";
+            _extras.PaymentApiUrl = api;
             using var http = new System.Net.Http.HttpClient();
             var payload = new
             {

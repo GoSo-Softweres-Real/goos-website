@@ -122,7 +122,7 @@
       <div class="card"><div class="icon">🚀</div><h3>First Boot Setup</h3><p>A GoOS boot screen plays first on launch, then the 9-step setup wizard guides you through language, region, theme, account, updates and setup before you land on the dashboard.</p></div>
       <div class="card"><div class="icon">☁️</div><h3>CloudSoft Cloud Storage</h3><p>Backup and sync your GoOS saves, settings and library to your CloudSoft folder. Recover them on another drive or PC with one-click Restore.</p></div>
       <div class="card"><div class="icon">🧹</div><h3>Clean Up for Space</h3><p>Scan GoOS data, games and CloudSoft folders, see what uses space and remove temp files, logs, cache and chat history to free up your USB drive.</p></div>
-      <div class="card"><div class="icon">🛍️</div><h3>GoSo Store &amp; Payments</h3><p>Browse 3000 games and 3000 apps. Paid 2D games and apps use Stripe-powered Payment Links — each item has its own checkout link opened right inside GoOS.</p></div>
+      <div class="card"><div class="icon">💳</div><h3>GoSo Store &amp; Payments</h3><p>Browse 3000 games and 3000 apps. Paid items and donations use real Stripe Checkout via the GoOS payments worker (Cloudflare + Stripe). Card details are handled by Stripe.</p></div>
       <div class="card"><div class="icon">🖥️</div><h3>Portable Desktop Console</h3><p>Draggable window tabs, desktop icons and folders, Start menu grouping, wallpapers, resizable panels, GoSo Files, Outlook, Copilot, Chrome and controller support — all from a USB drive.</p></div>
       <div class="card"><div class="icon">⚡</div><h3>Quick View &amp; Power</h3><p>Quick View in Settings gives instant access to sound, storage, CloudSoft sync, lock, sleep, restart and shut down, plus one-tap links to every GoOS tool.</p></div>
       <div class="card"><div class="icon">🖥️</div><h3>Device Manager, Task Manager &amp; GoOS Health</h3><p>See detected hardware devices, running processes with memory usage and End Task, plus CPU, RAM, storage, uptime and console health at a glance.</p></div>
@@ -214,7 +214,7 @@
     <p class="section-sub">Common questions about GoOS.</p>
     <details open><summary>Does GoOS need to boot from USB?</summary><p>No. GoOS is portable. Run <code>GoOS.exe</code> from your USB drive or folder on Windows. The ISO also contains the portable package.</p></details>
     <details><summary>Where is my data stored?</summary><p>GoOS stores local data in the <code>data</code> folder next to GoOS when writable. Library, settings, accounts, wallet, chat, and store state are local files.</p></details>
-    <details><summary>Does GoSo Pay charge real money?</summary><p>No. The built-in GoSo Pay flow is a local test/demo wallet for the GoOS store UI. It validates card details and records local receipts, but it does not process real payments.</p></details>
+    <details><summary>Does GoSo Pay charge real money?</summary><p>GoSo Pay has a local demo wallet for testing the GoOS store UI. Real purchases/donations made through Stripe Checkout are processed by Stripe through the GoOS payments worker when Stripe is configured. Card details are handled by Stripe and are never stored by GoOS.</p></details>
     <details><summary>Can GoOS install Android APKs?</summary><p>GoOS can detect Android runtimes (ADB/WSA/emulators) and hand APKs to them when available. Building APKs requires Android SDK tools; running APKs depends on your installed Android runtime.</p></details>
     <details><summary>What is GoGaming Mode?</summary><p>GoGaming Mode is a fullscreen game launcher inside GoOS. It shows large tiles for installed/preinstalled games and can be exited back to the dashboard.</p></details>
     <details><summary>What are .gox files?</summary><p><code>.gox</code> is the GoOS app package format (a ZIP containing <code>manifest.json</code> and your app files). <code>.gos</code> is a single-file script/app.</p></details>
@@ -236,13 +236,27 @@
   </div>
 </section>
 <section id="donate"><div class="wrap">
-    <h2 class="section-title">Donate</h2>
-    <p class="section-sub">Support GoOS 1™ and GoSo Softwere's development.</p>
-    <div class="cta">
-      <a class="btn primary" href="https://buy.stripe.com/test_28E8wOewJ7MQdHO7Z58bS00" target="_blank" rel="noopener">💳 Donate with Stripe</a>
-      <a class="btn secondary" href="https://github.com/GoSo-Softweres-Real/goos-website/releases/latest">⬇ Download GoOS</a>
+    <h2 class="section-title">Donate / Pay with Stripe</h2>
+    <p class="section-sub">Support GoOS 1u{2122} and GoSo Softwere's development with secure Stripe Checkout.</p>
+    <div class="band" style="max-width:760px">
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end">
+        <label style="flex:1;min-width:180px">Amount (USD)
+          <select id="donateAmount" style="margin-top:6px;width:100%;padding:12px;border-radius:12px;border:1px solid #334175;background:#0d1430;color:#eef2ff">
+            <option value="5">$5</option>
+            <option value="10" selected>$10</option>
+            <option value="25">$25</option>
+            <option value="50">$50</option>
+            <option value="100">$100</option>
+          </select>
+        </label>
+        <label style="flex:2;min-width:220px">Email (optional, for receipt)
+          <input id="donateEmail" type="email" placeholder="you@example.com" style="margin-top:6px;width:100%;padding:12px;border-radius:12px;border:1px solid #334175;background:#0d1430;color:#eef2ff">
+        </label>
+        <button id="donateBtn" class="btn primary" type="button" style="border:0;cursor:pointer">Pay with Stripe</button>
+      </div>
+      <div id="donateMsg" class="small" style="margin-top:10px"></div>
+      <p class="small" style="margin-top:10px;color:#9fb0e8">Payments are processed by Stripe Checkout via the GoOS payments worker. Card details are handled by Stripe, not stored by GoOS.</p>
     </div>
-    <p class="section-sub" style="margin-top:12px">Donations help fund GoOS 1™, GoSo Store, GoGaming, and GoOS editions.</p>
   </div></section>
 
   
@@ -276,7 +290,7 @@
       <h3>4. No warranty</h3>
       <div>GoOS is provided “as is”, without warranties of any kind. GoSo Softwares is not liable for data loss, device issues, or third-party service problems.</div>
       <h3>5. Payments</h3>
-      <div>The current GoSo Pay UI in GoOS is a local test/demo flow unless explicitly stated otherwise in a future release. Do not treat demo receipts as real-world charges.</div>
+      <div>GoSo Pay includes a local demo wallet for testing. Real payments use Stripe Checkout through the GoOS payments worker when configured. Demo receipts are not real-world charges; Stripe Checkout receipts are real when a live Stripe account is used.</div>
       <h3>6. Updates</h3>
       <div>Features may change between versions. Download updates only from official GoSo Softwere's / GoOS 1™ release channels.</div>
       <h3>7. Contact</h3>
@@ -301,30 +315,111 @@
 </div></footer>
 
   <script>
+  <script>
   (function(){
     var API = 'https://goso-pay.goso-pay.workers.dev';
     var msg = document.getElementById('smsg');
     var listEl = document.getElementById('storelist');
     function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+    function qs(name){ return new URLSearchParams(location.search).get(name); }
+
+    async function createCheckout(payload, statusEl){
+      if(statusEl){ statusEl.textContent='Creating secure Stripe Checkout...'; statusEl.style.color='#93c5fd'; }
+      var r = await fetch(API + '/create-checkout-session', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload)});
+      var j = await r.json().catch(function(){ return {}; });
+      if(!r.ok || !j.url) throw new Error((j && (j.error || j.message)) || 'Checkout could not be created');
+      window.location.href = j.url;
+    }
+
+    // Payment return status
+    (function(){
+      var st = qs('payment');
+      var sid = qs('session_id');
+      var donateMsg = document.getElementById('donateMsg');
+      if(!st) return;
+      if(st === 'success'){
+        var text = 'Payment completed. Thank you!';
+        if(donateMsg){ donateMsg.textContent = text; donateMsg.style.color = '#86efac'; }
+        if(sid){
+          fetch(API + '/session?id=' + encodeURIComponent(sid)).then(function(r){return r.json();}).then(function(s){
+            if(s && s.payment_status){
+              var extra = ' Status: ' + s.payment_status + (s.amount_total ? (' · ' + (s.amount_total/100).toFixed(2) + ' ' + String(s.currency||'').toUpperCase()) : '') + (s.customer_email ? (' · ' + s.customer_email) : '');
+              if(donateMsg) donateMsg.textContent = text + extra;
+            }
+          }).catch(function(){});
+        }
+      } else if(st === 'cancel'){
+        if(donateMsg){ donateMsg.textContent = 'Payment cancelled. No charge was made.'; donateMsg.style.color = '#fca5a5'; }
+      }
+    })();
+
+    // Donate / pay
+    var donateBtn = document.getElementById('donateBtn');
+    if(donateBtn){
+      donateBtn.addEventListener('click', async function(){
+        var donateMsg = document.getElementById('donateMsg');
+        try{
+          donateBtn.disabled = true;
+          var amount = Number(document.getElementById('donateAmount').value || 10);
+          var email = (document.getElementById('donateEmail').value || '').trim();
+          await createCheckout({
+            name: 'GoOS 1™ Donation',
+            amountCents: Math.round(amount * 100),
+            currency: 'usd',
+            quantity: 1,
+            email: email || undefined,
+            source: 'website-donate',
+            successUrl: 'https://goso-softweres-real.github.io/goos-website/?payment=success',
+            cancelUrl: 'https://goso-softweres-real.github.io/goos-website/?payment=cancel'
+          }, donateMsg);
+        }catch(e){
+          var donateMsg2 = document.getElementById('donateMsg');
+          if(donateMsg2){ donateMsg2.textContent = 'Payment error: ' + (e && e.message ? e.message : e); donateMsg2.style.color = '#fca5a5'; }
+        }finally{ donateBtn.disabled = false; }
+      });
+    }
+
+    async function buySubmission(item){
+      var status = document.getElementById('buymsg-' + item.id);
+      try{
+        await createCheckout({
+          name: item.name + ' (GoSo Store)',
+          amountCents: Math.round(Number(item.price || 0) * 100),
+          currency: item.currency || 'usd',
+          quantity: 1,
+          itemId: item.id,
+          source: 'website-store',
+          successUrl: 'https://goso-softweres-real.github.io/goos-website/?payment=success',
+          cancelUrl: 'https://goso-softweres-real.github.io/goos-website/?payment=cancel'
+        }, status);
+      }catch(e){ if(status){ status.textContent='Payment error: ' + (e && e.message ? e.message : e); status.style.color='#fca5a5'; } }
+    }
+
     function loadList(){
       if(!listEl) return;
       fetch(API + '/store/list').then(function(r){return r.json();}).then(function(d){
         var items = (d && d.items) || [];
         if(!items.length){ listEl.innerHTML = 'No community submissions yet. Be the first!'; return; }
         listEl.innerHTML = items.slice(0,30).map(function(it){
-          var badge = it.type === 'game' ? '🎮 Game' : '📱 App';
-          var price = Number(it.price) > 0 ? ('A
-</html> + Number(it.price).toFixed(2)) : 'Free';
+          var badge = it.type === 'game' ? 'Game' : 'App';
+          var priceNum = Number(it.price || 0);
+          var price = priceNum > 0 ? ('$' + priceNum.toFixed(2) + ' ' + String(it.currency||'usd').toUpperCase()) : 'Free';
           var link = it.url ? ' <a href="' + esc(it.url) + '" target="_blank" rel="noopener">Open link</a>' : '';
-          return '<div style="background:#0b1230;border:1px solid #334175;border-radius:12px;padding:12px;margin-bottom:10px"><div style="font-weight:700;color:#eef2ff">' + esc(it.name) + ' <span style="font-weight:500;color:#93c5fd">— ' + badge + ' · ' + price + '</span></div><div style="color:#c3cff3;margin:4px 0">' + esc(it.description) + '</div><div style="color:#93a0cc">by ' + esc(it.author) + link + '</div></div>';
+          var buy = priceNum > 0 ? '<div style="margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn primary" style="padding:8px 12px;font-size:13px" data-buy="' + esc(it.id) + '">Buy with Stripe</button><span id="buymsg-' + esc(it.id) + '" class="small"></span></div>' : '';
+          return '<div style="background:#0b1230;border:1px solid #334175;border-radius:12px;padding:12px;margin-bottom:10px"><div style="font-weight:700;color:#eef2ff">' + esc(it.name) + ' <span style="font-weight:500;color:#93c5fd">· ' + badge + ' · ' + esc(price) + '</span></div><div style="color:#c3cff3;margin:4px 0">' + esc(it.description) + '</div><div style="color:#93a0cc">by ' + esc(it.author) + link + '</div>' + buy + '</div>';
         }).join('');
+        items.slice(0,30).forEach(function(it){
+          var btn = listEl.querySelector('[data-buy="' + it.id + '"]');
+          if(btn) btn.addEventListener('click', function(){ buySubmission(it); });
+        });
       }).catch(function(){ listEl.innerHTML = 'Could not load community submissions right now.'; });
     }
+
     var form = document.getElementById('gososubmit');
     if(form){
       form.addEventListener('submit', function(e){
         e.preventDefault();
-        msg.textContent = 'Submitting…'; msg.style.color = '#93c5fd';
+        msg.textContent = 'Submitting...'; msg.style.color = '#93c5fd';
         var payload = {
           name: document.getElementById('sname').value,
           type: document.getElementById('stype').value,
@@ -333,15 +428,15 @@
           url: document.getElementById('surl').value,
           price: Number(document.getElementById('sprice').value || 0),
           email: document.getElementById('semail').value,
-          currency: 'aud'
+          currency: 'usd'
         };
         fetch(API + '/store/submit', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
           .then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j};});})
           .then(function(res){
-            if(res.ok && res.j.ok){ msg.textContent = '✅ Submitted! "' + payload.name + '" is now listed below and in GoOS.'; msg.style.color = '#86efac'; form.reset(); loadList(); }
-            else { msg.textContent = '❌ ' + (res.j && res.j.error || 'Submission failed.'); msg.style.color = '#fca5a5'; }
+            if(res.ok && res.j.ok){ msg.textContent = 'Submitted! "' + payload.name + '" is now listed below and in GoOS.'; msg.style.color = '#86efac'; form.reset(); loadList(); }
+            else { msg.textContent = (res.j && res.j.error || 'Submission failed.'); msg.style.color = '#fca5a5'; }
           })
-          .catch(function(){ msg.textContent = '❌ Network error — please try again.'; msg.style.color = '#fca5a5'; });
+          .catch(function(){ msg.textContent = 'Network error - please try again.'; msg.style.color = '#fca5a5'; });
       });
     }
     loadList();

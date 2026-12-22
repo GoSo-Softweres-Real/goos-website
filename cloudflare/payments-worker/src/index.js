@@ -1,10 +1,49 @@
 const CORS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET,POST,OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type',
+  'Access-Control-Allow-Headers': 'Content-Type,Stripe-Signature',
 };
 const STORE_KEY = 'goos-store-items';
 const MAX_ITEMS = 500;
+const EVENTS_KEY = 'goos-stripe-events';
+const MAX_EVENTS = 50;
+
+function json(data, status = 200, extraHeaders = {}) {
+  return new Response(JSON.stringify(data, null, 2), {
+    status,
+    headers: { ...CORS, 'Content-Type': 'application/json; charset=utf-8', ...extraHeaders }
+  });
+}
+
+async function readEvents(env) {
+  if (!env.STORE_KV) return [];
+  try { const raw = await env.STORE_KV.get(EVENTS_KEY); const list = raw ? JSON.parse(raw) : []; return Array.isArray(list) ? list : []; } catch { return []; }
+}
+
+async function pushEvent(env, evt) {
+  if (!env.STORE_KV) return;
+  const list = await readEvents(env);
+  list.unshift(evt);
+  await env.STORE_KV.put(EVENTS_KEY, JSON.stringify(list.slice(0, MAX_EVENTS)));
+}
+
+async function verifyStripeSignature(rawBody, header, secret) {
+  if (!header || !secret) return { ok: false, reason: 'missing' };
+  const parts = Object.fromEntries(header.split(',').map(p => { const i = p.indexOf('='); return i > -1 ? [p.slice(0, i), p.slice(i + 1)] : [p, '']; }));
+  const t = parts.t; const v1 = parts.v1;
+  if (!t || !v1) return { ok: false, reason: 'malformed' };
+  const signed = `${t}.${rawBody}`;
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const sig = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(signed));
+  const hex = [...new Uint8Array(sig)].map(b => b.toString(16).padStart(2, '0')).join('');
+  // constant-time-ish compare
+  if (hex.length !== v1.length) return { ok: false, reason: 'mismatch' };
+  let diff = 0; for (let i = 0; i < hex.length; i++) diff |= hex.charCodeAt(i) ^ v1.charCodeAt(i);
+  // tolerate 5 min replay window
+  const age = Math.abs(Date.now() / 1000 - Number(t));
+  if (age > 300) return { ok: false, reason: 'timestamp' };
+  return { ok: diff === 0, reason: diff === 0 ? 'ok' : 'mismatch' };
+}
 
 async function readItems(env) {
   if (!env.STORE_KV) return [];
@@ -26,7 +65,57 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { headers: cors });
 
     if (url.pathname === '/health') {
-      return Response.json({ ok: true, service: 'goos-payments', stripe: !!env.STRIPE_SECRET_KEY, store: !!env.STORE_KV, abstractCompanyEnrichment: !!env.ABSTRACT_COMPANY_ENRICHMENT_API_KEY }, { headers: cors });
+      return json({ ok: true, service: 'goos-payments', stripe: !!env.STRIPE_SECRET_KEY, webhook: !!env.STRIPE_WEBHOOK_SECRET, store: !!env.STORE_KV, abstractCompanyEnrichment: !!env.ABSTRACT_COMPANY_ENRICHMENT_API_KEY, endpoints: ['/create-checkout-session','/session','/webhook','/config','/store/list','/store/submit','/update','/status'] });
+    }
+
+    if (url.pathname === '/config' && request.method === 'GET') {
+      return json({
+        ok: true,
+        stripeEnabled: !!env.STRIPE_SECRET_KEY,
+        publishableKey: env.STRIPE_PUBLISHABLE_KEY || null,
+        mode: (env.STRIPE_SECRET_KEY || '').startsWith('sk_live_') ? 'live' : ((env.STRIPE_SECRET_KEY || '').startsWith('sk_test_') ? 'test' : 'unknown'),
+        currency: env.DEFAULT_CURRENCY || 'usd',
+        successUrl: 'https://goso-softweres-real.github.io/goos-website/?payment=success',
+        cancelUrl: 'https://goso-softweres-real.github.io/goos-website/?payment=cancel'
+      });
+    }
+
+    // ===== Stripe webhook (required for fulfillment / async payment methods) =====
+    if (url.pathname === '/webhook' && request.method === 'POST') {
+      const raw = await request.text();
+      let event;
+      if (env.STRIPE_WEBHOOK_SECRET) {
+        const sig = await verifyStripeSignature(raw, request.headers.get('stripe-signature') || '', env.STRIPE_WEBHOOK_SECRET);
+        if (!sig.ok) return json({ error: 'Invalid webhook signature', reason: sig.reason }, 400);
+      }
+      try { event = JSON.parse(raw); } catch { return json({ error: 'Invalid JSON' }, 400); }
+      const type = event?.type || 'unknown';
+      const obj = event?.data?.object || {};
+      const record = {
+        id: event?.id || null,
+        type,
+        created: event?.created || null,
+        receivedAt: new Date().toISOString(),
+        sessionId: obj.id || obj.checkout_session || null,
+        paymentStatus: obj.payment_status || obj.status || null,
+        amountTotal: obj.amount_total ?? null,
+        currency: obj.currency || null,
+        livemode: !!event?.livemode
+      };
+      // Fulfillment should be gated on payment_status != 'unpaid' for completed/async_succeeded.
+      if (type === 'checkout.session.completed' || type === 'checkout.session.async_payment_succeeded') {
+        record.fulfill = obj.payment_status && obj.payment_status !== 'unpaid';
+      }
+      if (type === 'checkout.session.async_payment_failed') {
+        record.fulfill = false;
+      }
+      await pushEvent(env, record);
+      return json({ received: true, type, id: record.id });
+    }
+
+    if (url.pathname === '/webhook/events' && request.method === 'GET') {
+      const events = await readEvents(env);
+      return json({ ok: true, count: events.length, events: events.slice(0, 20) });
     }
 
     // ===== GoOS software update API =====
@@ -113,44 +202,40 @@ export default {
     }
 
     if (url.pathname === '/create-checkout-session' && request.method === 'POST') {
-      if (!env.STRIPE_SECRET_KEY) return Response.json({ error: 'Missing STRIPE_SECRET_KEY' }, { status: 500, headers: cors });
+      if (!env.STRIPE_SECRET_KEY) return json({ error: 'Missing STRIPE_SECRET_KEY' }, 500);
       const body = await request.json().catch(() => ({}));
-      const name = String(body.name || 'GoOS item').slice(0, 120);
-      const amount = Math.max(50, Math.min(999999, Math.round(Number(body.amountCents || 0))));
-      const currency = String(body.currency || 'usd').toLowerCase();
+      const name = clean(body.name || 'GoOS item', 120) || 'GoOS item';
+      const amountCents = Math.max(50, Math.min(99999999, Math.round(Number(body.amountCents ?? (Number(body.amount || 0) * 100)) || 0)));
+      const currency = clean(body.currency || env.DEFAULT_CURRENCY || 'usd', 10).toLowerCase() || 'usd';
       const quantity = Math.max(1, Math.min(99, Math.round(Number(body.quantity || 1))));
       const successUrl = String(body.successUrl || 'https://goso-softweres-real.github.io/goos-website/?payment=success');
       const cancelUrl = String(body.cancelUrl || 'https://goso-softweres-real.github.io/goos-website/?payment=cancel');
+      if (!/^https?:\/\//i.test(successUrl) || !/^https?:\/\//i.test(cancelUrl)) return json({ error: 'Invalid success/cancel URL' }, 400);
 
       const form = new URLSearchParams();
-      form.set('ui_mode', 'hosted');
-      form.set('billing_address_collection', 'auto');
-      form.set('phone_number_collection[enabled]', 'false');
-      form.set('automatic_tax[enabled]', 'false');
-      form.set('allow_promotion_codes', 'false');
-      form.set('submit_type', 'auto');
-      form.set('custom_text[submit][message]', 'GoOS / GoSo Softwares purchase');
-      form.set('metadata[integration_identifier]', 'hosted_mobile_app_0001');
-      form.set('metadata[origin_context]', 'mobile_app');
       form.set('mode', 'payment');
-      form.set('success_url', successUrl + '&session_id={CHECKOUT_SESSION_ID}');
+      form.set('ui_mode', 'hosted');
+      form.set('success_url', successUrl + (successUrl.includes('?') ? '&' : '?') + 'session_id={CHECKOUT_SESSION_ID}');
       form.set('cancel_url', cancelUrl);
       form.set('line_items[0][quantity]', String(quantity));
       form.set('line_items[0][price_data][currency]', currency);
-      form.set('line_items[0][price_data][unit_amount]', String(amount));
+      form.set('line_items[0][price_data][unit_amount]', String(amountCents));
       form.set('line_items[0][price_data][product_data][name]', name);
-      if (body.email) form.set('customer_email', String(body.email));
-      form.set('metadata[goos_item_id]', String(body.itemId || ''));
-      form.set('metadata[goos_account]', String(body.accountId || ''));
+      form.set('billing_address_collection', 'auto');
+      // Do not set payment_method_types (Stripe best practice: dynamic payment methods).
+      if (body.email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(body.email))) form.set('customer_email', String(body.email).slice(0, 200));
+      form.set('metadata[goos_item_id]', clean(body.itemId || '', 120));
+      form.set('metadata[goos_account]', clean(body.accountId || '', 120));
+      form.set('metadata[source]', clean(body.source || 'goos', 40));
 
       const stripeRes = await fetch('https://api.stripe.com/v1/checkout/sessions', {
         method: 'POST',
         headers: { 'Authorization': 'Bearer ' + env.STRIPE_SECRET_KEY, 'Content-Type': 'application/x-www-form-urlencoded' },
         body: form.toString(),
       });
-      const data = await stripeRes.json();
-      if (!stripeRes.ok) return Response.json({ error: data?.error?.message || 'Stripe error', details: data }, { status: stripeRes.status, headers: cors });
-      return Response.json({ id: data.id, url: data.url }, { headers: cors });
+      const data = await stripeRes.json().catch(() => ({}));
+      if (!stripeRes.ok) return json({ error: data?.error?.message || 'Stripe error', type: data?.error?.type, code: data?.error?.code }, stripeRes.status);
+      return json({ ok: true, id: data.id, url: data.url });
     }
 
     if (url.pathname === '/session' && request.method === 'GET') {
