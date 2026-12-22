@@ -277,13 +277,12 @@ public partial class MainWindow
                 await BuyWithStripeAsync(premiumLike);
                 ShowStoreItemDetail(item);
             }, "#635BFF"));
-            actions.Children.Add(ActionButton("I completed payment - Unlock & Install", (_, _) => {
-                if (MessageBox.Show("Confirm you completed Stripe payment for " + item.Name + "? (Use this after successful checkout.)", "GoSo Store", MessageBoxButton.YesNo) != MessageBoxResult.Yes) return;
+            actions.Children.Add(ActionButton("Verify Payment & Install", async (_, _) => {
+                await VerifyLastStripePayment();
                 var key = "catalog-" + item.Id;
-                if (!_extras.OwnedPremium.Contains(key)) _extras.OwnedPremium.Add(key);
-                SaveExtras();
-                InstallCatalogItemNow(item);
-            }, "#334155"));
+                if (_extras.OwnedPremium.Contains(key) && !IsCatalogInstalled(item.Id)) { InstallCatalogItemNow(item); }
+                else if (_extras.OwnedPremium.Contains(key)) { ShowStoreItemDetail(item); }
+            }, "#16A34A"));
         }
         actions.Children.Add(ActionButton("Reviews", (_, _) => ShowStoreReviews("catalog-" + item.Id, item.Name), "#7C3AED"));
         actions.Children.Add(ActionButton("Back to Store", (_, _) => ShowGoSoStore(true), "#334155"));

@@ -19,7 +19,7 @@ namespace GoOSConsoleApp;
 
 public partial class MainWindow
 {
-    public const string AppVersion = "2.6.9";
+    public const string AppVersion = "2.6.10";
 
     private string _extrasFile = "";
     private ExtrasState _extras = new();
@@ -976,7 +976,7 @@ public partial class MainWindow
         var hsp = new StackPanel();
         hsp.Children.Add(new TextBlock { Text = "GoSo Wallet", Foreground = Brush("#DBEAFE"), FontSize = 13, FontWeight = FontWeights.SemiBold });
         hsp.Children.Add(new TextBlock { Text = "$" + _extras.WalletBalance.ToString("0.00"), Foreground = Brushes.White, FontSize = 34, FontWeight = FontWeights.Bold });
-        hsp.Children.Add(new TextBlock { Text = "GoSo Credits  -  " + _extras.OwnedPremium.Count + " premium purchase(s)  -  test mode (no real money is charged)", Foreground = Brush("#E0E7FF"), FontSize = 12 });
+        hsp.Children.Add(new TextBlock { Text = "GoOS Credits  -  " + _extras.OwnedPremium.Count + " premium purchase(s)  -  demo wallet; Stripe Checkout handles real card payments", Foreground = Brush("#E0E7FF"), FontSize = 12 });
         Grid.SetColumn(hsp, 0); hg.Children.Add(hsp);
         var badge = new Border { Background = Brush("#33000000"), CornerRadius = new CornerRadius(10), Padding = new Thickness(12, 8, 12, 8), VerticalAlignment = VerticalAlignment.Center };
         badge.Child = new TextBlock { Text = "ðŸ’³  GoSo Pay", Foreground = Brushes.White, FontSize = 15, FontWeight = FontWeights.SemiBold };
@@ -984,7 +984,7 @@ public partial class MainWindow
         head.Child = hg;
         ContentPanel.Children.Add(head);
 
-        var note = new TextBlock { Text = "Add funds with the card form below, then buy premium titles. Payments are processed by GoSo Pay in test mode on this console - every card is validated (Luhn, expiry, CVC) and only the last 4 digits are ever stored.", Foreground = Brush("#67E8F9"), FontSize = 12.5, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 10) };
+        var note = new TextBlock { Text = "Use Stripe Checkout for real payments (card details handled by Stripe). The local GoSo Credits wallet is optional/demo; Stripe payments are verified before digital goods are granted.", Foreground = Brush("#67E8F9"), FontSize = 12.5, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 10) };
         ContentPanel.Children.Add(note);
 
         // ---- card form ----
@@ -1034,7 +1034,7 @@ public partial class MainWindow
         AddSection("Stripe Checkout (real payments)");
         var stripeCard = new Border { Background = Brush("#141D42"), CornerRadius = new CornerRadius(12), Padding = new Thickness(16), Margin = new Thickness(0,0,0,12), MaxWidth = 1180, HorizontalAlignment = HorizontalAlignment.Left, BorderBrush = Brush("#334175"), BorderThickness = new Thickness(1) };
         var ssp = new StackPanel();
-        ssp.Children.Add(new TextBlock { Text = "Real payments use Stripe Checkout through your GoOS Payments Worker (Cloudflare). The secret key stays in the Worker secret (never in the app).", Foreground = Brush("#B4C0F0"), FontSize = 13, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0,0,0,8) });
+        ssp.Children.Add(new TextBlock { Text = "Real payments use Stripe Checkout through your GoOS Payments Worker (Cloudflare). Secret key stays in Worker secrets (never in app). Payments are verified server-side before granting digital goods.", Foreground = Brush("#B4C0F0"), FontSize = 13, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0,0,0,8) });
         var srow = new WrapPanel();
         var apiBox = new TextBox { Width = 420, Text = _extras.PaymentApiUrl ?? "", Margin = new Thickness(0,0,8,8) };
         var pkBox = new TextBox { Width = 420, Text = _extras.StripePublishableKey ?? "", Margin = new Thickness(0,0,8,8) };
