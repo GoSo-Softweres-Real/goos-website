@@ -1,5 +1,11 @@
 {
-  "name": "goos-payments",
+  "name": "goso-pay",
   "main": "src/index.js",
-  "compatibility_date": "2026-03-01"
+  "compatibility_date": "2026-03-01",
+  "kv_namespaces": [
+    {
+      "binding": "STORE_KV",
+      "id": "6e2d8cd309924276936d882206daf98a"
+    }
+  ]
 }

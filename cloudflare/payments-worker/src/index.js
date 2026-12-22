@@ -1,15 +1,68 @@
+const CORS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'GET,POST,OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type',
+};
+const STORE_KEY = 'goos-store-items';
+const MAX_ITEMS = 500;
+
+async function readItems(env) {
+  if (!env.STORE_KV) return [];
+  try {
+    const raw = await env.STORE_KV.get(STORE_KEY);
+    const list = raw ? JSON.parse(raw) : [];
+    return Array.isArray(list) ? list : [];
+  } catch { return []; }
+}
+
+function clean(v, max) {
+  return String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, max);
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    const cors = {
-      'Access-Control-Allow-Origin': '*',
-      'Access-Control-Allow-Methods': 'GET,POST,OPTIONS',
-      'Access-Control-Allow-Headers': 'Content-Type',
-    };
+    const cors = CORS;
     if (request.method === 'OPTIONS') return new Response(null, { headers: cors });
 
     if (url.pathname === '/health') {
-      return Response.json({ ok: true, service: 'goos-payments', stripe: !!env.STRIPE_SECRET_KEY }, { headers: cors });
+      return Response.json({ ok: true, service: 'goos-payments', stripe: !!env.STRIPE_SECRET_KEY, store: !!env.STORE_KV }, { headers: cors });
+    }
+
+    // ===== GoSo Store community API =====
+    if (url.pathname === '/store/list' && request.method === 'GET') {
+      const items = await readItems(env);
+      return Response.json({ ok: true, count: items.length, items }, { headers: cors });
+    }
+
+    if (url.pathname === '/store/submit' && request.method === 'POST') {
+      if (!env.STORE_KV) return Response.json({ error: 'Store storage is not configured yet.' }, { status: 503, headers: cors });
+      let body;
+      try { body = await request.json(); } catch { return Response.json({ error: 'Invalid JSON body' }, { status: 400, headers: cors }); }
+      const name = clean(body.name, 80);
+      const description = clean(body.description, 600);
+      const type = clean(body.type, 12).toLowerCase() === 'game' ? 'game' : 'app';
+      const author = clean(body.author || body.developer, 60);
+      const url = clean(body.url, 500);
+      if (name.length < 2) return Response.json({ error: 'Name must be at least 2 characters.' }, { status: 400, headers: cors });
+      if (description.length < 5) return Response.json({ error: 'Description must be at least 5 characters.' }, { status: 400, headers: cors });
+      if (author.length < 2) return Response.json({ error: 'Developer/author name is required.' }, { status: 400, headers: cors });
+      if (url && !/^https?:\/\//i.test(url)) return Response.json({ error: 'Link URL must start with http:// or https://' }, { status: 400, headers: cors });
+      let price = Number(body.price);
+      if (!isFinite(price) || price < 0) price = 0;
+      price = Math.round(price * 100) / 100;
+      const currency = clean(body.currency || 'aud', 6).toLowerCase();
+      const email = clean(body.email, 120);
+      const items = await readItems(env);
+      if (items.length >= MAX_ITEMS) return Response.json({ error: 'Store submission limit reached.' }, { status: 507, headers: cors });
+      const item = {
+        id: 'sub-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8),
+        name, description, type, author, url, price, currency, email,
+        submittedAt: new Date().toISOString(),
+      };
+      items.unshift(item);
+      await env.STORE_KV.put(STORE_KEY, JSON.stringify(items));
+      return Response.json({ ok: true, item }, { status: 201, headers: cors });
     }
 
     if (url.pathname === '/create-checkout-session' && request.method === 'POST') {
@@ -23,19 +76,15 @@ export default {
       const cancelUrl = String(body.cancelUrl || 'https://goso-softweres-real.github.io/goos-website/?payment=cancel');
 
       const form = new URLSearchParams();
-      // fixed_by_ui (Checkout Studio)
-      form.set('ui_mode', 'hosted'); // hosted_page for Stripe SDK >= 21.0.0; direct REST uses hosted
+      form.set('ui_mode', 'hosted');
       form.set('billing_address_collection', 'auto');
       form.set('phone_number_collection[enabled]', 'false');
       form.set('automatic_tax[enabled]', 'false');
       form.set('allow_promotion_codes', 'false');
       form.set('submit_type', 'auto');
-      // custom params (kept; not Studio-controlled): integration/origin metadata
       form.set('custom_text[submit][message]', 'GoOS / GoSo Softwares purchase');
-      // fixed_by_ui identifiers
       form.set('metadata[integration_identifier]', 'hosted_mobile_app_0001');
       form.set('metadata[origin_context]', 'mobile_app');
-      // sample_only / app-configured
       form.set('mode', 'payment');
       form.set('success_url', successUrl + '&session_id={CHECKOUT_SESSION_ID}');
       form.set('cancel_url', cancelUrl);
@@ -46,8 +95,6 @@ export default {
       if (body.email) form.set('customer_email', String(body.email));
       form.set('metadata[goos_item_id]', String(body.itemId || ''));
       form.set('metadata[goos_account]', String(body.accountId || ''));
-      // payment_method_collection is only included for subscription mode (rule 8)
-      // if (mode === 'subscription') form.set('payment_method_collection', 'always');
 
       const stripeRes = await fetch('https://api.stripe.com/v1/checkout/sessions', {
         method: 'POST',

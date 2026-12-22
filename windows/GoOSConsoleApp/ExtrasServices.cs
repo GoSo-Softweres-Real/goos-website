@@ -54,6 +54,7 @@ public class ExtrasState
     public bool CloudSoftEnabled { get; set; } = true;
     public string CloudSoftFolder { get; set; } = "";
     public string CloudSoftLastSync { get; set; } = "";
+    public string AntiSoftLastScan { get; set; } = "";
     public bool GamingPerfMode { get; set; } = true;
     public List<WindowTabState> Tabs { get; set; } = new();
     public List<TabGroupDef> Groups { get; set; } = new()

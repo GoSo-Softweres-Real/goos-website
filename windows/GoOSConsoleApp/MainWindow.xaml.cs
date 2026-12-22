@@ -692,6 +692,14 @@ public partial class MainWindow : Window
         grid.Children.Add(Tile("Data Store", "Local GoOS data + backups", "#5566F0", ShowDataStore, icon: "🗄"));
         grid.Children.Add(Tile("GoOS Dev Kit", "Build apps and games", "#5566F0", ShowDevKit, icon: "🛠"));
         grid.Children.Add(Tile("Organize Library", "Groups + drag & drop sorting", "#5566F0", ShowOrganizeLibrary, icon: "🗂"));
+        grid.Children.Add(Tile("Quick View", "Power & quick controls", "#0284C7", ShowQuickView, icon: "⚡"));
+        grid.Children.Add(Tile("GoOS Updates", "Update GoOS", "#5566F0", ShowSoftwareUpdate, icon: "🔄"));
+        grid.Children.Add(Tile("Device Manager", "Hardware devices", "#64748B", ShowDeviceManager, icon: "🖥"));
+        grid.Children.Add(Tile("Task Manager", "Running processes", "#64748B", ShowTaskManager, icon: "📊"));
+        grid.Children.Add(Tile("GoOS Health", "Console health", "#16A34A", ShowGoOSHealth, icon: "❤"));
+        grid.Children.Add(Tile("Command Prompt", "Run commands", "#334155", ShowCommandPrompt, icon: "⌨"));
+        grid.Children.Add(Tile("AntiSoft", "Anti-virus", "#0EA5E9", ShowAntiSoft, icon: "🛡"));
+        grid.Children.Add(Tile("GoSo Store Community", "Developer submissions", "#7C3AED", () => ShowGoSoStoreCommunity(), icon: "🌐"));
         grid.Children.Add(Tile("CloudSoft", "Cloud storage by GoSo", "#0EA5E9", ShowCloudSoft, icon: "☁"));
         grid.Children.Add(Tile("Storage Cleanup", "Clean up for space", "#16A34A", ShowStorageCleanup, icon: "🧹"));
         grid.Children.Add(Tile("Settings", "Console settings", "#5566F0", ShowSettings, icon: "⚙"));
@@ -760,6 +768,14 @@ public partial class MainWindow : Window
         ("Microsoft Outlook", "Email and calendar in GoOS frame", OpenOutlookApp),
         ("Microsoft Copilot", "AI copilot in GoOS frame", OpenCopilotApp),
         ("GoSo Files", "File manager by GoSo", ShowGoSoFileManager),
+        ("Quick View", "Power, sound, storage controls", ShowQuickView),
+        ("GoOS Updates", "Software update for GoOS", ShowSoftwareUpdate),
+        ("Device Manager", "Hardware devices on this PC", ShowDeviceManager),
+        ("Task Manager", "Running processes", ShowTaskManager),
+        ("GoOS Health", "Console health and status", ShowGoOSHealth),
+        ("Command Prompt", "Run Windows commands", ShowCommandPrompt),
+        ("AntiSoft", "Anti-virus protection", ShowAntiSoft),
+        ("GoSo Store Community", "Developer submissions", () => ShowGoSoStoreCommunity()),
         ("CloudSoft", "Cloud storage by GoSo", ShowCloudSoft),
         ("Storage Cleanup", "Free up space on your USB/drive", ShowStorageCleanup),
         ("GoSo Store", "3000 games + 3000 apps - install free", () => ShowGoSoStore(true)),
@@ -1305,6 +1321,14 @@ public partial class MainWindow : Window
         featRow.Children.Add(ActionButton("🔒 Lock Screen", (_, _) => LockGoOS(), "#5566F0"));
         featRow.Children.Add(ActionButton("☁ CloudSoft", (_, _) => ShowCloudSoft(), "#0EA5E9"));
         featRow.Children.Add(ActionButton("🧹 Clean Up for Space", (_, _) => ShowStorageCleanup(), "#16A34A"));
+        featRow.Children.Add(ActionButton("⚡ Quick View", (_, _) => ShowQuickView(), "#0EA5E9"));
+        featRow.Children.Add(ActionButton("🔄 GoOS Updates", (_, _) => ShowSoftwareUpdate(), "#5566F0"));
+        featRow.Children.Add(ActionButton("🖥 Device Manager", (_, _) => ShowDeviceManager(), "#5566F0"));
+        featRow.Children.Add(ActionButton("📊 Task Manager", (_, _) => ShowTaskManager(), "#5566F0"));
+        featRow.Children.Add(ActionButton("❤ GoOS Health", (_, _) => ShowGoOSHealth(), "#16A34A"));
+        featRow.Children.Add(ActionButton("⌨ Command Prompt", (_, _) => ShowCommandPrompt(), "#334155"));
+        featRow.Children.Add(ActionButton("🛡 AntiSoft", (_, _) => ShowAntiSoft(), "#0EA5E9"));
+        featRow.Children.Add(ActionButton("🌐 GoSo Store Community", (_, _) => ShowGoSoStoreCommunity(), "#7C3AED"));
         featRow.Children.Add(ActionButton("🔊 Test Notification + Sound", (_, _) => Notify("GoOS notifications", "Notifications, toasts and sound effects are working.", "🔔", GoSound.Notify), "#5566F0"));
         sp.Children.Add(featRow);
 

@@ -19,7 +19,7 @@ namespace GoOSConsoleApp;
 
 public partial class MainWindow
 {
-    public const string AppVersion = "2.5.0";
+    public const string AppVersion = "2.5.2";
 
     private string _extrasFile = "";
     private ExtrasState _extras = new();
@@ -1723,6 +1723,12 @@ public partial class MainWindow
         new("files","GoSo Files","📁","#CCF59E0B", () => ShowGoSoFileManager()),
         new("cloudsoft","CloudSoft","☁","#CC0EA5E9", () => ShowCloudSoft()),
         new("cleanup","Storage Cleanup","🧹","#CC16A34A", () => ShowStorageCleanup()),
+        new("quickview","Quick View","⚡","#CC0284C7", () => ShowQuickView()),
+        new("antisof","AntiSoft","🛡","#CC0EA5E9", () => ShowAntiSoft()),
+        new("cmd","Command Prompt","⌨","#CC334155", () => ShowCommandPrompt()),
+        new("taskmgr","Task Manager","📊","#CC475569", () => ShowTaskManager()),
+        new("devmgr","Device Manager","🖥","#CC475569", () => ShowDeviceManager()),
+        new("health","GoOS Health","❤","#CC16A34A", () => ShowGoOSHealth()),
     };
 
     private string? _copiedDesktopAppId;

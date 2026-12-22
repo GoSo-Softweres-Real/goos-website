@@ -1,22 +1,25 @@
 {
   "product": "GoOS Gaming Console",
-  "version": "2.5.0",
+  "version": "2.5.2",
   "channel": "stable",
-  "releaseDate": "2026-12-21",
+  "releaseDate": "2026-12-22",
+  "publishedAt": "2026-12-22",
   "downloadUrl": "https://github.com/GoSo-Softweres-Real/goos-website/releases/latest/download/GoOS.exe",
-  "isoUrl": "https://github.com/GoSo-Softweres-Real/goos-website/releases/latest/download/GoOS-2.5.0.iso",
+  "isoUrl": "https://github.com/GoSo-Softweres-Real/goos-website/releases/latest/download/GoOS-2.5.2.iso",
   "notesUrl": "https://github.com/GoSo-Softweres-Real/goos-website",
+  "sha256": "2AAFC5C7543D89ADD9353C551755B4402B207CD1A14E5BEC3429C5EB225EA5F7",
+  "sizeBytes": 72829032,
+  "isoSizeBytes": 72939520,
+  "isoSha256": "250B9B367EE4C5D6DEAC5965A08F0255F5F43CD7FA5D4B87D4E00A47BE764F64",
   "notes": [
-    "GoGaming Mode: fullscreen console dashboard game launcher with big tiles, clock, and quick exit.",
-    "Window tabs: drag to reorder, group into Work/Games/Social (and custom groups), minimize, maximize/restore, close.",
-    "Go to Desktop button plus PlayForge game (iframe) inside GoOS.",
-    "Boot splash with GoOS logo and synthesized sound effects; notification toasts with sounds.",
-    "GoSo Pay wallet (test mode) with card validation, receipts, and premium store items.",
-    "GoOS Installer Assistant: install to USB/Desktop, create ISO image, register .gox/.gos/.goapp file types.",
-    "GoOS executable formats: .gox package and .gos script with SDK templates and Dev Kit pack/open support.",
-    "Wi-Fi/Bluetooth/controller battery, volume slider, airplane mode, mobile hotspot settings, screen rotation, printer/USB/HDMI/driver pages.",
-    "Windows app launcher and Android APK/runtime support (ADB/emulator/WSA detection).",
-    "Performance fixes: cached wallpaper, less polling, leaner connectivity refresh."
+    "Quick View in Settings: sound toggle, storage and CloudSoft status, lock, sleep, restart, shut down and quick links to every GoOS tool.",
+    "Device Manager: read-only list of detected Plug and Play hardware with status, plus one-click Windows Device Manager.",
+    "Task Manager: top running processes by memory with PID, usage and End Task.",
+    "GoOS Health: CPU load, RAM, disk usage, GoOS data/games/CloudSoft sizes, uptime and AntiSoft scan status.",
+    "Command Prompt: built-in terminal for Windows commands with working folder navigation, Run, Clear and quick folder jumps.",
+    "AntiSoft anti-virus by GoSo Softwares: scans GoOS data, games, USB root and Downloads for spyware, viruses, keyloggers, EICAR test signatures and suspicious double extensions, with one-click quarantine.",
+    "GoSo Store Community API: developers can submit apps and games from the website (POST /store/submit) and browse approved submissions inside GoOS.",
+    "Updated portable GoOS.exe and GoOS-2.5.2.iso disc image."
   ],
   "minSupportedVersion": "2.0.0"
 }
