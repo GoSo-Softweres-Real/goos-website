@@ -84,6 +84,7 @@ public class PremiumItem
     public string Currency { get; set; } = "usd";
     public string StripeProductId { get; set; } = "";
     public string StripePriceId { get; set; } = "";
+    public string PaymentLink { get; set; } = "";
 }
 
 public static class PremiumStore
@@ -96,7 +97,17 @@ public static class PremiumStore
         new() { Id = "premium-004", Name = "Cloud Saves 1 Year", Desc = "Sync your GoOS library across consoles", Icon = "â˜", Price = 3.99 },
         new() { Id = "premium-005", Name = "GoGaming Mode Plus", Desc = "Extra boost profiles + game boost presets", Icon = "âš¡", Price = 2.99 },
         new() { Id = "premium-006", Name = "Space Arena 3D - Nova Pack", Desc = "New arenas, bosses and co-op mode", Icon = "ðŸŒŒ", Price = 4.99 },
-        new() { Id = "goso-store-aud-399", Name = "GoSo Store Item", Desc = "GoOS / GoSo Store paid app or game (Stripe test product)", Icon = "🛍️", Price = 3.99, Currency = "aud", StripeProductId = "prod_Vqydv9E8QuVFam", StripePriceId = "price_1UpGfvBbIdAMEEunNSjOquM2" },
+        new() { Id = "goso-store-aud-399", Name = "GoSo Store Item", Desc = "GoOS / GoSo Store paid app or game (Stripe test product)", Icon = "🛍️", Price = 3.99, Currency = "aud", StripeProductId = "prod_Vqydv9E8QuVFam", StripePriceId = "price_1UpGfvBbIdAMEEunNSjOquM2", PaymentLink = "https://buy.stripe.com/test_4gM3cu1JX3wA9rycfl8bS01" },
+        new() { Id = "game-neon-drift-2d", Name = "Neon Drift 2D", Desc = "GoSo Store 2D game (Stripe test)", Icon = "🏎️", Price = 2.99, Currency = "aud", StripeProductId = "prod_VqzJmeubVlKDYD", StripePriceId = "price_1UpHKyBbIdAMEEunHeI3WLZI", PaymentLink = "https://buy.stripe.com/test_eVqbJ00FTgjm5bient8bS02" },
+        new() { Id = "game-space-arena-2d", Name = "Space Arena 2D", Desc = "GoSo Store 2D game (Stripe test)", Icon = "🚀", Price = 3.99, Currency = "aud", StripeProductId = "prod_VqzKde2z37xaLI", StripePriceId = "price_1UpHLhBbIdAMEEunkXnTf0Ng", PaymentLink = "https://buy.stripe.com/test_3cI8wOgER6IM1Z63IP8bS03" },
+        new() { Id = "game-puzzle-quest-2d", Name = "Puzzle Quest 2D", Desc = "GoSo Store 2D game (Stripe test)", Icon = "🧩", Price = 1.99, Currency = "aud", StripeProductId = "prod_VqzKzqzfFJqhYf", StripePriceId = "price_1UpHMVBbIdAMEEunqoOE19YL", PaymentLink = "https://buy.stripe.com/test_14AeVccoB1os0V27Z58bS04" },
+        new() { Id = "game-retro-racer-2d", Name = "Retro Racer 2D", Desc = "GoSo Store 2D game (Stripe test)", Icon = "🏁", Price = 2.49, Currency = "aud", StripeProductId = "prod_VqzLc9AAgKAWsU", StripePriceId = "price_1UpHN6BbIdAMEEunpgxaY2vh", PaymentLink = "https://buy.stripe.com/test_5kQbJ0bkx7MQ47e0wD8bS05" },
+        new() { Id = "game-cyber-runner-2d", Name = "Cyber Runner 2D", Desc = "GoSo Store 2D game (Stripe test)", Icon = "🤖", Price = 4.99, Currency = "aud", StripeProductId = "prod_VqzMtT1ArYMMqz", StripePriceId = "price_1UpHNjBbIdAMEEunSK7Bu1uo", PaymentLink = "https://buy.stripe.com/test_3cIbJ0gER8QU0V21AH8bS06" },
+        new() { Id = "app-goso-notes-pro", Name = "GoSo Notes Pro", Desc = "GoSo Store app (Stripe test)", Icon = "📝", Price = 1.99, Currency = "aud", StripeProductId = "prod_VqzMQDTaVQhW5r", StripePriceId = "price_1UpHOMBbIdAMEEunOEBA2czV", PaymentLink = "https://buy.stripe.com/test_eVq9ASfAN0kobzG9398bS07" },
+        new() { Id = "app-goso-paint-pro", Name = "GoSo Paint Pro", Desc = "GoSo Store app (Stripe test)", Icon = "🎨", Price = 2.99, Currency = "aud", StripeProductId = "prod_VqzNOlQ90uk9d2", StripePriceId = "price_1UpHP4BbIdAMEEunjBdVboWx", PaymentLink = "https://buy.stripe.com/test_fZubJ0ewJ4AE0V2gvB8bS08" },
+        new() { Id = "app-goso-music-pro", Name = "GoSo Music Pro", Desc = "GoSo Store app (Stripe test)", Icon = "🎵", Price = 3.99, Currency = "aud", StripeProductId = "prod_VqzO5h7ePjpT7U", StripePriceId = "price_1UpHPvBbIdAMEEungan8SRMK", PaymentLink = "https://buy.stripe.com/test_3cIfZggER6IM1Z6ent8bS09" },
+        new() { Id = "app-goso-video-pro", Name = "GoSo Video Pro", Desc = "GoSo Store app (Stripe test)", Icon = "🎬", Price = 4.99, Currency = "aud", StripeProductId = "prod_VqzPOST6OPZ6Aq", StripePriceId = "price_1UpHQaBbIdAMEEuni263iffa", PaymentLink = "https://buy.stripe.com/test_9B614m88lc365bi0wD8bS0a" },
+        new() { Id = "app-goso-files-pro", Name = "GoSo Files Pro", Desc = "GoSo Store app (Stripe test)", Icon = "📁", Price = 1.49, Currency = "aud", StripeProductId = "prod_VqzP1c1zmGVXrh", StripePriceId = "price_1UpHRBBbIdAMEEunkXFk2IKW", PaymentLink = "https://buy.stripe.com/test_3cIdR8gER0ko5bicfl8bS0b" },
     };
     public static PremiumItem? Find(string id) => Items.FirstOrDefault(x => x.Id == id);
 }

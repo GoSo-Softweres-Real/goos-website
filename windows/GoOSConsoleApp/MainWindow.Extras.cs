@@ -903,7 +903,8 @@ public partial class MainWindow
     {
         try
         {
-            var link = (_extras.StripePaymentLink ?? "").Trim();
+            var link = (it.PaymentLink ?? "").Trim();
+            if (string.IsNullOrWhiteSpace(link)) link = (_extras.StripePaymentLink ?? "").Trim();
             if (!string.IsNullOrWhiteSpace(link))
             {
                 _extras.WalletHistory.Insert(0, new WalletTx { Id = "PL" + DateTime.Now.Ticks, Description = "Stripe Payment Link opened: " + it.Name, Amount = -it.Price, Date = DateTime.Now.ToString("yyyy-MM-dd HH:mm"), Kind = "stripe", Method = "Stripe Payment Link" });
