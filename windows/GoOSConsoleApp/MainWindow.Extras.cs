@@ -19,7 +19,7 @@ namespace GoOSConsoleApp;
 
 public partial class MainWindow
 {
-    public const string AppVersion = "2.6.0";
+    public const string AppVersion = "2.6.3";
 
     private string _extrasFile = "";
     private ExtrasState _extras = new();
@@ -1359,8 +1359,56 @@ public partial class MainWindow
     // ===================== Devices, Drivers & Printers =====================
     private void ShowDevices()
     {
-        SetPage("Devices, Drivers & Printers", "Printers, USB, HDMI / displays, Bluetooth and driver support");
-        ContentPanel.Children.Add(new TextBlock { Text = "GoOS devices - live info from Windows. Use Scan for hardware changes after plugging in new hardware; driver packages can also be placed in the drivers folder next to GoOS.exe.", Foreground = Brush("#67E8F9"), FontSize = 13, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(2, 0, 0, 10) });
+        SetPage("Devices, Drivers & Printers", "Printers, USB, HDMI / displays, Bluetooth, charger, drivers and device detector");
+        ContentPanel.Children.Add(new TextBlock { Text = "GoOS device detector - live info from Windows. Use Scan for hardware changes after plugging in new hardware; driver packages can also be placed in the drivers folder next to GoOS.exe.", Foreground = Brush("#67E8F9"), FontSize = 13, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(2, 0, 0, 10) });
+
+        // Power / charger
+        var powerCard = new Border { Background = Brush("#121A36"), CornerRadius = new CornerRadius(8), Padding = new Thickness(14), Margin = new Thickness(0,0,0,10) };
+        var psp = new StackPanel();
+        psp.Children.Add(new TextBlock { Text = "🔋 Power / Charger / Battery", Foreground = Brush("#EEF2FF"), FontSize = 18, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0,0,0,6) });
+        try {
+            if (GetSystemPowerStatus(out var ps)) {
+                bool onAc = ps.ACLineStatus == 1;
+                bool hasBatt = ps.BatteryFlag != 128 && ps.BatteryFlag != 255;
+                int pct = Math.Clamp((int)ps.BatteryLifePercent,0,100);
+                string status = !hasBatt ? (onAc ? "AC power (no battery detected)" : "Power status unavailable") : (onAc ? (pct < 100 ? "Charging" : "Plugged in / fully charged") : "On battery");
+                psp.Children.Add(new TextBlock { Text = status + (hasBatt ? "  •  " + pct + "%" : "") , Foreground = Brush("#D7E2FF"), FontSize = 14 });
+                psp.Children.Add(new TextBlock { Text = hasBatt ? ("Battery flag: " + ps.BatteryFlag + "  •  AC line: " + (onAc?"Connected":"Not connected")) : "Connect a charger to see charging status on supported devices.", Foreground = Brush("#9AA6D4"), FontSize = 12, Margin = new Thickness(0,4,0,0) });
+            } else psp.Children.Add(new TextBlock { Text = "Power status unavailable.", Foreground = Brush("#FCA5A5") });
+        } catch { psp.Children.Add(new TextBlock { Text = "Power status unavailable.", Foreground = Brush("#FCA5A5") }); }
+        var pRow = new WrapPanel { Margin = new Thickness(0,8,0,0) };
+        pRow.Children.Add(ActionButton("Windows Power Settings", (_,_) => { try { Process.Start(new ProcessStartInfo("ms-settings:powersleep") { UseShellExecute = true }); } catch {} }));
+        pRow.Children.Add(ActionButton("Battery Saver Settings", (_,_) => { try { Process.Start(new ProcessStartInfo("ms-settings:batterysaver") { UseShellExecute = true }); } catch {} }));
+        psp.Children.Add(pRow);
+        powerCard.Child = psp;
+        ContentPanel.Children.Add(powerCard);
+
+        // USB / removable drives
+        var usbDrivesCard = new Border { Background = Brush("#121A36"), CornerRadius = new CornerRadius(8), Padding = new Thickness(14), Margin = new Thickness(0,0,0,10) };
+        var usp = new StackPanel();
+        usp.Children.Add(new TextBlock { Text = "💾 USB / Removable Drives", Foreground = Brush("#EEF2FF"), FontSize = 18, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0,0,0,6) });
+        try {
+            var drives = DriveInfo.GetDrives().Where(d => d.DriveType == DriveType.Removable || d.DriveType == DriveType.Fixed).ToList();
+            foreach (var d in drives.Take(20)) {
+                string label = d.Name;
+                string details = d.DriveType.ToString();
+                try { if (d.IsReady) { label = (string.IsNullOrWhiteSpace(d.VolumeLabel) ? "Drive" : d.VolumeLabel) + " (" + d.Name.TrimEnd('\\') + ")"; details = d.DriveType + " • " + d.DriveFormat + " • " + FmtBytes(d.AvailableFreeSpace) + " free / " + FmtBytes(d.TotalSize); } } catch { }
+                var row = new DockPanel { Margin = new Thickness(0,0,0,6) };
+                var open = new Button { Content = "Open", Margin = new Thickness(8,0,0,0) };
+                var dn = d.Name;
+                open.Click += (_,_) => { try { Process.Start(new ProcessStartInfo("explorer.exe", dn) { UseShellExecute = true }); } catch {} };
+                DockPanel.SetDock(open, Dock.Right);
+                row.Children.Add(open);
+                row.Children.Add(new TextBlock { Text = "• " + label + " — " + details, Foreground = Brush("#D7E2FF"), TextWrapping = TextWrapping.Wrap });
+                usp.Children.Add(row);
+            }
+        } catch (Exception err) { usp.Children.Add(new TextBlock { Text = "USB scan failed: " + err.Message, Foreground = Brush("#FCA5A5") }); }
+        var uRow = new WrapPanel { Margin = new Thickness(0,8,0,0) };
+        uRow.Children.Add(ActionButton("Open This PC", (_,_) => { try { Process.Start(new ProcessStartInfo("explorer.exe", "shell:MyComputerFolder") { UseShellExecute = true }); } catch {} }));
+        uRow.Children.Add(ActionButton("Safely Remove Hardware", (_,_) => { try { Process.Start(new ProcessStartInfo("rundll32.exe", "shell32.dll,Control_RunDLL hotplug.dll") { UseShellExecute = true }); } catch {} }));
+        usp.Children.Add(uRow);
+        usbDrivesCard.Child = usp;
+        ContentPanel.Children.Add(usbDrivesCard);
 
         if (_devicesLoading == 0)
         {
@@ -1727,6 +1775,13 @@ public partial class MainWindow
         new("phonelink","Phone Link","📱","#CC0EA5E9", () => ShowPhoneLink()),
         new("remote","Connect to Desktop","🖥","#CC0284C7", () => ShowRemoteDesktop()),
         new("roblox","Roblox","🎮","#CCDC2626", () => OpenRobloxApp()),
+        new("music","Music","🎵","#CC22C55E", ShowMusic),
+        new("gamebar","Game Bar","🎯","#CC7C3AED", ToggleGameBar),
+        new("pen","Pen","✏","#CC38BDF8", TogglePen),
+        new("switchos","Switch OS","💿","#CC2563EB", ShowSwitchOs),
+        new("gaminggo","GamingGo","🕹","#CCF59E0B", ShowGamingGo),
+        new("family","Family","👨‍👩‍👧","#CC34D399", ShowFamilySettings),
+        new("accounts","Switch Accounts","👤","#CC6366F1", ShowAccounts),
         new("quickview","Quick View","⚡","#CC0284C7", () => ShowQuickView()),
         new("antisof","AntiSoft","🛡","#CC0EA5E9", () => ShowAntiSoft()),
         new("cmd","Command Prompt","⌨","#CC334155", () => ShowCommandPrompt()),

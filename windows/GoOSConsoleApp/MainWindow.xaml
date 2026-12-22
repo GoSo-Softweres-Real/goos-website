@@ -617,6 +617,12 @@
             <Button Style="{StaticResource TaskbarButton}" Click="ShowGamingMode_Click" ToolTip="GoGaming Mode - fullscreen games dashboard (B / Esc to exit)">
               <TextBlock Text="🚀" FontFamily="Segoe UI Emoji" FontSize="15" Foreground="#0F172A"/>
             </Button>
+            <Button Style="{StaticResource TaskbarButton}" Click="GameBarToggle_Click" ToolTip="Game Bar - quick gaming controls, performance, capture, music">
+              <TextBlock Text="🎯" FontFamily="Segoe UI Emoji" FontSize="15" Foreground="#0F172A"/>
+            </Button>
+            <Button Style="{StaticResource TaskbarButton}" Click="PenToggle_Click" ToolTip="Pen - draw on screen">
+              <TextBlock Text="✏" FontFamily="Segoe UI Emoji" FontSize="15" Foreground="#0F172A"/>
+            </Button>
             <Button Style="{StaticResource TaskbarButton}" Click="GoToDesktop_Click" ToolTip="Go to Desktop - minimize GoOS to the Windows desktop">
               <TextBlock Text="🖥" FontFamily="Segoe UI Emoji" FontSize="15" Foreground="#0F172A"/>
             </Button>
@@ -810,6 +816,64 @@
       </StackPanel>
     </Grid>
 
+
+    <!-- ============ Game Bar ============ -->
+    <Border x:Name="GameBarOverlay" Visibility="Collapsed" Panel.ZIndex="88" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,18,0,0"
+            Background="#EE0B1228" BorderBrush="#7C3AED" BorderThickness="2" CornerRadius="14" Padding="14" Width="920">
+      <StackPanel>
+        <DockPanel Margin="0,0,0,10">
+          <TextBlock Text="🎯 GoOS Game Bar" Foreground="#FFFFFF" FontSize="22" FontWeight="Bold" DockPanel.Dock="Left"/>
+          <Button Content="Close" DockPanel.Dock="Right" Click="GameBarClose_Click"/>
+          <TextBlock x:Name="GameBarClockText" Foreground="#A5B4FC" FontSize="16" HorizontalAlignment="Right" Margin="0,4,12,0"/>
+        </DockPanel>
+        <WrapPanel>
+          <Button Content="🚀 Open Gaming Mode" Click="GameBarGamingMode_Click" Margin="0,0,8,8" Background="#7C3AED" Foreground="White"/>
+          <Button Content="🎵 Music" Click="GameBarMusic_Click" Margin="0,0,8,8"/>
+          <Button Content="📊 Task Manager" Click="GameBarTaskMgr_Click" Margin="0,0,8,8"/>
+          <Button Content="📸 Screenshot" Click="GameBarScreenshot_Click" Margin="0,0,8,8"/>
+          <Button Content="✏ Pen" Click="PenToggle_Click" Margin="0,0,8,8"/>
+          <Button Content="⌨ Keyboard" Click="OskToggle_Click" Margin="0,0,8,8"/>
+          <Button Content="🔊 Volume" Click="OpenVolumePopup_Click" Margin="0,0,8,8"/>
+        </WrapPanel>
+        <Border Background="#121A36" CornerRadius="8" Padding="10" Margin="0,6,0,0">
+          <StackPanel>
+            <TextBlock x:Name="GameBarPerfText" Text="Performance: --" Foreground="#D7E2FF" FontSize="13"/>
+            <TextBlock x:Name="GameBarPowerText" Text="Power: --" Foreground="#D7E2FF" FontSize="13" Margin="0,4,0,0"/>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </Border>
+
+    <!-- ============ Pen / Ink overlay ============ -->
+    <Grid x:Name="PenOverlay" Visibility="Collapsed" Panel.ZIndex="87">
+      <Border Background="#22000000"/>
+      <Border Background="#EE0B1228" BorderBrush="#38BDF8" BorderThickness="2" CornerRadius="12" Margin="40" Padding="10">
+        <Grid>
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+          </Grid.RowDefinitions>
+          <DockPanel Grid.Row="0" Margin="0,0,0,8">
+            <TextBlock Text="✏ GoOS Pen" Foreground="#FFFFFF" FontSize="20" FontWeight="Bold" DockPanel.Dock="Left" VerticalAlignment="Center"/>
+            <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+              <Button Content="Pen" Tag="ink" Click="PenMode_Click" Margin="0,0,6,0"/>
+              <Button Content="Highlighter" Tag="highlighter" Click="PenMode_Click" Margin="0,0,6,0"/>
+              <Button Content="Eraser" Tag="erase" Click="PenMode_Click" Margin="0,0,6,0"/>
+              <Button Content="Select" Tag="select" Click="PenMode_Click" Margin="0,0,6,0"/>
+              <Button Content="Clear" Click="PenClear_Click" Margin="0,0,6,0"/>
+              <Button Content="Close" Click="PenClose_Click"/>
+            </StackPanel>
+          </DockPanel>
+          <Border Grid.Row="1" Background="#11FFFFFF" BorderBrush="#334175" BorderThickness="1" CornerRadius="8">
+            <InkCanvas x:Name="PenCanvas" Background="#01FFFFFF" EditingMode="Ink">
+              <InkCanvas.DefaultDrawingAttributes>
+                <DrawingAttributes Color="#38BDF8" Height="3" Width="3" FitToCurve="True" IgnorePressure="False"/>
+              </InkCanvas.DefaultDrawingAttributes>
+            </InkCanvas>
+          </Border>
+        </Grid>
+      </Border>
+    </Grid>
     <!-- ============ Boot splash (GoOS logo + startup sound + progress) ============ -->
     <Grid x:Name="BootOverlay" Panel.ZIndex="200" MouseLeftButtonDown="BootOverlay_Click">
       <Grid.Background>

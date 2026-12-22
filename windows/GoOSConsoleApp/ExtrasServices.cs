@@ -77,6 +77,11 @@ public class ExtrasState
     public string StripePaymentLink { get; set; } = "https://buy.stripe.com/test_4gM3cu1JX3wA9rycfl8bS01";
     public string WallpaperName { get; set; } = "GoOS Wave";
     public List<DesktopFolder> DesktopFolders { get; set; } = new(); // Stripe Payment Link (simple no-backend option)
+    public string CursorStyle { get; set; } = "GoOS";
+    public string GamingGoPlan { get; set; } = "Free";
+    public List<string> FamilyMembers { get; set; } = new();
+    public bool FamilyKidSafe { get; set; }
+    public bool FamilyRequirePinForPurchases { get; set; }
 }
 
 public class PremiumItem
@@ -800,7 +805,7 @@ public static class IsoBuilder
         public bool IsRoot => Parent == null;
     }
 
-    public static string Build(string outPath, string exeDir, string? workspaceRoot, string volumeLabel = "GOOS_2_5")
+    public static string Build(string outPath, string exeDir, string? workspaceRoot, string volumeLabel = "GOOS_2_6_3")
     {
         var root = new Node { IsDir = true, IsoName = "" };
         var date = DateTime.Now;
@@ -843,7 +848,8 @@ public static class IsoBuilder
             "ISO mode:\r\n" +
             "  - The setup wizard / guide screens are skipped automatically so you land straight on the dashboard.\r\n" +
             "  - Data is stored next to GoOS.exe; on a read-only disc GoOS uses %LOCALAPPDATA%\\GoOS\\data instead.\r\n" +
-            "  - Drivers helper: open GoOS -> Devices, Drivers & Printers (also see the drivers folder).\r\n\r\n" +
+            "  - Drivers helper: open GoOS -> Devices, Drivers & Printers (also see the drivers folder).\r\n" +
+            "  - Switch OS menu: open Switch-OS.html for Windows 11 / Linux / GoOS options.\r\n\r\n" +
             "GoSo Softwares - Just Play. Play Anywhere.\r\n"));
         AddFile(root, "data/README.txt", Encoding.UTF8.GetBytes("GoOS data folder. On a writable drive GoOS stores library.json, settings.json, accounts, wallet and chats here.\r\n"));
         AddFile(root, "drivers/README-Drivers.txt", Encoding.UTF8.GetBytes(
@@ -852,6 +858,17 @@ public static class IsoBuilder
             "- 'Scan for hardware changes' runs pnputil /scan-devices.\r\n" +
             "- 'Optional updates' opens Windows Update optional driver updates.\r\n" +
             "- Place vendor driver packages (.inf) in this folder for offline installs (right-click .inf -> Install).\r\n"));
+        AddFile(root, "Switch-OS.html", Encoding.UTF8.GetBytes(@"<!doctype html><html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>GoOS Switch OS</title>
+<style>body{font-family:Segoe UI,system-ui,sans-serif;background:linear-gradient(135deg,#0b1030,#2563eb,#7c3aed);color:#eef2ff;margin:0;padding:32px} .card{background:rgba(10,16,40,.82);border:1px solid rgba(255,255,255,.2);border-radius:16px;padding:24px;max-width:980px;margin:0 auto 18px} h1{margin:0 0 8px;font-size:40px} h2{margin:0 0 8px} p,li{color:#dbe4ff;line-height:1.6} a.btn{display:inline-block;background:#2563eb;color:#fff;padding:12px 18px;border-radius:10px;text-decoration:none;margin:6px 8px 0 0;font-weight:600} .g{background:#16a34a}.p{background:#7c3aed}.muted{font-size:13px;color:#bfd0ff}</style></head><body>
+<div class='card'><h1>GoOS Switch OS</h1><p>Choose how you want to run GoOS. This ISO is a portable GoOS package for Windows PCs, with folders ready for Windows 11 and Linux setup media.</p>
+<a class='btn' href='./GoOS.exe'>Launch GoOS on Windows</a>
+<a class='btn g' href='./os-linux/'>Open Linux folder</a>
+<a class='btn p' href='./os-windows/'>Open Windows 11 folder</a></div>
+<div class='card'><h2>Windows 11</h2><p>Run <b>GoOS.exe</b> directly on Windows 10/11. For a Windows 11 install/repair, place your official Windows 11 media in <code>os-windows/</code> and boot it from your PC firmware/boot menu.</p></div>
+<div class='card'><h2>Linux / GoOS Linux</h2><p>Place a Linux ISO (Ubuntu, Fedora, Arch, or GoOS Linux build) in <code>os-linux/</code>. To boot Linux, use your PC's boot menu/UEFI and select the Linux installer media. GoOS Linux source/profile is included in the GoOS project repository.</p></div>
+<div class='card'><h2>GoOS Console (Portable)</h2><p>No install required. Copy this ISO contents to a USB drive and run GoOS.exe. Your data can be stored next to GoOS.exe when the drive is writable.</p><p class='muted'>Real OS switching/dual-boot happens at PC boot/firmware level. GoOS provides the launcher/menu and setup files.</p></div></body></html>"));
+        AddFile(root, "os-linux/README.txt", Encoding.UTF8.GetBytes("Place Linux / GoOS Linux boot media here.\r\n\r\nSuggested:\r\n- GoOS-Linux.iso (from the GoOS os/ build)\r\n- Ubuntu/Fedora/Arch ISO\r\n\r\nBoot from your PC firmware boot menu to install or run Linux.\r\n"));
+        AddFile(root, "os-windows/README.txt", Encoding.UTF8.GetBytes("Place Windows 11 setup media here.\r\n\r\nSuggested:\r\n- Official Windows 11 ISO / installer files\r\n\r\nUse Windows settings or boot the media from your PC firmware boot menu.\r\n"));
 
         // ISO names
         AssignIsoNames(root);

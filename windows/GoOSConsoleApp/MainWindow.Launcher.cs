@@ -40,10 +40,7 @@ public partial class MainWindow
     {
         try
         {
-            // The whole UI lives on a fixed 1600x900 design surface inside a Viewbox that scales to fit any screen.
-            double w = 1600;
-            PageGlass.Width = _currentPage == "Home" ? 980 : 1240;
-            Taskbar.Width = 820;
+            ApplyOrientationLayout();
         }
         catch { }
     }
@@ -63,6 +60,12 @@ public partial class MainWindow
         if (n.Contains("game")) return "🎮";
         if (n.Contains("library")) return "📚";
         if (n.Contains("music")) return "🎵";
+        if (n.Contains("game bar")) return "🎯";
+        if (n.Contains("pen")) return "✏";
+        if (n.Contains("switch os")) return "💿";
+        if (n.Contains("gaminggo") || n.Contains("subscription")) return "🕹";
+        if (n.Contains("family")) return "👨‍👩‍👧";
+        if (n.Contains("switch account")) return "👤";
         if (n.Contains("profile") || n.Contains("sign in") || n.Contains("account")) return "👤";
         if (n.Contains("update")) return "🔄";
         if (n.Contains("data")) return "🗄";
@@ -209,6 +212,12 @@ public partial class MainWindow
         var pinned = new (string Name, string Icon, Action Act)[]
         {
             ("GoSo Store", "🛍", () => ShowGoSoStore(true)),
+            ("GamingGo", "🕹", ShowGamingGo),
+            ("Game Bar", "🎯", ToggleGameBar),
+            ("Music", "🎵", ShowMusic),
+            ("Switch OS", "💿", ShowSwitchOs),
+            ("Family", "👨‍👩‍👧", ShowFamilySettings),
+            ("Accounts", "👤", ShowAccounts),
             ("YouTube", "📺", OpenYouTubeApp),
             ("Chrome", "🌐", OpenChromeApp),
             ("Phone Link", "📱", ShowPhoneLink),

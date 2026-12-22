@@ -99,6 +99,9 @@ public partial class MainWindow : Window
         ApplyWallpaper();
         RenderDesktopIcons();
         ShowDesktop();
+        ApplyOrientationLayout();
+        InitOrientationWatch();
+        ApplyCursorStyle();
         try { var launchArgs = Environment.GetCommandLineArgs(); if (launchArgs.Length > 1 && File.Exists(launchArgs[1])) _launchFile = launchArgs[1]; } catch { }
         // Boot screen always appears first; setup wizard / startup runs after boot completes.
         RunBootSplash();
@@ -143,6 +146,7 @@ public partial class MainWindow : Window
     private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
     {
         if (e.Key == Key.F2) { ToggleOsk(); e.Handled = true; return; }
+        if (e.Key == Key.G && (Keyboard.Modifiers & ModifierKeys.Control) == ModifierKeys.Control) { ToggleGameBar(); e.Handled = true; return; }
         if (Keyboard.FocusedElement is TextBox) return;
         if (GuideOverlay.Visibility == Visibility.Visible) return;
         FocusNavigationDirection? dir = e.Key switch
@@ -737,11 +741,33 @@ public partial class MainWindow : Window
 
     private void ShowMusic()
     {
-        SetPage("Music", "Music and audio");
-        var grid = TileGrid();
-        grid.Children.Add(Tile("Voice Chat", _voice.IsRunning ? "ON - open voice chat" : "LAN voice chat - open", "#5566F0", ShowVoiceChat, icon: "🎙"));
-        grid.Children.Add(Tile("Music Library", "No tracks installed", "#1A2448", () => MessageBox.Show("No music installed yet. Add MP3 files to the USB and play them from desktop.", "GoOS Music"), icon: "🎵"));
-        ContentPanel.Children.Add(grid);
+        SetPage("Music", "Music and audio player");
+        var card = new Border { Background = Brush("#121A36"), CornerRadius = new CornerRadius(10), Padding = new Thickness(18), MaxWidth = 980, HorizontalAlignment = HorizontalAlignment.Left };
+        var sp = new StackPanel();
+        sp.Children.Add(new TextBlock { Text = "GoOS Music", Foreground = Brush("#FFFFFF"), FontSize = 26, FontWeight = FontWeights.Bold });
+        sp.Children.Add(new TextBlock { Text = _musicStatus, Foreground = Brush("#67E8F9"), FontSize = 14, Margin = new Thickness(0,6,0,10), TextWrapping = TextWrapping.Wrap });
+        var now = (_musicIndex >= 0 && _musicIndex < _musicFiles.Count) ? System.IO.Path.GetFileName(_musicFiles[_musicIndex]) : "(none)";
+        sp.Children.Add(new TextBlock { Text = "Now: " + now, Foreground = Brush("#EEF2FF"), FontSize = 16, Margin = new Thickness(0,0,0,10) });
+        var row = new WrapPanel();
+        row.Children.Add(ActionButton("Add Music Files", (_,_) => MusicAddFolder(), "#2563EB"));
+        row.Children.Add(ActionButton(_musicPlaying ? "Pause" : "Play", (_,_) => MusicPlayPause(), "#16A34A"));
+        row.Children.Add(ActionButton("Previous", (_,_) => MusicPrev()));
+        row.Children.Add(ActionButton("Next", (_,_) => MusicNext()));
+        row.Children.Add(ActionButton("Stop", (_,_) => MusicStop(), "#DC2626"));
+        row.Children.Add(ActionButton("Voice Chat", (_,_) => ShowVoiceChat(), "#7C3AED"));
+        sp.Children.Add(row);
+        sp.Children.Add(new TextBlock { Text = "Playlist", Foreground = Brush("#EEF2FF"), FontSize = 18, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0,16,0,8) });
+        if (_musicFiles.Count == 0) sp.Children.Add(new TextBlock { Text = "No music files added yet. Click Add Music Files (MP3/WAV/WMA/M4A/AAC/FLAC).", Foreground = Brush("#B4C0F0"), TextWrapping = TextWrapping.Wrap });
+        for (int i = 0; i < _musicFiles.Count; i++)
+        {
+            int idx = i;
+            var name = System.IO.Path.GetFileName(_musicFiles[i]);
+            var b = new Button { Content = (idx==_musicIndex?"▶ ":"") + name, HorizontalContentAlignment = HorizontalAlignment.Left, Margin = new Thickness(0,0,0,4), Padding = new Thickness(10,8,10,8) };
+            b.Click += (_,_) => { _musicIndex = idx; _musicPlayer.Open(new Uri(_musicFiles[_musicIndex])); _musicPlayer.Play(); _musicPlaying = true; _musicStatus = "Playing: " + System.IO.Path.GetFileName(_musicFiles[_musicIndex]); ShowMusic(); };
+            sp.Children.Add(b);
+        }
+        card.Child = sp;
+        ContentPanel.Children.Add(card);
     }
 
     // ================= Search =================
@@ -787,7 +813,13 @@ public partial class MainWindow : Window
         ("Library", "All games and apps", ShowLibrary),
         ("Store", "Free games to install", ShowStore),
         ("Apps", "GoOS apps", ShowApps),
-        ("Music", "Music and audio", ShowMusic),
+        ("Music", "Music and audio player", ShowMusic),
+        ("Game Bar", "Gaming overlay, capture, performance", ToggleGameBar),
+        ("Pen", "Draw on screen with pen/touch", TogglePen),
+        ("Switch OS", "Windows 11 / Linux / GoOS boot options", ShowSwitchOs),
+        ("GamingGo Subscription", "Core, Plus, Ultimate, Family plans", ShowGamingGo),
+        ("Family Settings", "Family members and controls", ShowFamilySettings),
+        ("Switch Accounts", "Switch GoSo accounts", ShowAccounts),
         ("Settings", "Console settings", ShowSettings),
         ("Tracker / Map", "Console location and status", () => Tracker_Click(this, new RoutedEventArgs())),
         ("Chat", "Text chat", ShowChat),
@@ -967,6 +999,25 @@ public partial class MainWindow : Window
             });
         }
 
+        // mode row
+        AddRow(
+            OskKey("ABC", () => { _oskMode = "abc"; BuildOsk(); }, 72, _oskMode=="abc"?"#2563EB":null),
+            OskKey("😀 Emoji", () => { _oskMode = "emoji"; BuildOsk(); }, 110, _oskMode=="emoji"?"#2563EB":null),
+            OskKey("🎞 GIFs", () => { _oskMode = "gif"; BuildOsk(); }, 100, _oskMode=="gif"?"#2563EB":null),
+            OskKey("✏ Pen", () => { TogglePen(); }, 84, "#0EA5E9"),
+            OskKey("🎯 Game Bar", () => { ToggleGameBar(); }, 110, "#7C3AED"));
+
+        if (_oskMode == "emoji")
+        {
+            BuildOskEmoji();
+            return;
+        }
+        if (_oskMode == "gif")
+        {
+            BuildOskGif();
+            return;
+        }
+
         AddRow(
             Letter("1"), Letter("2"), Letter("3"), Letter("4"), Letter("5"), Letter("6"), Letter("7"), Letter("8"), Letter("9"), Letter("0"),
             Letter("-"), Letter("="),
@@ -993,8 +1044,72 @@ public partial class MainWindow : Window
             OskKey("Cut", OskCut, 72),
             OskKey("Select All", OskSelectAll, 96),
             OskKey("Space", () => OskInsert(" "), 320),
+            OskKey("😀", () => { _oskMode="emoji"; BuildOsk(); }, 70, "#7C3AED"),
             OskKey("Clear", OskClear, 84),
             OskKey("Close", ToggleOsk, 84, "#334175"));
+    }
+
+    private void BuildOskEmoji()
+    {
+        var wrap = new WrapPanel { HorizontalAlignment = HorizontalAlignment.Center, MaxWidth = 1200 };
+        var emojis = "😀 😁 😂 🤣 😊 😍 😘 😎 🤩 😭 😡 👍 👎 👏 🙏 🔥 💯 🎮 🎯 🚀 💿 📱 💻 🖥️ 🎵 🎶 ❤️ 💙 💜 💚 🧡 🖤 🤍 💔 ⭐ ✨ ⚡ ☀️ 🌙 ☁️ 🎉 🎁 🏆 🕹️ 👾 🤖 🐱 🐶 🍕 🍔 🍟 🌮 🍎 ⚽ 🏀 🏈 🎲 🧩 📷 📸 🎬 ✅ ❌ ❓ ❗".Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        foreach (var em in emojis)
+        {
+            var e = em;
+            var b = new Button { Content = e, Width = 52, Height = 48, Margin = new Thickness(2), FontSize = 24, Background = Brush("#161F42") };
+            b.Click += (_, _) => OskInsert(e);
+            wrap.Children.Add(b);
+        }
+        OskPanel.Children.Add(wrap);
+        var row = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0,8,0,0) };
+        row.Children.Add(OskKey("Backspace", OskBackspace, 116, "#7A1F1F"));
+        row.Children.Add(OskKey("Space", () => OskInsert(" "), 220));
+        row.Children.Add(OskKey("ABC", () => { _oskMode="abc"; BuildOsk(); }, 90, "#2563EB"));
+        row.Children.Add(OskKey("Close", ToggleOsk, 90, "#334175"));
+        OskPanel.Children.Add(row);
+    }
+
+    private void BuildOskGif()
+    {
+        var info = new TextBlock { Text = "GIFs: pick a quick reaction or search online. Selecting a GIF opens it in GoOS browser/frame.", Foreground = Brush("#D7E2FF"), Margin = new Thickness(0,0,0,8), HorizontalAlignment = HorizontalAlignment.Center };
+        OskPanel.Children.Add(info);
+        var searchRow = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0,0,0,8) };
+        var box = new TextBox { Width = 420, Height = 36, FontSize = 14, Background = Brush("#0E1630"), Foreground = Brush("#EEF2FF"), BorderBrush = Brush("#334175"), Padding = new Thickness(8,4,8,4) };
+        WireTextBox(box);
+        var searchBtn = new Button { Content = "Search GIFs", Width = 120, Height = 36, Margin = new Thickness(8,0,0,0), Background = Brush("#2563EB"), Foreground = Brushes.White };
+        searchBtn.Click += (_,_) => { var q = Uri.EscapeDataString((box.Text??"").Trim()); if(q.Length==0) return; if(_oskOpen) ToggleOsk(); ShowFrame("https://giphy.com/search/"+q, "GIFs: "+box.Text); };
+        searchRow.Children.Add(box); searchRow.Children.Add(searchBtn);
+        OskPanel.Children.Add(searchRow);
+
+        var wrap = new WrapPanel { HorizontalAlignment = HorizontalAlignment.Center, MaxWidth = 1200 };
+        var gifs = new (string Name, string Url)[]
+        {
+            ("👍 Thumbs Up","https://media.giphy.com/media/111ebonMs90YLu/giphy.gif"),
+            ("😂 Laugh","https://media.giphy.com/media/10JhviFuU2gWD6/giphy.gif"),
+            ("🎉 Celebrate","https://media.giphy.com/media/g9582DNuQppxC/giphy.gif"),
+            ("🔥 Fire","https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif"),
+            ("😮 Wow","https://media.giphy.com/media/3o7TKSjRrfIPjeiVyM/giphy.gif"),
+            ("👏 Clap","https://media.giphy.com/media/l0MYt5jPR6QX5pnqM/giphy.gif"),
+            ("🎮 Gaming","https://media.giphy.com/media/3oEjI6SIIHBdRxXI40/giphy.gif"),
+            ("❤️ Love","https://media.giphy.com/media/l4pTfx2qLszoacZRS/giphy.gif"),
+        };
+        foreach (var g in gifs)
+        {
+            var gif = g;
+            var b = new Button { Width = 180, Height = 84, Margin = new Thickness(4), Background = Brush("#161F42") };
+            var sp = new StackPanel();
+            sp.Children.Add(new TextBlock { Text = gif.Name, Foreground = Brush("#EEF2FF"), FontSize = 14, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0,8,0,4) });
+            sp.Children.Add(new TextBlock { Text = "Open GIF", Foreground = Brush("#67E8F9"), FontSize = 12, HorizontalAlignment = HorizontalAlignment.Center });
+            b.Content = sp;
+            b.Click += (_,_) => { if(_oskOpen) ToggleOsk(); ShowFrame(gif.Url, "GIF: " + gif.Name); };
+            wrap.Children.Add(b);
+        }
+        OskPanel.Children.Add(wrap);
+        var row = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0,8,0,0) };
+        row.Children.Add(OskKey("ABC", () => { _oskMode="abc"; BuildOsk(); }, 90, "#2563EB"));
+        row.Children.Add(OskKey("Emoji", () => { _oskMode="emoji"; BuildOsk(); }, 90));
+        row.Children.Add(OskKey("Close", ToggleOsk, 90, "#334175"));
+        OskPanel.Children.Add(row);
     }
 
     private void OskInsert(string text)
@@ -1365,8 +1480,37 @@ public partial class MainWindow : Window
         featRow.Children.Add(ActionButton("⌨ Command Prompt", (_, _) => ShowCommandPrompt(), "#334155"));
         featRow.Children.Add(ActionButton("🛡 AntiSoft", (_, _) => ShowAntiSoft(), "#0EA5E9"));
         featRow.Children.Add(ActionButton("🌐 GoSo Store Community", (_, _) => ShowGoSoStoreCommunity(), "#7C3AED"));
+        featRow.Children.Add(ActionButton("🎯 Game Bar", (_, _) => ToggleGameBar(), "#7C3AED"));
+        featRow.Children.Add(ActionButton("✏ Pen / Draw", (_, _) => TogglePen(), "#38BDF8"));
+        featRow.Children.Add(ActionButton("💿 Switch OS", (_, _) => ShowSwitchOs(), "#2563EB"));
+        featRow.Children.Add(ActionButton("🕹 GamingGo Subscription", (_, _) => ShowGamingGo(), "#F59E0B"));
+        featRow.Children.Add(ActionButton("👨‍👩‍👧 Family Settings", (_, _) => ShowFamilySettings(), "#34D399"));
+        featRow.Children.Add(ActionButton("👤 Switch Accounts", (_, _) => ShowAccounts(), "#6366F1"));
+        featRow.Children.Add(ActionButton("🎵 Music Player", (_, _) => ShowMusic(), "#22C55E"));
         featRow.Children.Add(ActionButton("🔊 Test Notification + Sound", (_, _) => Notify("GoOS notifications", "Notifications, toasts and sound effects are working.", "🔔", GoSound.Notify), "#5566F0"));
         sp.Children.Add(featRow);
+
+        sp.Children.Add(new TextBlock { Text = "Screen, Rotation & Cursor", Foreground = Brush("#EEF2FF"), FontSize = 18, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 10, 0, 8) });
+        var screenRow = new WrapPanel { Margin = new Thickness(0,0,0,8) };
+        screenRow.Children.Add(ActionButton(_extras.AutoRotate ? "Auto-rotate: ON" : "Auto-rotate: OFF", (_,_) => { _extras.AutoRotate = !_extras.AutoRotate; SaveExtras(); ApplyOrientationLayout(); ShowSettings(); }, _extras.AutoRotate ? "#16A34A" : "#5566F0"));
+        screenRow.Children.Add(ActionButton("Rotate 90°", (_,_) => { _extras.Rotation = (_extras.Rotation + 90) % 360; SaveExtras(); ApplyOrientationLayout(); Notify("Screen","Rotation set to "+_extras.Rotation+"°","🔄"); ShowSettings(); }, "#5566F0"));
+        screenRow.Children.Add(ActionButton("Fit Screen Now", (_,_) => { ApplyOrientationLayout(); Notify("Screen","Layout refit for current screen.","🖥"); }, "#0EA5E9"));
+        sp.Children.Add(screenRow);
+        sp.Children.Add(new TextBlock { Text = "Mouse cursor style", Foreground = Brush("#B4C0F0"), Margin = new Thickness(0,0,0,6) });
+        var curRow = new WrapPanel { Margin = new Thickness(0,0,0,8) };
+        foreach (var c in new[] { "GoOS", "Windows", "Crosshair", "Hand", "Pen", "Gaming" })
+        {
+            var name = c;
+            curRow.Children.Add(ActionButton(name, (_,_) => { ApplyCursorStyle(name); ShowSettings(); Notify("Cursor", name+" cursor selected.","🖱"); }, _cursorStyle==name?"#2563EB":"#5566F0"));
+        }
+        sp.Children.Add(curRow);
+
+        sp.Children.Add(new TextBlock { Text = "Power & USB", Foreground = Brush("#EEF2FF"), FontSize = 18, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 10, 0, 8) });
+        var powerRow = new WrapPanel { Margin = new Thickness(0,0,0,8) };
+        powerRow.Children.Add(ActionButton("Device & Power Status", (_,_) => ShowDevices(), "#0EA5E9"));
+        powerRow.Children.Add(ActionButton("Open USB/Drives", (_,_) => { try { Process.Start(new ProcessStartInfo("explorer.exe", "shell:MyComputerFolder") { UseShellExecute = true }); } catch {} }, "#5566F0"));
+        powerRow.Children.Add(ActionButton("Windows Power Settings", (_,_) => { try { Process.Start(new ProcessStartInfo("ms-settings:powersleep") { UseShellExecute = true }); } catch {} }, "#5566F0"));
+        sp.Children.Add(powerRow);
 
         sp.Children.Add(new TextBlock { Text = "Auto-Open on Login", Foreground = Brush("#EEF2FF"), FontSize = 18, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 6) });
         sp.Children.Add(new TextBlock { Text = "Status: " + (IsAutoStartEnabled() ? "ON - GoOS Watcher starts at Windows login" : "OFF"), Foreground = Brush("#67E8F9"), Margin = new Thickness(0, 0, 0, 8) });
