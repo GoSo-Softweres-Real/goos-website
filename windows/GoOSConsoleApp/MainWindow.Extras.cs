@@ -19,7 +19,7 @@ namespace GoOSConsoleApp;
 
 public partial class MainWindow
 {
-    public const string AppVersion = "2.6.3";
+    public const string AppVersion = "2.6.4";
 
     private string _extrasFile = "";
     private ExtrasState _extras = new();
@@ -151,7 +151,7 @@ public partial class MainWindow
     {
         try
         {
-            BootVersionText.Text = "GoOS " + AppVersion + "  -  GoSo Softwares";
+            BootVersionText.Text = "GoOS 1™ " + AppVersion + "  -  GoSo Softwere's Copyright";
             BootStatusText.Text = "Starting GoOS " + AppVersion + "...";
             BootOverlay.Opacity = 1;
             BootOverlay.Visibility = Visibility.Visible;
@@ -1208,7 +1208,7 @@ public partial class MainWindow
             t.InvokeMember("TargetPath", BindingFlags.SetProperty, null, lnk, new object[] { target });
             t.InvokeMember("Arguments", BindingFlags.SetProperty, null, lnk, new object[] { args ?? "" });
             t.InvokeMember("WorkingDirectory", BindingFlags.SetProperty, null, lnk, new object[] { Path.GetDirectoryName(target) ?? _root });
-            t.InvokeMember("Description", BindingFlags.SetProperty, null, lnk, new object[] { description ?? "GoOS Gaming Console" });
+            t.InvokeMember("Description", BindingFlags.SetProperty, null, lnk, new object[] { description ?? "GoOS 1™" });
             t.InvokeMember("IconLocation", BindingFlags.SetProperty, null, lnk, new object[] { target + ",0" });
             t.InvokeMember("Save", BindingFlags.InvokeMethod, null, lnk, null);
         }
@@ -1229,8 +1229,8 @@ public partial class MainWindow
             var exe = Path.Combine(dir, "GoOS.exe");
             var desktop = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
             var startMenu = Environment.GetFolderPath(Environment.SpecialFolder.Programs);
-            CreateShortcut(Path.Combine(desktop, "GoOS.lnk"), exe, "", "GoOS Gaming Console");
-            CreateShortcut(Path.Combine(startMenu, "GoOS.lnk"), exe, "", "GoOS Gaming Console");
+            CreateShortcut(Path.Combine(desktop, "GoOS.lnk"), exe, "", "GoOS 1™");
+            CreateShortcut(Path.Combine(startMenu, "GoOS.lnk"), exe, "", "GoOS 1™");
             try
             {
                 using var key = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run", true);
@@ -1572,7 +1572,7 @@ public partial class MainWindow
         row.Children.Add(ActionButton("ðŸ”„ Detect again", (_, _) => { _androidInfo = null; _androidLoading = 0; ShowAndroidApps(); }));
         row.Children.Add(ActionButton("âš™ Android setup (Windows)", (_, _) => Sys.Open("ms-settings:appsfeatures")));
         b.Children.Add(row);
-        b.Children.Add(new TextBlock { Text = "How it works: GoOS installs APKs with ADB when an Android runtime is available (Windows Subsystem for Android with developer ADB, Google Play Games on PC, BlueStacks, LDPlayer, Nox or MEmu) and otherwise hands the APK to the runtime registered in Windows. The GoDroid Connect APK lets Android phones connect to the GoOS Gaming Console over USB.", Foreground = Brush("#9AA6D4"), FontSize = 12.5, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 0) });
+        b.Children.Add(new TextBlock { Text = "How it works: GoOS installs APKs with ADB when an Android runtime is available (Windows Subsystem for Android with developer ADB, Google Play Games on PC, BlueStacks, LDPlayer, Nox or MEmu) and otherwise hands the APK to the runtime registered in Windows. The GoDroid Connect APK lets Android phones connect to the GoOS 1™ over USB.", Foreground = Brush("#9AA6D4"), FontSize = 12.5, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 0) });
         ContentPanel.Children.Add(card);
         if (info != null && info.Emulators.Count > 0)
         {

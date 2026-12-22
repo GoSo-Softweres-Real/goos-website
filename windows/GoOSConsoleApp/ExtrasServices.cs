@@ -769,7 +769,7 @@ public static class GoxService
             Directory.CreateDirectory(dir);
             var manifest = new GoxManifest
             {
-                Id = id, Name = name, Version = "1.0.0", Author = "GoSo Softwares", Type = "web",
+                Id = id, Name = name, Version = "1.0.0", Author = "GoSo Softwere's Copyright", Type = "web",
                 Description = game ? "A GoOS game built with the GoOS SDK" : "A GoOS app built with the GoOS SDK", Entry = "index.html", Icon = game ? "ðŸŽ®" : "ðŸ§©"
             };
             File.WriteAllText(Path.Combine(dir, "manifest.json"), JsonSerializer.Serialize(manifest, new JsonSerializerOptions { WriteIndented = true }));
@@ -805,7 +805,7 @@ public static class IsoBuilder
         public bool IsRoot => Parent == null;
     }
 
-    public static string Build(string outPath, string exeDir, string? workspaceRoot, string volumeLabel = "GOOS_2_6_3")
+    public static string Build(string outPath, string exeDir, string? workspaceRoot, string volumeLabel = "GOOS_2_6_4")
     {
         var root = new Node { IsDir = true, IsoName = "" };
         var date = DateTime.Now;
@@ -824,7 +824,7 @@ public static class IsoBuilder
                 var p = Path.Combine(workspaceRoot, f);
                 if (File.Exists(p) && !Find(root, f)) AddFile(root, f, File.ReadAllBytes(p));
             }
-            foreach (var dir in new[] { "devkits", "drivers" })
+            foreach (var dir in new[] { "devkits", "drivers", "os-editions" })
             {
                 var d = Path.Combine(workspaceRoot, dir);
                 if (!Directory.Exists(d)) continue;
@@ -841,7 +841,7 @@ public static class IsoBuilder
         }
         // marker + skeleton folders
         AddFile(root, "GOOS-ISO-README.TXT", Encoding.UTF8.GetBytes(
-            "GoOS Gaming Console - ISO edition\r\n" +
+            "GoOS 1™ - ISO edition\r\n" +
             "===================================\r\n\r\n" +
             "This ISO is the portable GoOS console (same as GoOS.exe) delivered as a disc image.\r\n" +
             "Mount it in Windows (double-click the .iso) or extract it, then run GoOS.exe.\r\n\r\n" +
@@ -850,7 +850,7 @@ public static class IsoBuilder
             "  - Data is stored next to GoOS.exe; on a read-only disc GoOS uses %LOCALAPPDATA%\\GoOS\\data instead.\r\n" +
             "  - Drivers helper: open GoOS -> Devices, Drivers & Printers (also see the drivers folder).\r\n" +
             "  - Switch OS menu: open Switch-OS.html for Windows 11 / Linux / GoOS options.\r\n\r\n" +
-            "GoSo Softwares - Just Play. Play Anywhere.\r\n"));
+            "GoSo Softwere's Copyright - GoOS 1™\r\n"));
         AddFile(root, "data/README.txt", Encoding.UTF8.GetBytes("GoOS data folder. On a writable drive GoOS stores library.json, settings.json, accounts, wallet and chats here.\r\n"));
         AddFile(root, "drivers/README-Drivers.txt", Encoding.UTF8.GetBytes(
             "GoOS Drivers support\r\n====================\r\n" +
@@ -1115,8 +1115,8 @@ public static class IsoBuilder
         bw.Write(rootRec);
         ms.Position = 190;
         WritePadded(bw, "GOOS", 128);   // volume set identifier
-        WritePadded(bw, "GOSO SOFTWARES", 128); // publisher
-        WritePadded(bw, "GOSO SOFTWARES", 128); // data preparer
+        WritePadded(bw, "GOSO SOFTWERE'S COPYRIGHT", 128); // publisher
+        WritePadded(bw, "GOSO SOFTWERE'S COPYRIGHT", 128); // data preparer
         WritePadded(bw, "GOOS ISO BUILDER", 128); // application
         // copyright, abstract, bibliographic (37 each), creation date 17, modification 17, expiration 17, effective 17
         ms.Position = 702;

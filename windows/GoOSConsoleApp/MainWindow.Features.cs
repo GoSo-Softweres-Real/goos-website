@@ -19,7 +19,7 @@ namespace GoOSConsoleApp;
 
 public partial class MainWindow
 {
-    public const string GoOsVersion = "2.6.3";
+    public const string GoOsVersion = "2.6.4";
 
     // ---- feature state ----
     private AppSettings _settings = new();
@@ -401,7 +401,7 @@ public partial class MainWindow
         switch (_setupStep)
         {
             case 0:
-                Title("Welcome to GoOS", "Let's set up your GoOS Gaming Console - 9 quick steps. Just Play. Play Anywhere.");
+                Title("Welcome to GoOS", "Let's set up GoOS 1™ - 9 quick steps.");
                 body.Children.Add(new Image { Source = new System.Windows.Media.Imaging.BitmapImage(new Uri("pack://application:,,,/Assets/hero-banner.png")), Height = 260, Stretch = Stretch.Uniform, HorizontalAlignment = HorizontalAlignment.Left });
                 Para("This wizard sets up language, theme, your GoSo Account profile, network and update channel, controller test, privacy and your local data store.", "#DCE4FF", 16);
                 Para("GoOS is portable: everything lives on this USB (data\\ folder). This is NOT a bootable USB.");
@@ -554,7 +554,7 @@ public partial class MainWindow
                 break;
 
             case 8:
-                Title("You're all set!", "GoOS is ready. Just Play. Play Anywhere.");
+                Title("You're all set!", "GoOS 1™ is ready.");
                 Para("Language: " + _settings.Language + "   -   Region: " + _settings.Region);
                 Para("Theme: " + _settings.ThemeName + "   -   Update channel: " + _settings.UpdateChannel);
                 Para("Account: " + (_account.SignedIn ? _account.DisplayName + " (@" + _account.Username + ")" : "Guest - you can sign in any time from the GS button"));

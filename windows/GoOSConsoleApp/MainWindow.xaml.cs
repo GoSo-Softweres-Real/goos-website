@@ -1430,7 +1430,7 @@ public partial class MainWindow : Window
 
     private void ShowSettings()
     {
-        SetPage("Settings", "GoOS Gaming Console settings");
+        SetPage("Settings", "GoOS 1™ settings");
         var card = new Border { Background = Brush("#121A36"), CornerRadius = new CornerRadius(0), Padding = new Thickness(18), MaxWidth = 980, HorizontalAlignment = HorizontalAlignment.Left };
         var sp = new StackPanel();
         sp.Children.Add(new TextBlock { Text = "Console: GoOS Portable Gaming Console", Foreground = Brush("#EEF2FF"), Margin = new Thickness(0, 0, 0, 6) });

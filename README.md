@@ -23,13 +23,15 @@
 
 ```
 GoOS/
-├── os/                  # GoOS Linux distro (Arch-based) build system
-├── goton/               # GoTon 1.0.5 compatibility layer (GoSo Softwares)
-├── usb-portable/        # Portable non-bootable USB launcher/environment
-├── android/             # GoTon Builder Android app (APK project)
-└── docs/                # Architecture and build documentation
+├── windows/             # GoOS 1™ Windows console app
+├── website/             # GoOS 1™ website
+├── android/             # GoOS Phone Link Android app
+├── api/                 # Update/store manifests
+├── cloudflare/          # GoSo Pay / store worker
+├── docs/                # Documentation
+└── os-editions/         # GoOS 1™ OS editions
 ```
 
 ## License
 
-See component directories for license details. GoTon components inherit upstream licenses (Wine: LGPL, DXVK: Zlib, VKD3D-Proton: LGPL). GoOS scripts/configs are provided under the MIT license unless noted otherwise.
+© GoSo Softwere's Copyright. GoOS 1™ and GoSo Softwere's are trademarks/copyright of GoSo Softwere's. See component directories for license details. GoOS scripts/configs are provided under the MIT license unless noted otherwise.
