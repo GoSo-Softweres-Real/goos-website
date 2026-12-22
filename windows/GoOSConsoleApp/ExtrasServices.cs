@@ -89,6 +89,26 @@ public class ExtrasState
     public bool FamilyRequirePinForPurchases { get; set; }
     public string WeatherLocation { get; set; } = "New York";
     public List<StoreReview> StoreReviews { get; set; } = new();
+    public string WalletCardName { get; set; } = "";
+    public string WalletCardLast4 { get; set; } = "";
+    public string LastStripeSessionId { get; set; } = "";
+    public string LastStripeSessionItemId { get; set; } = "";
+    public List<AppFolderGroup> AppGroups { get; set; } = new(); // Start menu / launcher app groups
+    public List<GameCollection> GameCollections { get; set; } = new(); // gaming console collections
+    public bool WirelessChargingEnabled { get; set; } = true;
+    public string LastCameraPhoto { get; set; } = "";
+}
+
+public class AppFolderGroup
+{
+    public string Name { get; set; } = "New Group";
+    public List<string> AppIds { get; set; } = new();
+}
+
+public class GameCollection
+{
+    public string Name { get; set; } = "New Collection";
+    public List<string> GameNames { get; set; } = new();
 }
 
 public class StoreReview

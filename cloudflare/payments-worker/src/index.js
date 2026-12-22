@@ -27,6 +27,15 @@ async function pushEvent(env, evt) {
   await env.STORE_KV.put(EVENTS_KEY, JSON.stringify(list.slice(0, MAX_EVENTS)));
 }
 
+async function markFulfilled(env, sessionId, record) {
+  if (!env.STORE_KV || !sessionId) return;
+  await env.STORE_KV.put('goos-fulfill-' + sessionId, JSON.stringify(record), { expirationTtl: 60 * 60 * 24 * 90 });
+}
+async function getFulfilled(env, sessionId) {
+  if (!env.STORE_KV || !sessionId) return null;
+  try { const raw = await env.STORE_KV.get('goos-fulfill-' + sessionId); return raw ? JSON.parse(raw) : null; } catch { return null; }
+}
+
 async function verifyStripeSignature(rawBody, header, secret) {
   if (!header || !secret) return { ok: false, reason: 'missing' };
   const parts = Object.fromEntries(header.split(',').map(p => { const i = p.indexOf('='); return i > -1 ? [p.slice(0, i), p.slice(i + 1)] : [p, '']; }));
@@ -65,7 +74,7 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { headers: cors });
 
     if (url.pathname === '/health') {
-      return json({ ok: true, service: 'goos-payments', stripe: !!env.STRIPE_SECRET_KEY, webhook: !!env.STRIPE_WEBHOOK_SECRET, store: !!env.STORE_KV, abstractCompanyEnrichment: !!env.ABSTRACT_COMPANY_ENRICHMENT_API_KEY, endpoints: ['/create-checkout-session','/session','/webhook','/config','/store/list','/store/submit','/update','/status'] });
+      return json({ ok: true, service: 'goos-payments', stripe: !!env.STRIPE_SECRET_KEY, webhook: !!env.STRIPE_WEBHOOK_SECRET, store: !!env.STORE_KV, abstractCompanyEnrichment: !!env.ABSTRACT_COMPANY_ENRICHMENT_API_KEY, endpoints: ['/create-checkout-session','/session','/webhook','/webhook/events','/fulfillment','/config','/store/list','/store/submit','/update','/status'] });
     }
 
     if (url.pathname === '/config' && request.method === 'GET') {
@@ -104,18 +113,55 @@ export default {
       };
       // Fulfillment should be gated on payment_status != 'unpaid' for completed/async_succeeded.
       if (type === 'checkout.session.completed' || type === 'checkout.session.async_payment_succeeded') {
-        record.fulfill = obj.payment_status && obj.payment_status !== 'unpaid';
+        record.fulfill = !!(obj.payment_status && obj.payment_status !== 'unpaid');
+        if (record.fulfill) {
+          await markFulfilled(env, obj.id || '', {
+            fulfilled: true,
+            sessionId: obj.id || '',
+            paymentStatus: obj.payment_status || '',
+            amountTotal: obj.amount_total ?? null,
+            currency: obj.currency || null,
+            itemId: obj.metadata?.goos_item_id || '',
+            accountId: obj.metadata?.goos_account || '',
+            source: obj.metadata?.source || '',
+            fulfilledAt: new Date().toISOString(),
+            eventType: type
+          });
+        }
       }
       if (type === 'checkout.session.async_payment_failed') {
         record.fulfill = false;
       }
       await pushEvent(env, record);
-      return json({ received: true, type, id: record.id });
+      return json({ received: true, type, id: record.id, fulfilled: !!record.fulfill });
     }
 
     if (url.pathname === '/webhook/events' && request.method === 'GET') {
       const events = await readEvents(env);
       return json({ ok: true, count: events.length, events: events.slice(0, 20) });
+    }
+
+    // Fulfillment check (used by GoOS app before granting digital goods)
+    if (url.pathname === '/fulfillment' && request.method === 'GET') {
+      const id = clean(url.searchParams.get('id') || url.searchParams.get('session_id') || '', 200);
+      if (!id) return json({ error: 'Missing id' }, 400);
+      const rec = await getFulfilled(env, id);
+      if (rec && rec.fulfilled) return json({ ok: true, fulfilled: true, ...rec });
+      // Fallback: verify session directly with Stripe when secret is configured
+      if (env.STRIPE_SECRET_KEY) {
+        try {
+          const stripeRes = await fetch('https://api.stripe.com/v1/checkout/sessions/' + encodeURIComponent(id), { headers: { 'Authorization': 'Bearer ' + env.STRIPE_SECRET_KEY } });
+          const data = await stripeRes.json().catch(() => ({}));
+          const paid = stripeRes.ok && data.payment_status === 'paid';
+          if (paid) {
+            const record = { fulfilled: true, sessionId: data.id, paymentStatus: data.payment_status, amountTotal: data.amount_total ?? null, currency: data.currency || null, itemId: data.metadata?.goos_item_id || '', accountId: data.metadata?.goos_account || '', source: data.metadata?.source || '', fulfilledAt: new Date().toISOString(), eventType: 'session_lookup' };
+            await markFulfilled(env, data.id, record);
+            return json({ ok: true, ...record });
+          }
+          return json({ ok: true, fulfilled: false, paymentStatus: data.payment_status || null, status: data.status || null }, stripeRes.ok ? 200 : stripeRes.status);
+        } catch (e) { return json({ ok: false, fulfilled: false, error: 'Lookup failed' }, 502); }
+      }
+      return json({ ok: true, fulfilled: false, reason: 'No webhook fulfillment record found' });
     }
 
     // ===== GoOS software update API =====

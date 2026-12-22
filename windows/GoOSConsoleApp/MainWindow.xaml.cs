@@ -670,7 +670,13 @@ public partial class MainWindow : Window
         grid.Children.Add(Tile("Brightness", "Lower or raise brightness", "#F59E0B", () => { _extras.BrightnessLevel = _extras.BrightnessLevel>=100?60:100; ApplyBrightnessLevel(); Notify("Brightness","Brightness " + _extras.BrightnessLevel + "%","☀",null); }, icon: "☀"));
         grid.Children.Add(Tile("Offline Mode", "Toggle offline mode", "#64748B", () => { _extras.OfflineMode = !_extras.OfflineMode; SaveExtras(); Notify("Offline Mode", _extras.OfflineMode?"Offline mode ON":"Offline mode OFF","📴", null); }, icon: "📴"));
         grid.Children.Add(Tile("Save Data", "See where GoOS saves data", "#16A34A", ShowSaveDataPage, icon: "💾"));
-        grid.Children.Add(Tile("Payment Methods", "Cards, GoSo Pay, lock", "#F59E0B", ShowPaymentMethodsPage, icon: "💳"));
+        grid.Children.Add(Tile("Payment Methods", "Cards, GoSo Pay, lock", "#F59E0B", ShowPaymentMethodsPage, icon: "Pay"));
+        grid.Children.Add(Tile("GoOS Wallet", "Balance, top-up, receipts", "#0F766E", ShowWalletPage, icon: "WAL"));
+        grid.Children.Add(Tile("Camera", "Camera and photos", "#2563EB", ShowCameraPage, icon: "CAM"));
+        grid.Children.Add(Tile("Wireless Charging", "Power and wireless charging", "#22C55E", ShowWirelessChargingPage, icon: "PWR"));
+        grid.Children.Add(Tile("Headphones & Audio", "Wireless and wired headphones", "#06B6D4", ShowHeadphonesPage, icon: "HP"));
+        grid.Children.Add(Tile("App Groups", "App folders and Start Menu groups", "#8B5CF6", ShowAppGroupsPage, icon: "GRP"));
+        grid.Children.Add(Tile("Game Collections", "Console game collections and libraries", "#EC4899", ShowGameCollectionsPage, icon: "COL"));
         grid.Children.Add(Tile("Winget Apps", "Install apps with winget", "#334155", ShowWingetPage, icon: "📦"));
         ContentPanel.Children.Add(grid);
     }

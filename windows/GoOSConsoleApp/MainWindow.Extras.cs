@@ -19,7 +19,7 @@ namespace GoOSConsoleApp;
 
 public partial class MainWindow
 {
-    public const string AppVersion = "2.6.8";
+    public const string AppVersion = "2.6.9";
 
     private string _extrasFile = "";
     private ExtrasState _extras = new();
@@ -951,6 +951,9 @@ public partial class MainWindow
             if (!res.IsSuccessStatusCode) { MessageBox.Show("Stripe checkout could not be created: " + body, "Stripe Checkout"); return; }
             using var doc = System.Text.Json.JsonDocument.Parse(body);
             var url = doc.RootElement.TryGetProperty("url", out var u) ? u.GetString() : null;
+            var sessionId = doc.RootElement.TryGetProperty("id", out var sid) ? sid.GetString() : null;
+            _extras.LastStripeSessionId = sessionId ?? "";
+            _extras.LastStripeSessionItemId = it.Id ?? "";
             if (string.IsNullOrWhiteSpace(url)) { MessageBox.Show("No checkout URL returned: " + body, "Stripe Checkout"); return; }
             _extras.WalletHistory.Insert(0, new WalletTx { Id = "CS" + DateTime.Now.Ticks, Description = "Stripe Checkout started: " + it.Name, Amount = -it.Price, Date = DateTime.Now.ToString("yyyy-MM-dd HH:mm"), Kind = "stripe", Method = "Stripe Checkout" });
             SaveExtras();
