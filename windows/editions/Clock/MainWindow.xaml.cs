@@ -92,6 +92,15 @@ public partial class MainWindow : Window
                     if (!string.IsNullOrEmpty(msg) && msg.TrimStart().StartsWith("{"))
                     {
                         using var doc = JsonDocument.Parse(msg);
+                        if (doc.RootElement.TryGetProperty("type", out var t) && t.GetString() == "control" &&
+                            doc.RootElement.TryGetProperty("action", out var act))
+                        {
+                            RunControl(act.GetString() ?? string.Empty);
+                        }
+                    }
+                    if (!string.IsNullOrEmpty(msg) && msg.TrimStart().StartsWith("{"))
+                    {
+                        using var doc = JsonDocument.Parse(msg);
                         if (doc.RootElement.TryGetProperty("type", out var t) && t.GetString() == "launch" &&
                             doc.RootElement.TryGetProperty("target", out var tg))
                         {
@@ -136,6 +145,29 @@ public partial class MainWindow : Window
         var p = Path.Combine(AppContext.BaseDirectory, "ui.html");
         if (File.Exists(p)) return File.ReadAllText(p, Encoding.UTF8);
         return "<html><body style='font-family:Segoe UI;padding:24px'>" + EditionName + "</body></html>";
+    }
+
+
+    [DllImport("user32.dll")]
+    private static extern bool LockWorkStation();
+
+    private static void RunControl(string action)
+    {
+        try
+        {
+            switch (action)
+            {
+                case "lock": LockWorkStation(); break;
+                case "notepad": Process.Start(new ProcessStartInfo("notepad.exe") { UseShellExecute = true }); break;
+                case "calc": Process.Start(new ProcessStartInfo("calc.exe") { UseShellExecute = true }); break;
+                case "explorer": Process.Start(new ProcessStartInfo("explorer.exe") { UseShellExecute = true }); break;
+                case "settings": Process.Start(new ProcessStartInfo("ms-settings:") { UseShellExecute = true }); break;
+                case "taskmgr": Process.Start(new ProcessStartInfo("taskmgr.exe") { UseShellExecute = true }); break;
+                case "paint": Process.Start(new ProcessStartInfo("mspaint.exe") { UseShellExecute = true }); break;
+                case "snipping": Process.Start(new ProcessStartInfo("ms-screenclip:") { UseShellExecute = true }); break;
+            }
+        }
+        catch { }
     }
 
     private static string RunProcess(string file, string args, int timeoutMs)

@@ -7,7 +7,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>GoOS-SmartClock</AssemblyName>
     <RootNamespace>GoOSEditions</RootNamespace>
-    <Version>1.0.0</Version>
+    <Version>0.0.0</Version>
     <Company>GoSo Softwere's Inc.</Company>
     <Product>GoOS 1™ Smart Clock OS</Product>
     <ApplicationIcon>Assets\goos.ico</ApplicationIcon>

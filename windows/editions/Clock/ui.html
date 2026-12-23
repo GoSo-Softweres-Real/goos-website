@@ -105,7 +105,7 @@
       <h2>Alarms <span id="alarmcount"></span></h2>
       <div id="alarms"></div>
       <div class="row">
-        <input type="time" id="atime" value="07:00">
+        <input type="time" id="atime" value="00:00">
         <input id="alabel" placeholder="Label (e.g. Wake up)">
         <button class="btn" onclick="addAlarm()">Add</button>
       </div>
@@ -121,9 +121,9 @@
       <div class="row"><input id="wcity" placeholder="Search city…"><button class="btn ghost" onclick="searchCity()">Go</button></div>
     </div>
     <div class="card">
-      <h2>Smart Home</h2>
+      <h2>PC Controls</h2>
       <div class="home-grid" id="homegrid"></div>
-      <div class="thermo"><button onclick="thermo(-1)">−</button><div style="text-align:center"><div class="val" id="thermov">22°C</div><div style="font-size:10px;color:var(--muted)">Thermostat</div></div><button onclick="thermo(1)">+</button></div>
+      <div class="note" style="margin-top:10px">Real Windows actions — lock your PC or open built-in apps.</div>
     </div>
     <div class="card">
       <h2>System</h2>
@@ -132,7 +132,7 @@
   </div>
 </div>
 <div class="ring" id="ring">
-  <div class="big" id="ringtime">07:00</div>
+  <div class="big" id="ringtime">00:00</div>
   <div class="lbl" id="ringlabel">Alarm</div>
   <div class="acts"><button class="stop" onclick="stopAlarm()">Stop</button><button class="snooze" onclick="snoozeAlarm()">Snooze 5 min</button></div>
 </div>
@@ -142,8 +142,7 @@ const $ = (s,r=document)=>r.querySelector(s);
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
 const state={
   alarms: LS.get('goclock_alarms',[]),
-  home: LS.get('goclock_home',{lights:false,fan:false,lock:true,tv:false,coffee:false}),
-  thermo: LS.get('goclock_thermo',22),
+
   calDate:new Date(),
   weather:null, wxErr:null,
   ringing:null, audioCtx:null, beepTimer:null,
@@ -284,19 +283,15 @@ function renderWeather(){
     '<div class="wx-row"><div class="wx-box"><span>Rain</span><b>'+(w.rain==null?'N/A':w.rain+'%')+'</b></div><div class="wx-box"><span>Wind</span><b>'+w.wind+' km/h</b></div></div>';
 }
 
-/* smart home */
-const DEVICES=[['lights','Lights','💡'],['fan','Fan','🌀'],['lock','Front Door','🔒'],['tv','Living Room TV','📺'],['coffee','Coffee Maker','☕']];
-function renderHome(){
-  const h=state.home;
-  $('#homegrid').innerHTML=DEVICES.map(([k,nm,ic])=>{
-    const on=!!h[k];
-    let st = k==='lock' ? (on?'Locked':'Unlocked') : (on?'On':'Off');
-    return '<button class="dev'+(on?' on':'')+'" onclick="toggleDev(\''+k+'\')"><div class="ic">'+ic+'</div><div class="nm">'+nm+'</div><div class="st">'+st+'</div></button>';
-  }).join('');
-  $('#thermov').textContent=state.thermo+'°C';
+/* PC controls (real Windows actions) */
+const CONTROLS=[['lock','Lock PC','🔒'],['notepad','Notepad','📝'],['calc','Calculator','🧮'],['explorer','File Explorer','🗀'],['settings','Settings','⚙'],['taskmgr','Task Manager','📊']];
+function renderControls(){
+  $('#homegrid').innerHTML=CONTROLS.map(([k,nm,ic])=>'<button class="dev" onclick="runControl(\''+k+'\')"><div class="ic">'+ic+'</div><div class="nm">'+nm+'</div><div class="st">Open</div></button>').join('');
 }
-function toggleDev(k){ state.home[k]=!state.home[k]; LS.set('goclock_home',state.home); renderHome(); }
-function thermo(d){ state.thermo=Math.max(10,Math.min(35,state.thermo+d)); LS.set('goclock_thermo',state.thermo); renderHome(); }
+function runControl(action){
+  if(hasNative()){ window.chrome.webview.postMessage(JSON.stringify({type:'control',action})); toast('Sent: '+action); }
+  else toast('Windows action available in the installed app');
+}
 
 /* system / native bridge */
 function hasNative(){ return !!(window.chrome&&window.chrome.webview); }
@@ -337,7 +332,7 @@ async function refreshBattery(){
   }catch(e){}
 }
 
-renderAlarms(); renderCal(); loadWeather(false); renderHome(); initBridge(); refreshBattery(); tick();
+renderAlarms(); renderCal(); loadWeather(false); renderControls(); initBridge(); refreshBattery(); tick();
 setInterval(tick,1000);
 window.addEventListener('online',renderSystem); window.addEventListener('offline',renderSystem);
 </script>

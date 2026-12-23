@@ -96,7 +96,7 @@ const state={
   notes:LS.get('gotablet_notes',''),
   draw:{color:'#111827', size:4, strokes:{}, canvas:null, ctx:null, drawing:false},
   media:{el:null,url:null,name:''},
-  game:{score:0, running:false, seq:[], idx:0, t0:0, timer:null, best:LS.get('gotablet_best',0)},
+  game:{score:0, running:false, seq:[], idx:0, t0:0, timer:null, best:0},
   hr:{device:null,connected:false,bpm:null,name:''}
 };
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
