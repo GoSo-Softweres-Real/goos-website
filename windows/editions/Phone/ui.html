@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GoOS 1™ Phone OS</title>
+<style>
+  :root{--bg:#0b0b10;--panel:#14141c;--panel2:#1b1b26;--line:#262636;--text:#f5f6fb;--muted:#9395a8;--accent:#38bdf8;--green:#22c55e;--red:#ef4444;--amber:#f59e0b;--violet:#8b5cf6;}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{font-family:"Segoe UI",Inter,Arial,sans-serif;color:var(--text);background:#05060a;display:flex;justify-content:center;overflow:hidden}
+  .phone{position:relative;width:100%;max-width:430px;height:100vh;background:radial-gradient(circle at 50% -10%,#1b2a44,#0b0b10 55%);display:flex;flex-direction:column;overflow:hidden}
+  .statusbar{height:34px;flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;padding:0 18px;font-size:12px;color:#e8ecf4;font-variant-numeric:tabular-nums}
+  .sb-right{display:flex;gap:8px;align-items:center}
+  .bat{width:22px;height:11px;border:1.5px solid #e8ecf4;border-radius:3px;padding:1.5px;position:relative}
+  .bat::after{content:"";position:absolute;right:-4px;top:2.5px;width:2.5px;height:5px;background:#e8ecf4;border-radius:0 1px 1px 0}
+  .bat i{display:block;height:100%;background:#e8ecf4;border-radius:1px}
+  .content{flex:1;min-height:0;overflow:auto;padding:8px 16px 96px;scrollbar-width:none}
+  .content::-webkit-scrollbar{display:none}
+  .home-head{display:flex;align-items:center;justify-content:space-between;margin:8px 0 14px}
+  .home-head .hi{font-size:13px;color:var(--muted)}
+  .home-head .big{font-size:26px;font-weight:600;letter-spacing:-.3px}
+  .home-head .sub{font-size:12px;color:var(--muted);margin-top:2px}
+  .avatar{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#0ea5e9,#6366f1);display:grid;place-items:center;font-weight:700;font-size:16px}
+  .widgets{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+  .widget{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px}
+  .widget.wide{grid-column:span 2}
+  .widget .lab{font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted)}
+  .widget .val{font-size:24px;font-weight:600;margin-top:5px}
+  .widget .val.sm{font-size:15px}
+  .widget .sub{font-size:11px;color:var(--muted);margin-top:3px;line-height:1.4}
+  .apps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 10px;margin-top:6px}
+  .app{background:transparent;border:0;color:#e9ebf4;font-family:inherit;font-size:11px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:7px;padding:0;text-align:center}
+  .app .ic{width:56px;height:56px;border-radius:17px;display:grid;place-items:center;font-size:23px;box-shadow:0 6px 16px rgba(0,0,0,.35)}
+  .app .ic svg{width:25px;height:25px}
+  .dock{position:absolute;left:14px;right:14px;bottom:16px;background:rgba(20,20,28,.86);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:26px;padding:11px 8px;display:flex;justify-content:space-around}
+  .dock button{background:transparent;border:0;cursor:pointer;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;color:#fff}
+  .dock button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .dock button.on{background:#ffffff16}
+  /* screens */
+  .appbar{display:flex;align-items:center;gap:10px;padding:6px 0 12px;position:sticky;top:-8px;background:linear-gradient(180deg,#0e1320 70%,transparent);z-index:2}
+  .appbar .back{width:34px;height:34px;border-radius:50%;background:#ffffff12;border:0;color:#fff;cursor:pointer;display:grid;place-items:center}
+  .appbar .back svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+  .appbar .ttl{font-size:17px;font-weight:600}
+  .row{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:11px 12px;margin-bottom:9px;width:100%;color:#fff;text-align:left;font-family:inherit;font-size:13px;cursor:pointer;text-decoration:none}
+  .row .mini{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;flex:0 0 auto}
+  .row .t{font-weight:600;font-size:13px}.row .d{font-size:11px;color:var(--muted);margin-top:1px}
+  .row .sp{flex:1}
+  .row .chev{color:var(--muted)}
+  .field{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:12px 13px;color:#fff;font-size:13px;margin-bottom:9px;font-family:inherit}
+  .field::placeholder{color:#6b6f83}
+  .btn{width:100%;background:var(--accent);border:0;border-radius:13px;padding:13px;color:#04212e;font-weight:700;font-size:13px;cursor:pointer;margin-bottom:9px;font-family:inherit}
+  .btn.ghost{background:var(--panel);border:1px solid var(--line);color:#e5e7eb}
+  .btn.green{background:var(--green);color:#052e16}.btn.red{background:var(--red);color:#fff}
+  .center{text-align:center}
+  .empty{text-align:center;color:var(--muted);font-size:12px;line-height:1.6;padding:20px 8px}
+  .dialpad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px}
+  .dialkey{height:56px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:#fff;font-size:21px;font-weight:600;cursor:pointer}
+  .dialkey small{display:block;font-size:8px;color:var(--muted);font-weight:400;letter-spacing:1px}
+  .dialdisp{text-align:center;font-size:28px;font-weight:600;min-height:40px;margin:4px 0 10px;word-break:break-all}
+  .dialacts{display:flex;justify-content:center;gap:16px;margin-top:14px}
+  .circ{width:58px;height:58px;border-radius:50%;border:0;cursor:pointer;display:grid;place-items:center;color:#fff;text-decoration:none}
+  .circ svg{width:23px;height:23px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .circ.green{background:var(--green)}.circ.blue{background:#1d4ed8}.circ.red{background:var(--red)}.circ.gray{background:var(--panel2)}
+  .cam-view{background:#000;border-radius:18px;overflow:hidden;position:relative;aspect-ratio:3/4;margin-bottom:10px}
+  .cam-view video{width:100%;height:100%;object-fit:cover;display:block}
+  .cam-view canvas{position:absolute;inset:0;width:100%;height:100%;display:none}
+  .cam-shutter{width:64px;height:64px;border-radius:50%;background:#fff;border:5px solid #9ca3af;cursor:pointer;margin:4px auto 10px;display:block}
+  .thumbs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+  .thumbs img{height:74px;border-radius:10px;border:1px solid var(--line)}
+  .gal{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+  .gal img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+  .stat{display:flex;justify-content:space-between;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin-bottom:8px;font-size:12px}
+  .stat span{color:var(--muted)}.stat b{font-weight:600;text-align:right;word-break:break-word}
+  .linkrow{display:flex;align-items:center;justify-content:space-between;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px;margin-bottom:9px;color:#fff;text-decoration:none;font-size:13px}
+  .linkrow small{display:block;color:var(--muted);font-size:11px;margin-top:2px}
+  .toast{position:absolute;left:50%;bottom:88px;transform:translateX(-50%);background:#1f2937;color:#fff;font-size:12px;padding:9px 15px;border-radius:999px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:20;white-space:nowrap;max-width:90%;overflow:hidden;text-overflow:ellipsis}
+  .toast.on{opacity:1}
+  .hidden{display:none}
+</style></head>
+<body>
+<div class="phone">
+  <div class="statusbar"><span id="sbclock">--:--</span><span class="sb-right"><span id="sbnet">5G</span><span class="bat"><i id="sbbat" style="width:0%"></i></span></span></div>
+  <div class="content" id="content"></div>
+  <div class="dock" id="dock"></div>
+  <div class="toast" id="toast"></div>
+</div>
+<script>
+const $=(s,r=document)=>r.querySelector(s);
+const contentEl=$('#content');
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
+const state={
+  view:'home', contacts:LS.get('gophone_contacts',[]), contactIdx:0, dial:'',
+  weather:null, weatherErr:null, weatherCity:'', markets:null, marketsErr:null,
+  battery:null, sys:null, cam:{stream:null, facing:'environment', photos:[]}, note:LS.get('gophone_note','')
+};
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),1900);}
+function pad(n){return String(n).padStart(2,'0');}
+function initials(n){return String(n||'?').trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase();}
+function colorFor(name){const cols=['#0ea5e9','#f97316','#8b5cf6','#10b981','#ec4899','#eab308','#ef4444','#06b6d4'];let h=0;for(const c of String(name))h=(h*31+c.charCodeAt(0))>>>0;return cols[h%cols.length];}
+
+const ICO={
+  back:'<svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>',
+  home:'<svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>',
+  phone:'<svg viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>',
+  chat:'<svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.5 8.5 0 0 1-3.8-.9L3 21l1.9-5.2a8.5 8.5 0 0 1-.9-3.8 8.4 8.4 0 0 1 8.4-9 8.5 8.5 0 0 1 8.6 8.5z"/></svg>',
+  camera:'<svg viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 1 2-2h2l1.5-2h7L17 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="4"/></svg>',
+  globe:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg>',
+  calc:'<svg viewBox="0 0 24 24"><rect x="4" y="2.5" width="16" height="19" rx="2"/><rect x="7" y="5.5" width="10" height="3.5"/><path d="M8 13h.01M12 13h.01M16 13h.01M8 17h.01M12 17h.01M16 17h.01"/></svg>',
+  people:'<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.5a5 5 0 0 1 5.5 5.5"/></svg>',
+  music:'<svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>',
+  wx:'<svg viewBox="0 0 24 24"><circle cx="8.5" cy="8" r="3"/><path d="M8.5 2v1.5M2 8h1.5M3.4 3.4l1 1M13.6 3.4l-1 1"/><path d="M7.5 19h10a3.4 3.4 0 0 0 .3-6.8A5 5 0 0 0 8 11.6 3.8 3.8 0 0 0 7.5 19z"/></svg>',
+  note:'<svg viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5z"/><path d="M8 10h8M8 14h8M8 18h5"/></svg>',
+  gear:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg>',
+  mail:'<svg viewBox="0 0 24 24"><rect x="2.5" y="4.5" width="19" height="15" rx="2"/><path d="M3 6l9 7 9-7"/></svg>',
+  store:'<svg viewBox="0 0 24 24"><path d="M4 8h16l-1.2 11.5a1.5 1.5 0 0 1-1.5 1.3H6.7a1.5 1.5 0 0 1-1.5-1.3L4 8z"/><path d="M8.5 8V6.5a3.5 3.5 0 0 1 7 0V8"/></svg>',
+  map:'<svg viewBox="0 0 24 24"><path d="M12 21s7-6.1 7-11.5a7 7 0 1 0-14 0C5 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
+  heart:'<svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.5-9.2A5.4 5.4 0 0 1 12 5.5a5.4 5.4 0 0 1 9.5 6.3C19.5 16.4 12 21 12 21z"/></svg>',
+  play:'<svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8V4z"/></svg>'
+};
+
+/* ===== status / native bridge ===== */
+function status(){
+  const d=new Date(); $('#sbclock').textContent=pad(d.getHours())+':'+pad(d.getMinutes());
+  const b=state.battery, pct=b&&b.level!=null?Math.round(b.level*100):0;
+  $('#sbbat').style.width=pct+'%';
+  $('#sbnet').textContent=navigator.onLine?'Online':'Offline';
+}
+function hasNative(){return !!(window.chrome&&window.chrome.webview);}
+function nativeSend(o){try{if(hasNative())window.chrome.webview.postMessage(typeof o==='string'?o:JSON.stringify(o));}catch(e){}}
+function openExternal(url){ if(hasNative()) nativeSend({type:'launch',target:url}); else window.open(url,'_blank','noopener'); }
+function initBridge(){
+  if(!hasNative()) return;
+  window.chrome.webview.addEventListener('message',(ev)=>{
+    let d=ev.data; if(typeof d==='string'){try{d=JSON.parse(d);}catch(e){return;}}
+    if(!d||d.type!=='sysinfo') return;
+    state.sys=d;
+    if(d.battery&&d.battery.percent!=null) state.battery={level:d.battery.percent/100,charging:!!d.battery.charging};
+    status(); if(state.view==='settings'||state.view==='home') render();
+  });
+  nativeSend('sysinfo');
+}
+async function refreshBattery(){
+  try{ if(!navigator.getBattery) return; const b=await navigator.getBattery(); state.battery={level:b.level,charging:b.charging};
+    b.addEventListener('levelchange',()=>{state.battery={level:b.level,charging:b.charging};status();});
+    status();
+  }catch(e){}
+}
+
+/* ===== nav ===== */
+function stopCamera(){
+  const c=state.cam; if(c.stream){ try{c.stream.getTracks().forEach(t=>t.stop());}catch(e){} c.stream=null; }
+}
+function go(view,opts={}){
+  if(state.view==='camera'&&view!=='camera') stopCamera();
+  state.view=view; if(opts.contactIdx!==undefined) state.contactIdx=opts.contactIdx;
+  render();
+}
+function appbar(title){
+  return '<div class="appbar"><button class="back" onclick="go(\'home\')" aria-label="Back">'+ICO.back+'</button><span class="ttl">'+esc(title)+'</span></div>';
+}
+function renderDock(){
+  const tabs=[['home','Home',ICO.home],['call','Phone',ICO.phone],['messages','Messages',ICO.chat],['camera','Camera',ICO.camera]];
+  $('#dock').innerHTML=tabs.map(t=>'<button class="'+(state.view===t[0]?'on':'')+'" onclick="go(\''+t[0]+'\')" aria-label="'+t[1]+'">'+t[2]+'</button>').join('');
+}
+
+/* ===== HOME ===== */
+function renderHome(){
+  const w=state.weather, m=state.markets, b=state.battery;
+  const wxHtml = w? ('<div class="val">'+w.temp+'°</div><div class="sub">'+esc(w.desc)+' · '+esc(w.place)+'</div>')
+    : ('<div class="val sm">'+(state.weatherErr?'Weather unavailable':'Loading…')+'</div><div class="sub">'+(state.weatherErr?esc(state.weatherErr):'Using your location')+'</div>');
+  const mkHtml = m? ('<div class="val">$'+Math.round(m.btc).toLocaleString()+'</div><div class="sub">BTC '+(m.btcChg>=0?'+':'')+Number(m.btcChg).toFixed(2)+'%</div>')
+    : ('<div class="val sm">'+(state.marketsErr?'Markets unavailable':'Loading…')+'</div><div class="sub">Live crypto</div>');
+  const batHtml = b&&b.level!=null? (Math.round(b.level*100)+'%'+(b.charging?' ⚡':'')) : '—';
+  const apps=[
+    ['call','Phone','#22c55e',ICO.phone],['contacts','Contacts','#0ea5e9',ICO.people],['messages','Messages','#3b82f6',ICO.chat],
+    ['mail','Mail','#6366f1',ICO.mail],['camera','Camera','#ec4899',ICO.camera],['gallery','Gallery','#f97316',ICO.play],
+    ['weather','Weather','#0ea5e9',ICO.wx],['map','Maps','#10b981',ICO.map],['music','Music','#8b5cf6',ICO.music],
+    ['calc','Calculator','#f59e0b',ICO.calc],['notes','Notes','#eab308',ICO.note],['browser','Browser','#06b6d4',ICO.globe],
+    ['store','Store','#16a34a',ICO.store],['settings','Settings','#64748b',ICO.gear],['link','Link To GoOS','#0ea5e9',ICO.globe],['heart','Heart','#e11d48',ICO.heart]
+  ];
+  contentEl.innerHTML =
+    '<div class="home-head"><div><div class="hi">Good '+(new Date().getHours()<12?'morning':new Date().getHours()<18?'afternoon':'evening')+'</div>'+
+    '<div class="big">GoOS 1™ Phone</div><div class="sub">'+new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})+'</div></div>'+
+    '<div class="avatar">Go</div></div>'+
+    '<div class="widgets">'+
+      '<button class="widget" style="text-align:left;cursor:pointer;color:#fff;font-family:inherit" onclick="go(\'weather\')"><div class="lab">Weather</div>'+wxHtml+'</button>'+
+      '<button class="widget" style="text-align:left;cursor:pointer;color:#fff;font-family:inherit" onclick="go(\'markets\')"><div class="lab">Markets</div>'+mkHtml+'</button>'+
+      '<div class="widget wide" style="display:flex;align-items:center;justify-content:space-between"><div><div class="lab">Battery</div><div class="val">'+batHtml+'</div></div><div style="font-size:30px">🔋</div></div>'+
+    '</div>'+
+    '<div class="apps">'+apps.map(a=>'<button class="app" onclick="go(\''+a[0]+'\')"><span class="ic" style="background:'+a[2]+'">'+a[3]+'</span>'+a[1]+'</button>').join('')+'</div>';
+  if(!state.weather&&!state.weatherErr) loadWeather();
+  if(!state.markets&&!state.marketsErr) loadMarkets();
+}
+
+/* ===== CALL ===== */
+const DIALKEYS=[['1',''],['2','ABC'],['3','DEF'],['4','GHI'],['5','JKL'],['6','MNO'],['7','PQRS'],['8','TUV'],['9','WXYZ'],['*',''],['0','+'],['#','']];
+function renderCall(){
+  contentEl.innerHTML=appbar('Phone')+
+    '<div class="dialdisp">'+(esc(state.dial)||'<span style="color:#4b5563">Enter number</span>')+'</div>'+
+    '<div class="dialpad">'+DIALKEYS.map(k=>'<button class="dialkey" onclick="dialPress(\''+k[0]+'\')">'+k[0]+'<small>'+k[1]+'</small></button>').join('')+'</div>'+
+    '<div class="dialacts"><button class="circ gray" onclick="dialBack()">⌫</button>'+
+    (state.dial?'<a class="circ green" href="tel:'+esc(state.dial)+'">'+ICO.phone+'</a>':'<button class="circ green" style="opacity:.4">'+ICO.phone+'</button>')+
+    '<a class="circ blue" href="sms:'+esc(state.dial||'')+'">'+ICO.chat+'</a></div>'+
+    '<div class="empty">Dialing opens your real phone app. Calls &amp; SMS use the device\'s own dialer and messaging.</div>';
+}
+function dialPress(k){ if(state.dial.length<24){ state.dial+=k; renderCall(); } }
+function dialBack(){ state.dial=state.dial.slice(0,-1); renderCall(); }
+
+/* ===== CONTACTS ===== */
+function saveContacts(){ LS.set('gophone_contacts',state.contacts); }
+function renderContacts(){
+  const canPick=!!(navigator.contacts&&navigator.contacts.select);
+  contentEl.innerHTML=appbar('Contacts')+
+    (state.contacts.length? state.contacts.map((c,i)=>'<button class="row" onclick="go(\'contact\',{contactIdx:'+i+'})"><span class="mini" style="background:'+colorFor(c.name)+'">'+esc(initials(c.name))+'</span><span><span class="t">'+esc(c.name||'Unnamed')+'</span><span class="d" style="display:block">'+esc(c.tel||'No number')+'</span></span></button>').join('') : '<div class="empty">No contacts yet. Pick from your device or add one below.</div>')+
+    (canPick?'<button class="btn" onclick="pickContacts()">Pick from device contacts</button>':'<div class="empty" style="padding:6px 0">Device contact picker works in Chrome on Android over HTTPS.</div>')+
+    '<input class="field" id="cname" placeholder="Name" autocomplete="off"><input class="field" id="ctel" placeholder="Phone number" inputmode="tel" autocomplete="off"><button class="btn ghost" onclick="addContact()">Add contact</button>';
+}
+async function pickContacts(){
+  try{
+    const picked=await navigator.contacts.select(['name','tel'],{multiple:true});
+    let added=0;
+    for(const p of picked||[]){
+      const name=(p.name&&p.name[0])||'Unnamed'; const tels=(p.tel&&p.tel.length)?p.tel:[''];
+      for(const tel of tels){ state.contacts.push({name,tel}); added++; }
+    }
+    saveContacts(); toast(added?'Added '+added+' contact'+(added===1?'':'s'):'No contact selected'); renderContacts();
+  }catch(e){ toast('Contact picker unavailable'); }
+}
+function addContact(){
+  const name=$('#cname').value.trim(), tel=$('#ctel').value.trim();
+  if(!name&&!tel){ toast('Enter a name or number'); return; }
+  state.contacts.push({name:name||tel,tel}); saveContacts(); renderContacts(); toast('Contact saved');
+}
+function renderContact(){
+  const c=state.contacts[state.contactIdx]; if(!c){ go('contacts'); return; }
+  contentEl.innerHTML=appbar('Contact')+
+    '<div class="center" style="padding-top:8px"><div class="avatar" style="margin:0 auto;width:86px;height:86px;font-size:30px;background:'+colorFor(c.name)+'">'+esc(initials(c.name))+'</div>'+
+    '<div style="font-size:20px;font-weight:600;margin-top:12px">'+esc(c.name)+'</div><div style="color:var(--muted);font-size:13px;margin-top:3px">'+esc(c.tel||'No number')+'</div>'+
+    '<div class="dialacts">'+(c.tel?'<a class="circ green" href="tel:'+esc(c.tel)+'">'+ICO.phone+'</a><a class="circ blue" href="sms:'+esc(c.tel)+'">'+ICO.chat+'</a>':'')+
+    '<button class="circ red" onclick="deleteContact('+state.contactIdx+')">✕</button></div></div>';
+}
+function deleteContact(i){ state.contacts.splice(i,1); saveContacts(); go('contacts'); toast('Contact deleted'); }
+
+/* ===== MESSAGES / MAIL ===== */
+function renderMessages(){
+  contentEl.innerHTML=appbar('Messages')+
+    '<input class="field" id="smsto" placeholder="Phone number" inputmode="tel" autocomplete="off">'+
+    '<textarea class="field" id="smsbody" rows="4" placeholder="Message"></textarea>'+
+    '<button class="btn green" onclick="sendSms()">Open SMS app</button>'+
+    '<div class="empty">Sends a real SMS through your device\'s messaging app.</div>';
+}
+function sendSms(){
+  const to=$('#smsto').value.trim(), body=$('#smsbody').value.trim();
+  if(!to){ toast('Enter a phone number'); return; }
+  window.location.href='sms:'+encodeURIComponent(to)+(body?('?body='+encodeURIComponent(body)):'');
+}
+function renderMail(){
+  contentEl.innerHTML=appbar('Mail')+
+    '<input class="field" id="mailto" placeholder="To (email)" type="email" autocomplete="off"><input class="field" id="mailsub" placeholder="Subject" autocomplete="off"><textarea class="field" id="mailbody" rows="4" placeholder="Message"></textarea>'+
+    '<button class="btn" onclick="sendMail()">Open mail app</button>';
+}
+function sendMail(){
+  const to=$('#mailto').value.trim(), sub=$('#mailsub').value.trim(), body=$('#mailbody').value.trim();
+  if(!to){ toast('Enter an email address'); return; }
+  window.location.href='mailto:'+encodeURIComponent(to)+'?subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(body);
+}
+
+/* ===== CAMERA ===== */
+async function startCamera(){
+  const v=$('#camvideo'); if(!v) return;
+  try{
+    stopCamera();
+    const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:state.cam.facing},audio:false});
+    state.cam.stream=stream; v.srcObject=stream; await v.play().catch(()=>{});
+  }catch(e){ const n=$('#camnote'); if(n) n.textContent='Camera unavailable: '+(e.message||e); }
+}
+function renderCamera(){
+  contentEl.innerHTML=appbar('Camera')+
+    '<div class="cam-view"><video id="camvideo" playsinline muted></video></div>'+
+    '<button class="cam-shutter" onclick="takePhoto()" aria-label="Take photo"></button>'+
+    '<div style="display:flex;gap:9px"><button class="btn ghost" onclick="flipCamera()">Flip camera</button><button class="btn ghost" onclick="go(\'gallery\')">Gallery ('+state.cam.photos.length+')</button></div>'+
+    '<div class="empty" id="camnote">Live camera from this device. Photos are kept in memory for this session only.</div>';
+  startCamera();
+}
+function flipCamera(){ state.cam.facing=state.cam.facing==='environment'?'user':'environment'; renderCamera(); }
+function takePhoto(){
+  const v=$('#camvideo'); if(!v||!v.videoWidth){ toast('Camera not ready'); return; }
+  const c=document.createElement('canvas'); c.width=v.videoWidth; c.height=v.videoHeight;
+  c.getContext('2d').drawImage(v,0,0,c.width,c.height);
+  try{ state.cam.photos.unshift(c.toDataURL('image/jpeg',0.85)); toast('Photo captured'); }catch(e){ toast('Capture failed'); }
+}
+function renderGallery(){
+  const p=state.cam.photos;
+  contentEl.innerHTML=appbar('Gallery')+(p.length? '<div class="gal">'+p.map(src=>'<img src="'+src+'" alt="Captured photo">').join('')+'</div>' : '<div class="empty">No photos yet.<br>Open Camera to capture real photos from this device.</div>')+
+    (p.length?'<button class="btn ghost" style="margin-top:12px" onclick="state.cam.photos=[];renderGallery()">Clear photos</button>':'');
+}
+
+/* ===== MUSIC ===== */
+let audioEl=null, audioUrl=null;
+function renderMusic(){
+  contentEl.innerHTML=appbar('Music')+
+    '<div class="center" style="padding:14px 0"><div style="font-size:52px">🎵</div><div style="font-size:14px;font-weight:600;margin-top:8px" id="mname">'+(audioEl?esc(audioEl._name||'Audio'):'No audio selected')+'</div>'+
+    '<div style="color:var(--muted);font-size:12px;margin-top:3px" id="mstate">'+(audioEl?'Ready':'Choose a real audio file from your device')+'</div></div>'+
+    (audioEl?'<div style="display:flex;gap:9px"><button class="btn" onclick="toggleMusic()">'+(audioEl.paused?'Play':'Pause')+'</button><button class="btn ghost" onclick="stopMusic()">Stop</button></div>':'')+
+    '<input type="file" id="audiofile" accept="audio/*" class="hidden" onchange="loadMusic(this)"><button class="btn ghost" onclick="document.getElementById(\'audiofile\').click()">Choose audio file</button>';
+}
+function loadMusic(input){
+  const f=input.files&&input.files[0]; if(!f) return;
+  stopMusic();
+  audioUrl=URL.createObjectURL(f); audioEl=new Audio(audioUrl); audioEl._name=f.name;
+  audioEl.addEventListener('ended',()=>{ if(state.view==='music') renderMusic(); });
+  audioEl.play().then(()=>{ if(state.view==='music') renderMusic(); }).catch(()=>{ if(state.view==='music') renderMusic(); });
+  renderMusic();
+}
+function toggleMusic(){ if(!audioEl) return; if(audioEl.paused) audioEl.play().catch(()=>toast('Playback blocked')); else audioEl.pause(); renderMusic(); }
+function stopMusic(){ if(audioEl){ try{audioEl.pause();}catch(e){} } if(audioUrl){ try{URL.revokeObjectURL(audioUrl);}catch(e){} audioUrl=null; } audioEl=null; if(state.view==='music') renderMusic(); }
+
+/* ===== CALC ===== */
+const calc={cur:'0',prev:null,op:null,fresh:true};
+function renderCalc(){
+  const keys=['7','8','9','÷','4','5','6','×','1','2','3','-','0','.','=','+'];
+  contentEl.innerHTML=appbar('Calculator')+
+    '<div style="text-align:right;font-size:40px;font-weight:600;padding:14px 4px;min-height:70px;word-break:break-all">'+esc(calc.cur)+'</div>'+
+    '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:9px">'+keys.map(k=>{
+      const op='+-×÷'.includes(k); const cls=k==='='?'background:#0ea5e9;color:#04212e':(op?'background:#1b1b26;color:#cbd5e1':'background:#14141c;color:#fff');
+      return '<button onclick="calcPress(\''+k+'\')" style="height:54px;border-radius:14px;border:1px solid var(--line);font-size:19px;font-weight:600;cursor:pointer;'+cls+'">'+k+'</button>';
+    }).join('')+'</div>';
+}
+function calcPress(k){
+  if(k==='='){ if(calc.prev!==null&&calc.op){ const a=parseFloat(calc.prev), b=parseFloat(calc.cur); const r=calc.op==='+'?a+b:calc.op==='-'?a-b:calc.op==='×'?a*b:(b===0?NaN:a/b); calc.cur=isFinite(r)?String(Math.round(r*1e10)/1e10):'Error'; calc.prev=null; calc.op=null; calc.fresh=true; } }
+  else if('+-×÷'.includes(k)){ calc.prev=calc.cur; calc.op=k; calc.fresh=true; }
+  else if(k==='.'){ if(calc.fresh){calc.cur='0.';calc.fresh=false;} else if(!calc.cur.includes('.')) calc.cur+='.'; }
+  else { if(calc.fresh){calc.cur=k;calc.fresh=false;} else calc.cur=(calc.cur==='0'?k:calc.cur+k); }
+  renderCalc();
+}
+
+/* ===== WEATHER ===== */
+function wxDesc(c){ if(c===0)return'Clear'; if(c<4)return'Mainly Clear'; if(c<50)return'Partly Cloudy'; if(c<60)return'Rain'; if(c<70)return'Snow'; if(c<80)return'Showers'; return'Cloudy'; }
+async function loadWeather(){
+  state.weatherErr=null; state.weather=null;
+  if(!navigator.geolocation){ state.weatherErr='Geolocation unavailable'; if(state.view==='weather') renderWeather(); return; }
+  navigator.geolocation.getCurrentPosition(async p=>{
+    try{
+      const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude='+p.coords.latitude+'&longitude='+p.coords.longitude+'&current=temperature_2m,weather_code,wind_speed_10m&hourly=precipitation_probability&forecast_days=1&timezone=auto');
+      if(!r.ok) throw new Error('HTTP '+r.status);
+      const j=await r.json();
+      const rain=j.hourly&&j.hourly.precipitation_probability?(j.hourly.precipitation_probability[new Date().getHours()]||0):null;
+      state.weather={temp:Math.round(j.current.temperature_2m),desc:wxDesc(j.current.weather_code),wind:Math.round(j.current.wind_speed_10m),rain,place:'Your location'};
+    }catch(e){ state.weatherErr=e.message||'Weather unavailable'; }
+    if(state.view==='weather') renderWeather(); else if(state.view==='home') renderHome();
+  },()=>{ state.weatherErr='Location permission needed — search a city.'; if(state.view==='weather') renderWeather(); },{timeout:9000,maximumAge:300000});
+}
+function searchCity(){
+  const name=($('#wcity').value||'').trim(); if(!name){ toast('Enter a city'); return; }
+  state.weather=null; state.weatherErr=null; renderWeather();
+  fetch('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(name)+'&count=1&language=en&format=json').then(r=>r.json()).then(j=>{
+    if(!j.results||!j.results.length) throw new Error('City not found');
+    const g=j.results[0];
+    return fetch('https://api.open-meteo.com/v1/forecast?latitude='+g.latitude+'&longitude='+g.longitude+'&current=temperature_2m,weather_code,wind_speed_10m&timezone=auto').then(r=>r.json()).then(w=>{
+      state.weather={temp:Math.round(w.current.temperature_2m),desc:wxDesc(w.current.weather_code),wind:Math.round(w.current.wind_speed_10m),rain:null,place:[g.name,g.admin1,g.country].filter(Boolean).join(', ')};
+      renderWeather();
+    });
+  }).catch(e=>{ state.weatherErr=e.message||'City not found'; renderWeather(); });
+}
+function renderWeather(){
+  const w=state.weather;
+  contentEl.innerHTML=appbar('Weather')+
+    (w? '<div class="widget" style="margin-bottom:10px"><div class="lab">'+esc(w.place)+'</div><div class="val" style="font-size:44px">'+w.temp+'°</div><div class="sub">'+esc(w.desc)+'</div></div>'+
+      '<div class="widgets"><div class="widget"><div class="lab">Rain</div><div class="val">'+(w.rain==null?'N/A':w.rain+'%')+'</div></div><div class="widget"><div class="lab">Wind</div><div class="val">'+w.wind+' km/h</div></div></div>'
+      : '<div class="empty">'+esc(state.weatherErr||'Loading live weather…')+'</div>')+
+    '<button class="btn ghost" onclick="loadWeather()">Use my location</button>'+
+    '<input class="field" id="wcity" placeholder="Or search a city…"><button class="btn" onclick="searchCity()">Get weather</button>';
+  if(!w&&!state.weatherErr) loadWeather();
+}
+
+/* ===== MAP ===== */
+function renderMap(){
+  contentEl.innerHTML=appbar('Maps')+'<div class="empty" id="mapnote">Getting your GPS location…</div><div id="mapbox"></div>';
+  if(!navigator.geolocation){ $('#mapnote').textContent='Geolocation is not supported in this browser.'; return; }
+  navigator.geolocation.getCurrentPosition(p=>{
+    const lat=p.coords.latitude, lon=p.coords.longitude, d=0.01, bbox=[lon-d,lat-d/2,lon+d,lat+d/2].join(',');
+    $('#mapnote').innerHTML='Live OpenStreetMap at your real position:<br>'+lat.toFixed(5)+', '+lon.toFixed(5);
+    $('#mapbox').innerHTML='<div style="border-radius:16px;overflow:hidden;height:330px;border:1px solid var(--line)"><iframe src="https://www.openstreetmap.org/export/embed.html?bbox='+bbox+'&layer=mapnik&marker='+lat+','+lon+'" style="width:100%;height:100%;border:0" loading="lazy" title="Live map"></iframe></div>';
+  },e=>{ $('#mapnote').textContent='Location permission denied or unavailable.'; },{enableHighAccuracy:true,timeout:10000,maximumAge:60000});
+}
+
+/* ===== MARKETS ===== */
+async function loadMarkets(){
+  state.marketsErr=null;
+  try{
+    const r=await fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,solana&vs_currencies=usd&include_24hr_change=true');
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    const j=await r.json();
+    state.markets={btc:j.bitcoin.usd,btcChg:j.bitcoin.usd_24h_change,eth:j.ethereum.usd,ethChg:j.ethereum.usd_24h_change,sol:j.solana.usd,solChg:j.solana.usd_24h_change};
+  }catch(e){ state.marketsErr=e.message||'Markets unavailable'; }
+  if(state.view==='markets') renderMarkets(); else if(state.view==='home') renderHome();
+}
+function fmtMoney(v){ return v==null?'—':'$'+Number(v).toLocaleString(undefined,{maximumFractionDigits:v<10?2:0}); }
+function fmtChg(v){ if(v==null) return ''; return '<span style="color:'+(v>=0?'#22c55e':'#ef4444')+'">'+(v>=0?'+':'')+Number(v).toFixed(2)+'%</span>'; }
+function renderMarkets(){
+  const m=state.markets;
+  contentEl.innerHTML=appbar('Markets')+
+    (m? '<div class="stat"><span>Bitcoin (BTC)</span><b>'+fmtMoney(m.btc)+' '+fmtChg(m.btcChg)+'</b></div><div class="stat"><span>Ethereum (ETH)</span><b>'+fmtMoney(m.eth)+' '+fmtChg(m.ethChg)+'</b></div><div class="stat"><span>Solana (SOL)</span><b>'+fmtMoney(m.sol)+' '+fmtChg(m.solChg)+'</b></div>'
+      : '<div class="empty">'+esc(state.marketsErr||'Loading live prices…')+'</div>')+
+    '<button class="btn ghost" onclick="state.markets=null;state.marketsErr=null;renderMarkets();loadMarkets()">Refresh prices</button>';
+  if(!m&&!state.marketsErr) loadMarkets();
+}
+
+/* ===== NOTES ===== */
+function renderNotes(){
+  contentEl.innerHTML=appbar('Notes')+'<textarea class="field" id="note" rows="9" placeholder="Write a note…">'+esc(state.note)+'</textarea>'+
+    '<button class="btn" onclick="saveNote()">Save note</button><div class="empty">Saved locally on this device.</div>';
+}
+function saveNote(){ state.note=$('#note').value; LS.set('gophone_note',state.note); toast('Note saved'); }
+
+/* ===== BROWSER ===== */
+function renderBrowser(){
+  contentEl.innerHTML=appbar('Browser')+
+    '<input class="field" id="url" placeholder="https://example.com" inputmode="url" autocomplete="off"><button class="btn" onclick="openUrl()">Open</button>'+
+    '<a class="linkrow" href="https://goso-softweres-real.github.io/goos-website/" target="_blank" rel="noopener"><span>GoOS 1 Trademark<small>Official website</small></span>↗</a>'+
+    '<a class="linkrow" href="https://github.com/GoSo-Softweres-Real/goos-website/releases" target="_blank" rel="noopener"><span>GoOS Releases<small>Downloads &amp; updates</small></span>↗</a>'+
+    '<a class="linkrow" href="https://github.com/GoSo-Softweres-Real" target="_blank" rel="noopener"><span>GoSo Softwere\'s GitHub<small>Repos &amp; source</small></span>↗</a>';
+}
+function openUrl(){
+  let u=$('#url').value.trim(); if(!u){ toast('Enter a URL'); return; }
+  if(!/^https?:\/\//i.test(u)) u='https://'+u;
+  openExternal(u);
+}
+
+/* ===== STORE / LINK ===== */
+function renderStore(){
+  contentEl.innerHTML=appbar('Store')+
+    '<a class="linkrow" href="https://goso-softweres-real.github.io/goos-website/" target="_blank" rel="noopener"><span>GoOS 1 Trademark<small>Website</small></span>↗</a>'+
+    '<a class="linkrow" href="https://github.com/GoSo-Softweres-Real/goos-website/releases" target="_blank" rel="noopener"><span>GoOS Releases<small>All editions &amp; updates</small></span>↗</a>'+
+    '<a class="linkrow" href="https://github.com/GoSo-Softweres-Real/GoSo-Android" target="_blank" rel="noopener"><span>GoSo Android<small>Phone Link / Link To GoOS</small></span>↗</a>'+
+    '<a class="linkrow" href="https://github.com/GoSo-Softweres-Real/goos-website/releases/tag/26G02" target="_blank" rel="noopener"><span>GoOS 1 Trademark 26G02<small>Latest release</small></span>↗</a>';
+}
+function renderLink(){
+  contentEl.innerHTML=appbar('Link To GoOS')+
+    '<div class="widget" style="margin-bottom:10px"><div class="lab">Phone Link server</div><div class="val sm">Wi‑Fi HTTP on port 47806</div><div class="sub">Run GoOS on your PC and connect your phone over local Wi‑Fi. Open the GoOS website Link To GoOS page for pairing instructions.</div></div>'+
+    '<a class="linkrow" href="https://goso-softweres-real.github.io/goos-website/link-to-goos/" target="_blank" rel="noopener"><span>Open Link To GoOS<small>Pairing &amp; setup</small></span>↗</a>'+
+    '<a class="linkrow" href="https://github.com/GoSo-Softweres-Real/GoSo-Android" target="_blank" rel="noopener"><span>GoSo Android app<small>APK release</small></span>↗</a>'+
+    '<div class="empty">Real local-network linking: your PC runs the GoOS Link server, your phone opens the Link page in the same Wi‑Fi network.</div>';
+}
+
+/* ===== HEART (real Bluetooth) ===== */
+const hr={device:null,connected:false,bpm:null,name:''};
+function renderHeart(){
+  contentEl.innerHTML=appbar('Heart Rate')+
+    '<div class="center" style="padding:18px 0"><div style="font-size:44px;color:#e11d48">'+ICO.heart+'</div>'+
+    (hr.connected? '<div style="font-size:52px;font-weight:700">'+(hr.bpm==null?'--':hr.bpm)+'<div style="font-size:12px;color:var(--muted);letter-spacing:1px">BPM</div></div><div style="color:var(--muted);font-size:12px;margin-top:6px">Live Bluetooth: '+esc(hr.name)+'</div>'
+      : '<div style="font-size:16px;font-weight:600;margin-top:10px">No sensor connected</div><div class="empty">Pair a real Bluetooth heart-rate strap to see live BPM.</div>')+'</div>'+
+    (hr.connected? '<button class="btn red" onclick="disconnectHR()">Disconnect</button>' : '<button class="btn" onclick="connectHR()">Pair heart-rate sensor</button>')+
+    '<div class="empty">'+(navigator.bluetooth?'Uses Web Bluetooth heart_rate service (Chrome/Edge over HTTPS).':'Web Bluetooth is not supported in this browser.')+'</div>';
+}
+async function connectHR(){
+  if(!navigator.bluetooth){ toast('Web Bluetooth not supported here'); return; }
+  try{
+    const device=await navigator.bluetooth.requestDevice({filters:[{services:['heart_rate']}]});
+    const server=await device.gatt.connect(); const svc=await server.getPrimaryService('heart_rate'); const ch=await svc.getCharacteristic('heart_rate_measurement');
+    hr.device=device; hr.name=device.name||'HR sensor'; hr.connected=true; hr.bpm=null;
+    device.addEventListener('gattserverdisconnected',()=>{ hr.connected=false; hr.bpm=null; if(state.view==='heart') renderHeart(); });
+    await ch.startNotifications();
+    ch.addEventListener('characteristicvaluechanged',(e)=>{ const v=e.target.value; const flags=v.getUint8(0); hr.bpm=(flags&1)?v.getUint16(1,true):v.getUint8(1); if(state.view==='heart') renderHeart(); });
+    if(state.view==='heart') renderHeart();
+  }catch(e){ toast('Heart-rate pairing canceled/failed'); }
+}
+function disconnectHR(){ try{ if(hr.device&&hr.device.gatt&&hr.device.gatt.connected) hr.device.gatt.disconnect(); }catch(e){} hr.connected=false; hr.bpm=null; if(state.view==='heart') renderHeart(); }
+
+/* ===== SETTINGS ===== */
+function renderSettings(){
+  const s=state.sys, b=state.battery;
+  const rows=[
+    ['Edition','GoOS 1™ Phone OS'],
+    ['Computer',s&&s.machine||'—'],
+    ['OS',s&&s.os||'—'],
+    ['Battery',b&&b.level!=null?(Math.round(b.level*100)+'%'+(b.charging?' charging':'')):'—'],
+    ['Wi‑Fi',s&&s.wifi&&s.wifi.ssid||'Not connected'],
+    ['Bluetooth devices',s&&s.bluetooth?String(s.bluetooth.length):'—'],
+    ['Network',navigator.onLine?'Online':'Offline'],
+    ['Platform',navigator.userAgentData&&navigator.userAgentData.platform||navigator.platform||'—'],
+    ['Language',navigator.language||'—']
+  ];
+  contentEl.innerHTML=appbar('Settings')+rows.map(r=>'<div class="stat"><span>'+esc(r[0])+'</span><b>'+esc(r[1])+'</b></div>').join('')+
+    '<button class="btn ghost" onclick="nativeSend(\'sysinfo\');toast(\'Refreshing device info\')">Refresh device info</button>'+
+    '<div class="empty">GoWatchOS · GoOS 1 Trademark · GoSo Softwere\'s Inc.</div>';
+}
+
+/* ===== render ===== */
+function render(){
+  status(); renderDock();
+  const v=state.view;
+  if(v==='home') return renderHome();
+  if(v==='call') return renderCall();
+  if(v==='contacts') return renderContacts();
+  if(v==='contact') return renderContact();
+  if(v==='messages') return renderMessages();
+  if(v==='mail') return renderMail();
+  if(v==='camera') return renderCamera();
+  if(v==='gallery') return renderGallery();
+  if(v==='music') return renderMusic();
+  if(v==='calc') return renderCalc();
+  if(v==='weather') return renderWeather();
+  if(v==='map') return renderMap();
+  if(v==='markets') return renderMarkets();
+  if(v==='notes') return renderNotes();
+  if(v==='browser') return renderBrowser();
+  if(v==='store') return renderStore();
+  if(v==='link') return renderLink();
+  if(v==='heart') return renderHeart();
+  if(v==='settings') return renderSettings();
+  return renderHome();
+}
+setInterval(status,1000);
+window.addEventListener('online',status); window.addEventListener('offline',status);
+initBridge(); refreshBattery(); render();
+</script>
+</body></html>

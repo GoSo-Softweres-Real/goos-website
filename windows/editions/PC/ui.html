@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GoOS 1™ PC OS</title>
+<style>
+  :root{--bg:#0b1220;--panel:#111a2b;--panel2:#16223a;--line:#22324d;--text:#f3f6fb;--muted:#93a4bd;--accent:#38bdf8;--green:#22c55e;--amber:#f59e0b;--red:#ef4444;--violet:#8b5cf6;}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{font-family:"Segoe UI",Inter,Arial,sans-serif;color:var(--text);background:radial-gradient(circle at 25% 0%,#16305a,#0b1220 55%);overflow:hidden}
+  .desktop{height:100vh;display:flex;flex-direction:column;position:relative}
+  .topbar{height:42px;flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;padding:0 18px;background:rgba(8,13,24,.72);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);font-size:12px}
+  .topbar .brand{font-weight:700;font-size:13px;letter-spacing:.3px}
+  .topbar .brand span{color:var(--accent)}
+  .tb-right{display:flex;gap:10px;align-items:center;color:#cbd5e1}
+  .tb-chip{background:#ffffff10;border:1px solid #ffffff18;border-radius:999px;padding:4px 10px}
+  .clock{font-variant-numeric:tabular-nums;font-weight:600;font-size:13px}
+  .workspace{flex:1;min-height:0;display:flex;gap:14px;padding:16px 18px 92px;overflow:hidden}
+  .sidebar{width:206px;flex:0 0 auto;display:flex;flex-direction:column;gap:8px}
+  .side-title{font-size:10px;letter-spacing:1.3px;text-transform:uppercase;color:var(--muted);padding:4px 6px}
+  .navbtn{display:flex;align-items:center;gap:9px;background:transparent;border:1px solid transparent;color:#dbe6f5;padding:9px 11px;border-radius:10px;font-size:13px;cursor:pointer;text-align:left;font-family:inherit;width:100%}
+  .navbtn:hover{background:#ffffff0d}
+  .navbtn.on{background:#0ea5e922;border-color:#0ea5e955;color:#fff}
+  .navbtn .ic{width:20px;text-align:center}
+  .main{flex:1;min-width:0;display:flex;flex-direction:column;gap:14px;overflow:auto;scrollbar-width:none}
+  .main::-webkit-scrollbar{display:none}
+  .page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .page-head h1{margin:0;font-size:24px;letter-spacing:-.3px}
+  .page-head p{margin:4px 0 0;color:var(--muted);font-size:12px}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+  .card .lab{font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted)}
+  .card .val{font-size:26px;font-weight:600;margin-top:6px}
+  .card .val.sm{font-size:16px}
+  .card .sub{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.5}
+  .card h3{margin:0 0 10px;font-size:13px;letter-spacing:1px;text-transform:uppercase;color:#9fb3cc;display:flex;justify-content:space-between;align-items:center}
+  .card h3 button{background:#ffffff10;border:1px solid #ffffff1c;color:#dbe6f5;border-radius:8px;padding:4px 8px;font-size:11px;cursor:pointer}
+  .files{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+  .file{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:11px;cursor:pointer;text-align:left;color:#fff;font-family:inherit;display:flex;flex-direction:column;gap:6px}
+  .file .ic{font-size:22px}
+  .file .nm{font-size:12px;font-weight:600;word-break:break-all;line-height:1.35}
+  .file .sz{font-size:10px;color:var(--muted)}
+  .row{display:flex;gap:8px;align-items:center;margin-top:8px}
+  input,select{background:#0d1626;border:1px solid #2a3c58;border-radius:9px;padding:9px 11px;color:#fff;font-size:12px;font-family:inherit;width:100%}
+  .btn{background:var(--accent);border:0;border-radius:9px;padding:9px 13px;color:#04212e;font-weight:700;font-size:12px;cursor:pointer;white-space:nowrap;font-family:inherit}
+  .btn.ghost{background:#ffffff10;color:#dbe6f5;border:1px solid #ffffff1c}
+  .btn.green{background:var(--green);color:#052e16}.btn.red{background:var(--red);color:#fff}
+  .sysrow{display:flex;justify-content:space-between;gap:10px;font-size:12px;padding:7px 0;border-bottom:1px solid #ffffff0c}
+  .sysrow:last-child{border:0}.sysrow span{color:var(--muted)}.sysrow b{text-align:right;word-break:break-word}
+  .appgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px}
+  .apptile{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:14px 10px;cursor:pointer;text-align:center;color:#fff;font-family:inherit;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:7px}
+  .apptile .ic{font-size:24px}
+  .note{font-size:11px;color:var(--muted);line-height:1.55}
+  .taskbar{position:absolute;left:0;right:0;bottom:0;height:60px;background:rgba(8,13,24,.86);backdrop-filter:blur(16px);border-top:1px solid var(--line);display:flex;align-items:center;justify-content:center;gap:10px;padding:0 14px}
+  .tb-btn{width:46px;height:44px;border-radius:12px;border:0;background:transparent;color:#dbe6f5;cursor:pointer;font-size:19px;display:grid;place-items:center}
+  .tb-btn:hover{background:#ffffff12}.tb-btn.on{background:#0ea5e933}
+  .tb-sp{flex:1}
+  .toast{position:fixed;left:50%;bottom:74px;transform:translateX(-50%);background:#1f2937;color:#fff;font-size:12px;padding:8px 14px;border-radius:999px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:60}
+  .toast.on{opacity:1}
+  .hidden{display:none}
+  .term{background:#05080f;border:1px solid #1e2d45;border-radius:12px;padding:12px;font-family:Consolas,monospace;font-size:12px;min-height:170px;max-height:230px;overflow:auto;white-space:pre-wrap;color:#9fe8b0;line-height:1.5}
+  .media-box{border-radius:14px;overflow:hidden;background:#000;display:grid;place-items:center;min-height:200px}
+  .media-box video,.media-box audio{max-width:100%;max-height:300px}
+  .prog{height:5px;background:#22324d;border-radius:99px;overflow:hidden;margin-top:10px}
+  .prog>i{display:block;height:100%;background:var(--accent);width:0}
+</style></head>
+<body>
+<div class="desktop">
+  <div class="topbar">
+    <div class="brand">GoOS 1™ <span>PC OS</span></div>
+    <div class="tb-right">
+      <span class="tb-chip" id="tb-net">Online</span>
+      <span class="tb-chip" id="tb-bat">Battery --</span>
+      <span class="clock" id="tb-clock">--:--</span>
+    </div>
+  </div>
+  <div class="workspace">
+    <aside class="sidebar" id="sidebar"></aside>
+    <main class="main" id="main"></main>
+  </div>
+  <div class="taskbar">
+    <button class="tb-btn" onclick="go('dashboard')" title="Dashboard">⊞</button>
+    <button class="tb-btn" onclick="go('files')" title="Files">🗀</button>
+    <button class="tb-btn" onclick="go('apps')" title="Apps">◫</button>
+    <button class="tb-btn" onclick="go('media')" title="Media">▶</button>
+    <span class="tb-sp"></span>
+    <button class="tb-btn" onclick="go('settings')" title="Settings">⚙</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const $=(s,r=document)=>r.querySelector(s);
+const mainEl=$('#main');
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
+const state={view:'dashboard', sys:null, battery:null, weather:null, weatherErr:null, markets:null, marketsErr:null,
+  files:[], folder:'', media:{el:null,url:null,name:''}, term:[], note:LS.get('gopc_note','')};
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),1900);}
+function pad(n){return String(n).padStart(2,'0');}
+function fmtSize(b){ if(b==null) return ''; if(b<1024) return b+' B'; if(b<1048576) return (b/1024).toFixed(1)+' KB'; if(b<1073741824) return (b/1048576).toFixed(1)+' MB'; return (b/1073741824).toFixed(2)+' GB'; }
+
+/* native bridge */
+function hasNative(){return !!(window.chrome&&window.chrome.webview);}
+function nativeSend(o){try{if(hasNative())window.chrome.webview.postMessage(typeof o==='string'?o:JSON.stringify(o));}catch(e){}}
+function openExternal(u){ if(hasNative()) nativeSend({type:'launch',target:u}); else window.open(u,'_blank','noopener'); }
+function initBridge(){
+  if(!hasNative()) return;
+  window.chrome.webview.addEventListener('message',(ev)=>{
+    let d=ev.data; if(typeof d==='string'){try{d=JSON.parse(d);}catch(e){return;}}
+    if(!d||d.type!=='sysinfo') return;
+    state.sys=d;
+    if(d.battery&&d.battery.percent!=null) state.battery={level:d.battery.percent/100,charging:!!d.battery.charging};
+    tickStatus(); if(['dashboard','settings'].includes(state.view)) render();
+  });
+  nativeSend('sysinfo');
+}
+async function refreshBattery(){
+  try{ if(!navigator.getBattery) return; const b=await navigator.getBattery(); state.battery={level:b.level,charging:b.charging};
+    const upd=()=>{ state.battery={level:b.level,charging:b.charging}; tickStatus(); if(state.view==='dashboard') render(); };
+    b.addEventListener('levelchange',upd); b.addEventListener('chargingchange',upd); tickStatus();
+  }catch(e){}
+}
+function tickStatus(){
+  const d=new Date(); $('#tb-clock').textContent=pad(d.getHours())+':'+pad(d.getMinutes());
+  const b=state.battery; $('#tb-bat').textContent='Battery '+(b&&b.level!=null?(Math.round(b.level*100)+'%'+(b.charging?' ⚡':'')):'--');
+  $('#tb-net').textContent=navigator.onLine?'Online':'Offline';
+}
+
+/* live data */
+function wxDesc(c){ if(c===0)return'Clear'; if(c<4)return'Mainly Clear'; if(c<50)return'Partly Cloudy'; if(c<60)return'Rain'; if(c<70)return'Snow'; if(c<80)return'Showers'; return'Cloudy'; }
+function loadWeather(){
+  state.weatherErr=null;
+  if(!navigator.geolocation){ state.weatherErr='Geolocation unavailable'; if(state.view==='dashboard') render(); return; }
+  navigator.geolocation.getCurrentPosition(async p=>{
+    try{
+      const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude='+p.coords.latitude+'&longitude='+p.coords.longitude+'&current=temperature_2m,weather_code,wind_speed_10m&timezone=auto');
+      const j=await r.json();
+      state.weather={temp:Math.round(j.current.temperature_2m),desc:wxDesc(j.current.weather_code),wind:Math.round(j.current.wind_speed_10m),place:'Your location'};
+    }catch(e){ state.weatherErr=e.message||'Weather unavailable'; }
+    if(state.view==='dashboard') render();
+  },()=>{ state.weatherErr='Allow location for live weather'; if(state.view==='dashboard') render(); },{timeout:9000,maximumAge:300000});
+}
+async function loadMarkets(){
+  state.marketsErr=null;
+  try{
+    const r=await fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,solana&vs_currencies=usd&include_24hr_change=true');
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    const j=await r.json();
+    state.markets={btc:j.bitcoin.usd,btcChg:j.bitcoin.usd_24h_change,eth:j.ethereum.usd,ethChg:j.ethereum.usd_24h_change,sol:j.solana.usd,solChg:j.solana.usd_24h_change};
+  }catch(e){ state.marketsErr=e.message||'Markets unavailable'; }
+  if(state.view==='dashboard') render();
+}
+
+/* nav */
+const NAV=[['dashboard','Dashboard','⊞'],['files','Files','🗀'],['apps','Apps & Games','◫'],['media','Media Player','▶'],['notes','Notes','✎'],['terminal','Terminal','>_'],['browser','Browser','🌐'],['updates','Updates','⟳'],['settings','Settings','⚙']];
+function go(v){ state.view=v; if(v==='dashboard'){ if(!state.weather&&!state.weatherErr) loadWeather(); if(!state.markets&&!state.marketsErr) loadMarkets(); } render(); }
+
+/* dashboard */
+function renderDashboard(){
+  const s=state.sys, b=state.battery, w=state.weather, m=state.markets;
+  const bat=b&&b.level!=null?(Math.round(b.level*100)+'%'+(b.charging?' charging':'')):'not reported';
+  const wx = w? w.temp+'°' : (state.weatherErr||'Loading…');
+  const mk = m? '$'+Math.round(m.btc).toLocaleString()+' ('+(m.btcChg>=0?'+':'')+Number(m.btcChg).toFixed(2)+'%)' : (state.marketsErr||'Loading…');
+  mainEl.innerHTML =
+    '<div class="page-head"><div><h1>Dashboard</h1><p>Desktop productivity and gaming dashboard — GoOS 1™ PC OS</p></div><div class="note">GoSo Softwere\'s Inc.</div></div>'+
+    '<div class="cards">'+
+      '<div class="card"><div class="lab">Computer</div><div class="val sm">'+esc(s&&s.machine||'—')+'</div><div class="sub">'+esc(s&&s.os||'')+'</div></div>'+
+      '<div class="card"><div class="lab">Battery</div><div class="val">'+bat+'</div><div class="sub">Live Windows power status</div></div>'+
+      '<div class="card"><div class="lab">Wi‑Fi</div><div class="val sm">'+esc(s&&s.wifi&&s.wifi.ssid||'Not connected')+'</div><div class="sub">'+(s&&s.wifi&&s.wifi.signal?esc(s.wifi.signal):'Signal not reported')+'</div></div>'+
+      '<div class="card"><div class="lab">Bluetooth</div><div class="val">'+(s&&s.bluetooth?s.bluetooth.length:'—')+'</div><div class="sub">Active Bluetooth devices</div></div>'+
+      '<div class="card"><div class="lab">Weather</div><div class="val">'+esc(wx)+'</div><div class="sub">'+esc(w?w.desc+' • wind '+w.wind+' km/h':'')+'</div></div>'+
+      '<div class="card"><div class="lab">Markets</div><div class="val sm">'+esc(mk)+'</div><div class="sub">BTC live from CoinGecko</div></div>'+
+    '</div>'+
+    '<div class="card"><h3>Quick Launch</h3><div class="appgrid">'+
+      [['files','🗀','Files'],['apps','◫','Apps & Games'],['media','▶','Media Player'],['terminal','>_','Terminal'],['browser','🌐','Browser'],['updates','⟳','Updates'],['settings','⚙','Settings'],['notes','✎','Notes']].map(a=>'<button class="apptile" onclick="go(\''+a[0]+'\')"><span class="ic">'+a[1]+'</span>'+a[2]+'</button>').join('')+
+    '</div></div>'+
+    '<div class="card"><h3>GoOS 1 Trademark</h3><div class="note">Portable Windows gaming &amp; productivity platform by GoSo Softwere\'s Inc. — latest release 26G02. All data stays on your drive; no accounts required.</div></div>';
+  if(!state.weather&&!state.weatherErr) loadWeather();
+  if(!state.markets&&!state.marketsErr) loadMarkets();
+}
+
+/* files */
+function renderFiles(){
+  mainEl.innerHTML =
+    '<div class="page-head"><div><h1>Files</h1><p>Browse real files from this PC — pick files or a folder to list them.</p></div></div>'+
+    '<div class="card"><h3>Open</h3>'+
+      '<div class="row"><button class="btn" onclick="document.getElementById(\'fdir\').click()">Open folder</button><button class="btn ghost" onclick="document.getElementById(\'ffiles\').click()">Pick files</button><button class="btn ghost" onclick="state.files=[];renderFiles()">Clear list</button></div>'+
+      '<input type="file" id="fdir" webkitdirectory class="hidden" style="display:none" onchange="loadFiles(this)">'+
+      '<input type="file" id="ffiles" multiple class="hidden" style="display:none" onchange="loadFiles(this)">'+
+      '<div class="note" style="margin-top:8px">'+(state.files.length? state.files.length+' file(s) listed — click a file to open it in the default app.':'No files listed yet.')+'</div>'+
+    '</div>'+
+    '<div class="files" id="filegrid">'+state.files.map((f,i)=>{
+      const ext=(f.name.split('.').pop()||'').toLowerCase();
+      const ic=['png','jpg','jpeg','gif','webp','bmp'].includes(ext)?'🖼':['mp4','mkv','webm','mov','avi'].includes(ext)?'🎞':['mp3','wav','flac','ogg','m4a'].includes(ext)?'🎵':['pdf'].includes(ext)?'📕':['zip','rar','7z'].includes(ext)?'🗜':['exe','msi','bat','cmd'].includes(ext)?'⚙':['txt','md','json','xml','csv','html','css','js'].includes(ext)?'📄':'📁';
+      return '<button class="file" onclick="openFile('+i+')"><span class="ic">'+ic+'</span><span class="nm">'+esc(f.name)+'</span><span class="sz">'+fmtSize(f.size)+(f.rel?(' · '+esc(f.rel)):'')+'</span></button>';
+    }).join('')+'</div>';
+}
+function loadFiles(input){
+  const arr=Array.from(input.files||[]);
+  if(!arr.length){ toast('No files selected'); return; }
+  state.files=arr.map(f=>({name:f.name, size:f.size, rel:f.webkitRelativePath||'', file:f}));
+  renderFiles(); toast('Listed '+state.files.length+' file(s)');
+}
+function openFile(i){
+  const f=state.files[i]; if(!f||!f.file) return;
+  const url=URL.createObjectURL(f.file);
+  const a=document.createElement('a'); a.href=url; a.target='_blank'; a.rel='noopener'; a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+  toast('Opening '+f.name);
+}
+
+/* apps */
+function renderApps(){
+  const apps=[
+    ['Files','🗀','files'],['Media Player','▶','media'],['Notes','✎','notes'],['Terminal','>_','terminal'],['Browser','🌐','browser'],['Updates','⟳','updates'],['Settings','⚙','settings'],
+  ];
+  mainEl.innerHTML =
+    '<div class="page-head"><div><h1>Apps &amp; Games</h1><p>Productivity and gaming apps plus GoOS links.</p></div></div>'+
+    '<div class="card"><h3>Built-in</h3><div class="appgrid">'+apps.map(a=>'<button class="apptile" onclick="go(\''+a[2]+'\')"><span class="ic">'+a[1]+'</span>'+a[0]+'</button>').join('')+'</div></div>'+
+    '<div class="card"><h3>GoGaming &amp; Store</h3><div class="appgrid">'+
+      '<button class="apptile" onclick="openExternal(\'https://github.com/GoSo-Softweres-Real/PlayForge\')"><span class="ic">🕹</span>PlayForge</button>'+
+      '<button class="apptile" onclick="openExternal(\'https://goso-softweres-real.github.io/goos-website/\')"><span class="ic">🌐</span>GoOS Website</button>'+
+      '<button class="apptile" onclick="openExternal(\'https://github.com/GoSo-Softweres-Real/goos-website/releases\')"><span class="ic">🚀</span>Releases</button>'+
+      '<button class="apptile" onclick="openExternal(\'https://github.com/GoSo-Softweres-Real/goos-website/releases/tag/26G02\')"><span class="ic">📦</span>26G02</button>'+
+      '<button class="apptile" onclick="openExternal(\'https://goso-softweres-real.github.io/goos-website/release-support-center.html\')"><span class="ic">🛟</span>Support</button>'+
+      '<button class="apptile" onclick="openExternal(\'https://github.com/GoSo-Softweres-Real/GoSo-Android\')"><span class="ic">📱</span>GoSo Android</button>'+
+    '</div></div>';
+}
+
+/* media */
+function renderMedia(){
+  const m=state.media;
+  mainEl.innerHTML =
+    '<div class="page-head"><div><h1>Media Player</h1><p>Play real video or audio files from this PC.</p></div></div>'+
+    '<div class="card"><h3>Player</h3>'+
+      '<div class="media-box" id="mediabox">'+(m.el?'':'<div class="note" style="padding:20px">Choose a real media file to play.</div>')+'</div>'+
+      '<div class="prog"><i id="mprog"></i></div>'+
+      '<div class="note" id="mtime" style="margin-top:6px">'+(m.name?esc(m.name):'No file loaded')+'</div>'+
+      '<div class="row"><button class="btn" onclick="document.getElementById(\'mfile\').click()">Choose video / audio</button><button class="btn ghost" onclick="toggleMedia()">Play / Pause</button><button class="btn ghost" onclick="closeMedia()">Stop</button></div>'+
+      '<input type="file" id="mfile" accept="video/*,audio/*" class="hidden" style="display:none" onchange="loadMedia(this)">'+
+    '</div>';
+  if(m.el){ const box=$('#mediabox'); box.innerHTML=''; box.appendChild(m.el); }
+}
+function loadMedia(input){
+  const f=input.files&&input.files[0]; if(!f) return;
+  closeMedia(true);
+  const url=URL.createObjectURL(f);
+  const isVideo=(f.type||'').startsWith('video/')||/\.(mp4|mkv|webm|mov|avi)$/i.test(f.name);
+  const el=document.createElement(isVideo?'video':'audio'); el.src=url; el.controls=true; el.style.maxWidth='100%'; el.style.maxHeight='300px';
+  state.media={el,url,name:f.name};
+  el.addEventListener('timeupdate',()=>{ const p=$('#mprog'); if(p&&el.duration) p.style.width=(el.currentTime/el.duration*100)+'%'; const t=$('#mtime'); if(t) t.textContent=f.name+' — '+pad(Math.floor(el.currentTime/60))+':'+pad(Math.floor(el.currentTime%60))+' / '+pad(Math.floor(el.duration/60)||0)+':'+pad(Math.floor(el.duration%60)||0); });
+  el.play().catch(()=>{});
+  renderMedia();
+}
+function toggleMedia(){ const m=state.media; if(!m.el){ toast('Choose a file first'); return; } if(m.el.paused) m.el.play().catch(()=>{}); else m.el.pause(); }
+function closeMedia(silent){ const m=state.media; if(m.el){ try{m.el.pause();}catch(e){} } if(m.url){ try{URL.revokeObjectURL(m.url);}catch(e){} } state.media={el:null,url:null,name:''}; if(!silent&&state.view==='media') renderMedia(); }
+
+/* notes */
+function renderNotes(){
+  mainEl.innerHTML='<div class="page-head"><div><h1>Notes</h1><p>Saved locally on this device.</p></div></div>'+
+    '<div class="card"><textarea id="note" rows="12" style="width:100%;background:#0d1626;border:1px solid #2a3c58;border-radius:10px;padding:12px;color:#fff;font-family:inherit;font-size:13px" placeholder="Write a note…">'+esc(state.note)+'</textarea>'+
+    '<div class="row"><button class="btn" onclick="saveNote()">Save note</button></div></div>';
+}
+function saveNote(){ state.note=$('#note').value; LS.set('gopc_note',state.note); toast('Note saved'); }
+
+/* terminal */
+function renderTerminal(){
+  mainEl.innerHTML='<div class="page-head"><div><h1>Terminal</h1><p>Safe command helper — opens real Windows tools; no arbitrary shell execution.</p></div></div>'+
+    '<div class="card"><div class="term" id="termout">'+esc(state.term.join('\n')||'GoOS 1™ PC OS terminal helper\nChoose a command below.')+'</div>'+
+    '<div class="row"><button class="btn ghost" onclick="termRun(\'ipconfig\')">ipconfig</button><button class="btn ghost" onclick="termRun(\'systeminfo\')">systeminfo</button><button class="btn ghost" onclick="termRun(\'tasklist\')">tasklist</button><button class="btn ghost" onclick="termRun(\'ver\')">ver</button><button class="btn ghost" onclick="termClear()">Clear</button></div>'+
+    '<div class="note" style="margin-top:8px">Tip: open Command Prompt / PowerShell from Windows for full shell access. These helpers open read-only system tools in a console window.</div></div>';
+}
+function termRun(cmd){
+  state.term.push('> '+cmd);
+  const out=$('#termout'); if(out){ out.textContent=state.term.join('\n'); out.scrollTop=out.scrollHeight; }
+  const map={ipconfig:'ipconfig /all',systeminfo:'systeminfo',tasklist:'tasklist',ver:'cmd /c ver'};
+  if(hasNative()) nativeSend({type:'launch',target:'cmd.exe /k '+map[cmd]});
+  else { state.term.push('(Native shell not available in browser preview — run "'+map[cmd]+'" in Windows Command Prompt.)'); if(out) out.textContent=state.term.join('\n'); }
+}
+function termClear(){ state.term=[]; renderTerminal(); }
+
+/* browser */
+function renderBrowser(){
+  mainEl.innerHTML='<div class="page-head"><div><h1>Browser</h1><p>Open real websites in your default browser.</p></div></div>'+
+    '<div class="card"><h3>Open URL</h3><div class="row"><input id="url" placeholder="https://example.com"><button class="btn" onclick="openUrl()">Open</button></div>'+
+    '<div class="row" style="flex-wrap:wrap"><button class="btn ghost" onclick="openExternal(\'https://goso-softweres-real.github.io/goos-website/\')">GoOS Website</button><button class="btn ghost" onclick="openExternal(\'https://github.com/GoSo-Softweres-Real/goos-website/releases\')">Releases</button><button class="btn ghost" onclick="openExternal(\'https://github.com/GoSo-Softweres-Real\')">GitHub</button></div></div>';
+}
+function openUrl(){ let u=$('#url').value.trim(); if(!u){ toast('Enter a URL'); return; } if(!/^https?:\/\//i.test(u)) u='https://'+u; openExternal(u); }
+
+/* updates */
+function renderUpdates(){
+  mainEl.innerHTML='<div class="page-head"><div><h1>Updates</h1><p>GoOS 1 Trademark release channel.</p></div></div>'+
+    '<div class="cards">'+
+      '<div class="card"><div class="lab">Installed edition</div><div class="val sm">GoOS 1™ PC OS</div><div class="sub">Version 1.0.0</div></div>'+
+      '<div class="card"><div class="lab">Latest GoOS release</div><div class="val sm">26G02</div><div class="sub">Project Go1</div></div>'+
+    '</div>'+
+    '<div class="card"><h3>Release links</h3><div class="appgrid">'+
+      '<button class="apptile" onclick="openExternal(\'https://github.com/GoSo-Softweres-Real/goos-website/releases/tag/26G02\')"><span class="ic">📦</span>26G02</button>'+
+      '<button class="apptile" onclick="openExternal(\'https://github.com/GoSo-Softweres-Real/goos-website/releases\')"><span class="ic">🚀</span>All releases</button>'+
+      '<button class="apptile" onclick="openExternal(\'https://goso-softweres-real.github.io/goos-website/release-support-center.html\')"><span class="ic">🛟</span>Support Center</button>'+
+    '</div></div>';
+}
+
+/* settings */
+function renderSettings(){
+  const s=state.sys, b=state.battery;
+  const rows=[
+    ['Edition','GoOS 1™ PC OS'],
+    ['Computer',s&&s.machine||'—'],
+    ['OS',s&&s.os||'—'],
+    ['Battery',b&&b.level!=null?(Math.round(b.level*100)+'%'+(b.charging?' charging':'')):'not reported'],
+    ['Wi‑Fi',s&&s.wifi&&s.wifi.ssid||'Not connected'],
+    ['Wi‑Fi signal',s&&s.wifi&&s.wifi.signal||'—'],
+    ['Bluetooth devices',s&&s.bluetooth?String(s.bluetooth.length):'—'],
+    ['Network',navigator.onLine?'Online':'Offline'],
+    ['Platform',navigator.userAgentData&&navigator.userAgentData.platform||navigator.platform||'—'],
+    ['Language',navigator.language||'—']
+  ];
+  mainEl.innerHTML='<div class="page-head"><div><h1>Settings</h1><p>Live device information and about.</p></div><button class="btn ghost" onclick="nativeSend(\'sysinfo\');toast(\'Refreshing…\')">Refresh</button></div>'+
+    '<div class="card"><h3>Device</h3>'+rows.map(r=>'<div class="sysrow"><span>'+esc(r[0])+'</span><b>'+esc(r[1])+'</b></div>').join('')+'</div>'+
+    '<div class="card"><h3>About</h3><div class="note">GoOS 1™ PC OS · GoOS 1 Trademark · Project Go1<br>GoSo Softwere\'s Inc. — portable Windows gaming &amp; productivity platform.</div></div>';
+}
+
+/* sidebar + render */
+function renderSidebar(){
+  $('#sidebar').innerHTML='<div class="side-title">GoOS 1™ PC OS</div>'+NAV.map(n=>'<button class="navbtn'+(state.view===n[0]?' on':'')+'" onclick="go(\''+n[0]+'\')"><span class="ic">'+n[2]+'</span>'+n[1]+'</button>').join('')+
+    '<div class="side-title" style="margin-top:10px">Quick links</div>'+
+    '<button class="navbtn" onclick="openExternal(\'https://goso-softweres-real.github.io/goos-website/\')"><span class="ic">🌐</span>GoOS Website</button>'+
+    '<button class="navbtn" onclick="openExternal(\'https://github.com/GoSo-Softweres-Real/goos-website/releases\')"><span class="ic">🚀</span>Releases</button>';
+}
+function render(){
+  tickStatus(); renderSidebar();
+  document.querySelectorAll('.taskbar .tb-btn').forEach(b=>b.classList.remove('on'));
+  const v=state.view;
+  if(v==='dashboard') return renderDashboard();
+  if(v==='files') return renderFiles();
+  if(v==='apps') return renderApps();
+  if(v==='media') return renderMedia();
+  if(v==='notes') return renderNotes();
+  if(v==='terminal') return renderTerminal();
+  if(v==='browser') return renderBrowser();
+  if(v==='updates') return renderUpdates();
+  if(v==='settings') return renderSettings();
+  renderDashboard();
+}
+setInterval(tickStatus,1000);
+window.addEventListener('online',tickStatus); window.addEventListener('offline',tickStatus);
+initBridge(); refreshBattery(); render();
+</script>
+</body></html>

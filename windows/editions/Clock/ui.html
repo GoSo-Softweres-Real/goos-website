@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GoOS 1™ Smart Clock OS</title>
+<style>
+  :root{--bg:#0b0f14;--panel:#131a22;--panel2:#1a2430;--line:#243040;--text:#f3f6fb;--muted:#93a1b5;--accent:#38bdf8;--green:#22c55e;--amber:#f59e0b;--red:#ef4444;}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{font-family:"Segoe UI",Inter,Arial,sans-serif;color:var(--text);background:radial-gradient(circle at 20% 0%,#16263a,#0b0f14 55%);overflow:auto}
+  .wrap{padding:20px 24px 26px;min-height:100%;display:flex;flex-direction:column;gap:16px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+  .brand{font-size:14px;font-weight:700;letter-spacing:.4px}
+  .brand span{color:var(--accent)}
+  .chips{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{background:#ffffff10;border:1px solid #ffffff18;border-radius:999px;padding:6px 12px;font-size:12px;color:#dbe6f5}
+  .hero{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .clock{font-size:clamp(64px,11vw,132px);font-weight:300;line-height:.95;letter-spacing:-2px;font-variant-numeric:tabular-nums}
+  .clock small{font-size:.28em;color:var(--muted);margin-left:8px;letter-spacing:0}
+  .date{font-size:18px;color:#cbd5e1;margin-top:8px}
+  .hero-right{text-align:right}
+  .hero-right .next{font-size:13px;color:var(--muted)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+  .card h2{margin:0 0 10px;font-size:13px;letter-spacing:1.2px;text-transform:uppercase;color:#9fb3cc;display:flex;align-items:center;justify-content:space-between}
+  .card h2 button{background:#ffffff10;border:1px solid #ffffff1c;color:#dbe6f5;border-radius:8px;padding:4px 8px;font-size:11px;cursor:pointer}
+  /* alarms */
+  .alarm{display:flex;align-items:center;gap:10px;background:var(--panel2);border-radius:10px;padding:9px 10px;margin-bottom:8px}
+  .alarm .t{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
+  .alarm .l{font-size:11px;color:var(--muted)}
+  .alarm .sp{flex:1}
+  .alarm button{background:transparent;border:0;color:#cbd5e1;cursor:pointer;font-size:13px;padding:4px}
+  .alarm.off .t{opacity:.4}
+  .switch{width:38px;height:20px;border-radius:999px;background:#334155;border:0;position:relative;cursor:pointer;flex:0 0 auto}
+  .switch::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s}
+  .switch.on{background:var(--green)}
+  .switch.on::after{left:20px}
+  .row{display:flex;gap:8px;align-items:center;margin-top:6px}
+  input,select{background:#0f1620;border:1px solid #2a3848;border-radius:9px;padding:8px 10px;color:#fff;font-size:12px;font-family:inherit;width:100%}
+  .btn{background:var(--accent);border:0;border-radius:9px;padding:9px 12px;color:#04212e;font-weight:700;font-size:12px;cursor:pointer;white-space:nowrap}
+  .btn.ghost{background:#ffffff10;color:#dbe6f5;border:1px solid #ffffff1c}
+  /* calendar */
+  .cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;font-size:13px;font-weight:600}
+  .cal-head button{background:#ffffff10;border:1px solid #ffffff1c;color:#fff;border-radius:8px;width:26px;height:26px;cursor:pointer}
+  .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:11px}
+  .cal .dow{color:var(--muted);font-size:10px;padding:2px 0}
+  .cal .day{padding:5px 0;border-radius:8px;color:#dbe6f5}
+  .cal .day.mut{color:#526074}
+  .cal .day.today{background:var(--accent);color:#04212e;font-weight:700}
+  /* weather */
+  .wx-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .wx-temp{font-size:40px;font-weight:300;line-height:1}
+  .wx-desc{font-size:12px;color:var(--muted);text-align:right;line-height:1.5}
+  .wx-row{display:flex;gap:8px;margin-top:10px}
+  .wx-box{flex:1;background:var(--panel2);border-radius:10px;padding:9px 10px}
+  .wx-box b{display:block;font-size:14px;margin-top:3px}
+  .wx-box span{font-size:10px;color:var(--muted)}
+  /* smart home */
+  .home-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .dev{background:var(--panel2);border:1px solid #ffffff10;border-radius:12px;padding:11px;cursor:pointer;text-align:left;color:#fff;font-family:inherit}
+  .dev .ic{font-size:18px}
+  .dev .nm{font-size:12px;font-weight:600;margin-top:6px}
+  .dev .st{font-size:10px;color:var(--muted);margin-top:2px}
+  .dev.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+  .dev.on .st{color:var(--accent)}
+  .thermo{display:flex;align-items:center;justify-content:space-between;background:var(--panel2);border-radius:12px;padding:10px 12px;margin-top:8px}
+  .thermo button{width:30px;height:30px;border-radius:8px;border:0;background:#ffffff12;color:#fff;font-size:16px;cursor:pointer}
+  .thermo .val{font-size:20px;font-weight:600}
+  /* sys */
+  .sys{display:flex;justify-content:space-between;font-size:12px;padding:6px 0;border-bottom:1px solid #ffffff0c}
+  .sys:last-child{border:0}
+  .sys span{color:var(--muted)}
+  /* ringing overlay */
+  .ring{position:fixed;inset:0;background:rgba(5,10,18,.92);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:50;text-align:center}
+  .ring.on{display:flex}
+  .ring .big{font-size:80px;font-weight:300;animation:pulse 1s infinite}
+  .ring .lbl{font-size:20px;color:#cbd5e1}
+  @keyframes pulse{50%{opacity:.45}}
+  .ring .acts{display:flex;gap:12px;margin-top:8px}
+  .ring .acts button{border:0;border-radius:12px;padding:14px 26px;font-size:15px;font-weight:700;cursor:pointer}
+  .stop{background:var(--red);color:#fff}.snooze{background:#ffffff18;color:#fff}
+  .toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#1f2937;color:#fff;font-size:12px;padding:8px 14px;border-radius:999px;opacity:0;transition:opacity .25s;pointer-events:none}
+  .toast.on{opacity:1}
+</style></head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">GoOS 1™ <span>Smart Clock OS</span></div>
+    <div class="chips">
+      <span class="chip" id="c-wx">Weather: --</span>
+      <span class="chip" id="c-bat">Battery: --</span>
+      <span class="chip" id="c-net">Network: --</span>
+    </div>
+  </header>
+  <div class="hero">
+    <div>
+      <div class="clock" id="clock">--:--<small id="sec"></small></div>
+      <div class="date" id="date">—</div>
+    </div>
+    <div class="hero-right">
+      <div class="next" id="nextalarm">No alarms set</div>
+    </div>
+  </div>
+  <div class="grid">
+    <div class="card">
+      <h2>Alarms <span id="alarmcount"></span></h2>
+      <div id="alarms"></div>
+      <div class="row">
+        <input type="time" id="atime" value="07:00">
+        <input id="alabel" placeholder="Label (e.g. Wake up)">
+        <button class="btn" onclick="addAlarm()">Add</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Calendar</h2>
+      <div class="cal-head"><button onclick="calNav(-1)">‹</button><span id="calmonth"></span><button onclick="calNav(1)">›</button></div>
+      <div class="cal" id="cal"></div>
+    </div>
+    <div class="card">
+      <h2>Weather <button onclick="loadWeather(true)">Refresh</button></h2>
+      <div id="weather"><div class="wx-desc" style="text-align:left">Loading live weather…</div></div>
+      <div class="row"><input id="wcity" placeholder="Search city…"><button class="btn ghost" onclick="searchCity()">Go</button></div>
+    </div>
+    <div class="card">
+      <h2>Smart Home</h2>
+      <div class="home-grid" id="homegrid"></div>
+      <div class="thermo"><button onclick="thermo(-1)">−</button><div style="text-align:center"><div class="val" id="thermov">22°C</div><div style="font-size:10px;color:var(--muted)">Thermostat</div></div><button onclick="thermo(1)">+</button></div>
+    </div>
+    <div class="card">
+      <h2>System</h2>
+      <div id="sysinfo"></div>
+    </div>
+  </div>
+</div>
+<div class="ring" id="ring">
+  <div class="big" id="ringtime">07:00</div>
+  <div class="lbl" id="ringlabel">Alarm</div>
+  <div class="acts"><button class="stop" onclick="stopAlarm()">Stop</button><button class="snooze" onclick="snoozeAlarm()">Snooze 5 min</button></div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const $ = (s,r=document)=>r.querySelector(s);
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
+const state={
+  alarms: LS.get('goclock_alarms',[]),
+  home: LS.get('goclock_home',{lights:false,fan:false,lock:true,tv:false,coffee:false}),
+  thermo: LS.get('goclock_thermo',22),
+  calDate:new Date(),
+  weather:null, wxErr:null,
+  ringing:null, audioCtx:null, beepTimer:null,
+  sys:null, battery:null
+};
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),1800);}
+function pad(n){return String(n).padStart(2,'0');}
+
+/* clock */
+function tick(){
+  const d=new Date();
+  $('#clock').firstChild.textContent=pad(d.getHours())+':'+pad(d.getMinutes());
+  $('#sec').textContent=':'+pad(d.getSeconds());
+  $('#date').textContent=d.toLocaleDateString(undefined,{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  checkAlarms(d);
+}
+function checkAlarms(d){
+  if(state.ringing) return;
+  const hm=pad(d.getHours())+':'+pad(d.getMinutes());
+  for(const a of state.alarms){
+    if(!a.on) continue;
+    if(a.time===hm && d.getSeconds()<2 && a.last!==d.toDateString()+hm){
+      a.last=d.toDateString()+hm; LS.set('goclock_alarms',state.alarms);
+      ring(a);
+      break;
+    }
+  }
+}
+function ring(a){
+  state.ringing=a;
+  $('#ringtime').textContent=a.time;
+  $('#ringlabel').textContent=a.label||'Alarm';
+  $('#ring').classList.add('on');
+  startBeep();
+}
+function startBeep(){
+  stopBeep();
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
+    state.audioCtx=state.audioCtx||new AC();
+    const ctx=state.audioCtx;
+    const beep=()=>{ const o=ctx.createOscillator(),g=ctx.createGain(); o.type='sine'; o.frequency.value=880; g.gain.setValueAtTime(0.0001,ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.35,ctx.currentTime+0.02); g.gain.exponentialRampToValueAtTime(0.0001,ctx.currentTime+0.35); o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+0.38); };
+    beep(); state.beepTimer=setInterval(beep,900);
+  }catch(e){}
+}
+function stopBeep(){ if(state.beepTimer){clearInterval(state.beepTimer);state.beepTimer=null;} }
+function stopAlarm(){ stopBeep(); state.ringing=null; $('#ring').classList.remove('on'); }
+function snoozeAlarm(){
+  if(!state.ringing) return;
+  const d=new Date(Date.now()+5*60000);
+  state.alarms.push({time:pad(d.getHours())+':'+pad(d.getMinutes()), label:(state.ringing.label||'Alarm')+' (snooze)', on:true});
+  LS.set('goclock_alarms',state.alarms);
+  stopAlarm(); renderAlarms(); toast('Snoozed 5 minutes');
+}
+
+/* alarms UI */
+function renderAlarms(){
+  const el=$('#alarms');
+  const list=[...state.alarms].sort((a,b)=>a.time.localeCompare(b.time));
+  el.innerHTML = list.length? list.map(a=>{
+    const i=state.alarms.indexOf(a);
+    return '<div class="alarm'+(a.on?'':' off')+'"><div><div class="t">'+esc(a.time)+'</div><div class="l">'+esc(a.label||'Alarm')+'</div></div><div class="sp"></div>'+
+      '<button class="switch'+(a.on?' on':'')+'" onclick="toggleAlarm('+i+')" aria-label="Toggle"></button>'+
+      '<button onclick="delAlarm('+i+')" title="Delete">✕</button></div>';
+  }).join('') : '<div style="font-size:12px;color:var(--muted);margin-bottom:8px">No alarms yet. Add one below.</div>';
+  const on=state.alarms.filter(a=>a.on).sort((a,b)=>a.time.localeCompare(b.time));
+  $('#nextalarm').textContent = on.length? ('Next alarm '+on[0].time+(on[0].label?' — '+on[0].label:'')) : 'No alarms set';
+  $('#alarmcount').textContent = state.alarms.length? state.alarms.length+' set' : '';
+}
+function addAlarm(){
+  const t=$('#atime').value, l=$('#alabel').value.trim();
+  if(!t){ toast('Pick a time'); return; }
+  state.alarms.push({time:t, label:l||'Alarm', on:true});
+  LS.set('goclock_alarms',state.alarms); $('#alabel').value=''; renderAlarms(); toast('Alarm added');
+}
+function toggleAlarm(i){ state.alarms[i].on=!state.alarms[i].on; LS.set('goclock_alarms',state.alarms); renderAlarms(); }
+function delAlarm(i){ state.alarms.splice(i,1); LS.set('goclock_alarms',state.alarms); renderAlarms(); }
+
+/* calendar */
+function renderCal(){
+  const d=state.calDate, y=d.getFullYear(), m=d.getMonth();
+  $('#calmonth').textContent=d.toLocaleDateString(undefined,{month:'long',year:'numeric'});
+  const first=new Date(y,m,1), start=first.getDay(), days=new Date(y,m+1,0).getDate(), prevDays=new Date(y,m,0).getDate();
+  const today=new Date();
+  let html=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(x=>'<div class="dow">'+x+'</div>').join('');
+  for(let i=start-1;i>=0;i--) html+='<div class="day mut">'+(prevDays-i)+'</div>';
+  for(let i=1;i<=days;i++){
+    const isToday=(i===today.getDate() && m===today.getMonth() && y===today.getFullYear());
+    html+='<div class="day'+(isToday?' today':'')+'">'+i+'</div>';
+  }
+  const total=start+days, tail=(7-total%7)%7;
+  for(let i=1;i<=tail;i++) html+='<div class="day mut">'+i+'</div>';
+  $('#cal').innerHTML=html;
+}
+function calNav(n){ state.calDate=new Date(state.calDate.getFullYear(), state.calDate.getMonth()+n, 1); renderCal(); }
+
+/* weather */
+function wxDesc(c){ if(c===0)return'Clear'; if(c<4)return'Mainly Clear'; if(c<50)return'Partly Cloudy'; if(c<60)return'Rain'; if(c<70)return'Snow'; if(c<80)return'Showers'; return'Cloudy'; }
+async function fetchWx(lat,lon,place){
+  try{
+    const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&current=temperature_2m,weather_code,wind_speed_10m&hourly=precipitation_probability&forecast_days=1&timezone=auto');
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    const j=await r.json();
+    const rain=j.hourly&&j.hourly.precipitation_probability?(j.hourly.precipitation_probability[new Date().getHours()]||0):null;
+    state.weather={temp:Math.round(j.current.temperature_2m),desc:wxDesc(j.current.weather_code),wind:Math.round(j.current.wind_speed_10m),rain,place};
+    state.wxErr=null;
+    $('#c-wx').textContent='Weather: '+state.weather.temp+'° '+state.weather.desc;
+  }catch(e){ state.wxErr=e.message||'Weather unavailable'; }
+  renderWeather();
+}
+function loadWeather(force){
+  if(state.weather && !force){ renderWeather(); return; }
+  $('#weather').innerHTML='<div class="wx-desc" style="text-align:left">Loading live weather…</div>';
+  if(!navigator.geolocation){ state.wxErr='Geolocation unavailable'; renderWeather(); return; }
+  navigator.geolocation.getCurrentPosition(
+    p=>fetchWx(p.coords.latitude,p.coords.longitude,'Your location'),
+    ()=>{ state.wxErr='Location permission needed — search a city below.'; renderWeather(); },
+    {timeout:9000,maximumAge:300000});
+}
+function searchCity(){
+  const name=($('#wcity').value||'').trim(); if(!name){ toast('Enter a city'); return; }
+  $('#weather').innerHTML='<div class="wx-desc" style="text-align:left">Loading weather for '+esc(name)+'…</div>';
+  fetch('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(name)+'&count=1&language=en&format=json').then(r=>r.json()).then(j=>{
+    if(!j.results||!j.results.length) throw new Error('City not found');
+    const g=j.results[0]; return fetchWx(g.latitude,g.longitude,[g.name,g.admin1,g.country].filter(Boolean).join(', '));
+  }).catch(e=>{ state.wxErr=e.message||'City not found'; renderWeather(); });
+}
+function renderWeather(){
+  const el=$('#weather');
+  if(!state.weather){
+    el.innerHTML='<div class="wx-desc" style="text-align:left">'+esc(state.wxErr||'Loading live weather…')+'</div>';
+    if(state.wxErr){ const b=document.createElement('button'); b.className='btn ghost'; b.style.marginTop='8px'; b.textContent='Use my location'; b.onclick=()=>{ state.wxErr=null; loadWeather(true); }; el.appendChild(b); }
+    return;
+  }
+  const w=state.weather;
+  el.innerHTML='<div class="wx-top"><div class="wx-temp">'+w.temp+'°</div><div class="wx-desc">'+esc(w.desc)+'<br>'+esc(w.place)+'</div></div>'+
+    '<div class="wx-row"><div class="wx-box"><span>Rain</span><b>'+(w.rain==null?'N/A':w.rain+'%')+'</b></div><div class="wx-box"><span>Wind</span><b>'+w.wind+' km/h</b></div></div>';
+}
+
+/* smart home */
+const DEVICES=[['lights','Lights','💡'],['fan','Fan','🌀'],['lock','Front Door','🔒'],['tv','Living Room TV','📺'],['coffee','Coffee Maker','☕']];
+function renderHome(){
+  const h=state.home;
+  $('#homegrid').innerHTML=DEVICES.map(([k,nm,ic])=>{
+    const on=!!h[k];
+    let st = k==='lock' ? (on?'Locked':'Unlocked') : (on?'On':'Off');
+    return '<button class="dev'+(on?' on':'')+'" onclick="toggleDev(\''+k+'\')"><div class="ic">'+ic+'</div><div class="nm">'+nm+'</div><div class="st">'+st+'</div></button>';
+  }).join('');
+  $('#thermov').textContent=state.thermo+'°C';
+}
+function toggleDev(k){ state.home[k]=!state.home[k]; LS.set('goclock_home',state.home); renderHome(); }
+function thermo(d){ state.thermo=Math.max(10,Math.min(35,state.thermo+d)); LS.set('goclock_thermo',state.thermo); renderHome(); }
+
+/* system / native bridge */
+function hasNative(){ return !!(window.chrome&&window.chrome.webview); }
+function initBridge(){
+  if(!hasNative()) return;
+  window.chrome.webview.addEventListener('message',(ev)=>{
+    let d=ev.data; if(typeof d==='string'){ try{d=JSON.parse(d);}catch(e){return;} }
+    if(!d||d.type!=='sysinfo') return;
+    state.sys=d;
+    if(d.battery&&d.battery.percent!=null){ state.battery={level:d.battery.percent/100,charging:!!d.battery.charging}; }
+    renderSystem();
+  });
+  window.chrome.webview.postMessage('sysinfo');
+}
+function renderSystem(){
+  const s=state.sys;
+  const b=state.battery? (Math.round(state.battery.level*100)+'%'+(state.battery.charging?' ⚡':'')) : 'Not reported';
+  $('#c-bat').textContent='Battery: '+b;
+  $('#c-net').textContent='Network: '+(navigator.onLine?'Online':'Offline');
+  const rows=[
+    ['Computer', s&&s.machine||'—'],
+    ['OS', s&&s.os||'—'],
+    ['Battery', b],
+    ['Wi‑Fi', s&&s.wifi&&s.wifi.ssid||'Not connected'],
+    ['Bluetooth devices', s&&s.bluetooth? String(s.bluetooth.length):'—'],
+    ['Edition', 'GoOS 1™ Smart Clock OS']
+  ];
+  $('#sysinfo').innerHTML=rows.map(r=>'<div class="sys"><span>'+esc(r[0])+'</span><b>'+esc(r[1])+'</b></div>').join('');
+}
+async function refreshBattery(){
+  try{
+    if(!navigator.getBattery) return;
+    const b=await navigator.getBattery();
+    state.battery={level:b.level,charging:b.charging};
+    b.addEventListener('levelchange',()=>{state.battery={level:b.level,charging:b.charging};renderSystem();});
+    b.addEventListener('chargingchange',()=>{state.battery={level:b.level,charging:b.charging};renderSystem();});
+    renderSystem();
+  }catch(e){}
+}
+
+renderAlarms(); renderCal(); loadWeather(false); renderHome(); initBridge(); refreshBattery(); tick();
+setInterval(tick,1000);
+window.addEventListener('online',renderSystem); window.addEventListener('offline',renderSystem);
+</script>
+</body></html>
