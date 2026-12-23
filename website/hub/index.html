@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="en" data-theme="dark-blue">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GoOS Hub — All GoOS 1™ OS Editions, APKs, Support &amp; Redeem</title>
+<meta name="description" content="GoOS Hub by GoSo Softwere's Inc. — download GoOS 1™ Laptop OS, GoWatchOS, Smart Clock, TV, Phone, PC, Gaming Console and Tablet OS, APKs, support, end of support, screenshots and AI icons. Buy or redeem each OS for A$5.60 AUD via Stripe.">
+<link rel="icon" href="../goos-1-trademark-logo.png">
+<style>
+  :root{--bg1:#020617;--bg2:#0b1e4d;--panel:#0f1d3dcc;--panel2:#122452;--line:#1e3a8a;--text:#e0f2fe;--muted:#93b4d8;--accent:#38bdf8;--accent2:#6366f1;--ok:#22c55e;--warn:#f59e0b;--bad:#ef4444;--shadow:#0008;}
+  html[data-theme="light-blue"]{--bg1:#e0f2fe;--bg2:#7dd3fc;--panel:#ffffffd9;--panel2:#f0f9ff;--line:#7dd3fc;--text:#0c2a4a;--muted:#3b5b7a;--accent:#0284c7;--accent2:#2563eb;--shadow:#0c2a4a22;}
+  html[data-theme="dark-blue"]{--bg1:#020617;--bg2:#0b1e4d;--panel:#0f1d3dcc;--panel2:#122452;--line:#1e3a8a;--text:#e0f2fe;--muted:#93b4d8;--accent:#38bdf8;--accent2:#6366f1;--shadow:#0008;}
+  html[data-theme="light-purple"]{--bg1:#f3e8ff;--bg2:#d8b4fe;--panel:#ffffffd9;--panel2:#faf5ff;--line:#c4b5fd;--text:#2e1065;--muted:#5b3f8a;--accent:#7c3aed;--accent2:#a855f7;--shadow:#2e106522;}
+  html[data-theme="dark-purple"]{--bg1:#14062b;--bg2:#3b0764;--panel:#241046cc;--panel2:#2e1258;--line:#581c87;--text:#f3e8ff;--muted:#c4b5fd;--accent:#a855f7;--accent2:#7c3aed;--shadow:#0008;}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:'Segoe UI',Inter,system-ui,Arial,sans-serif;color:var(--text);background:radial-gradient(900px 500px at 12% -8%,var(--accent)44,transparent 60%),radial-gradient(800px 500px at 88% 6%,var(--accent2)44,transparent 60%),linear-gradient(160deg,var(--bg1),var(--bg2));min-height:100vh;transition:background .3s}
+  a{color:var(--accent)}
+  .wrap{max-width:1240px;margin:0 auto;padding:0 22px}
+  .nav{position:sticky;top:0;z-index:40;backdrop-filter:blur(14px);background:color-mix(in srgb,var(--bg1) 82%,transparent);border-bottom:1px solid var(--line)}
+  .navin{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px}
+  .brand img{width:38px;height:38px;border-radius:11px;object-fit:cover;box-shadow:0 8px 22px #0004}
+  .links{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+  .links a{color:var(--text);text-decoration:none;font-size:14px;opacity:.9}
+  .links a:hover{opacity:1;text-decoration:underline}
+  .themes{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .sw{width:26px;height:26px;border-radius:50%;border:2px solid #ffffff88;cursor:pointer;padding:0}
+  .sw.on{outline:3px solid var(--accent);outline-offset:2px}
+  .sw.lb{background:linear-gradient(135deg,#bae6fd,#38bdf8)}
+  .sw.db{background:linear-gradient(135deg,#0b1e4d,#1d4ed8)}
+  .sw.lp{background:linear-gradient(135deg,#e9d5ff,#a855f7)}
+  .sw.dp{background:linear-gradient(135deg,#2e1065,#7c3aed)}
+  .hero{padding:52px 0 20px;display:grid;grid-template-columns:1.15fr .85fr;gap:26px;align-items:center}
+  .eyebrow{display:inline-flex;gap:8px;align-items:center;padding:7px 12px;border-radius:999px;background:color-mix(in srgb,var(--accent) 18%,transparent);border:1px solid var(--line);font-size:13px;font-weight:700;margin-bottom:14px}
+  h1{font-size:clamp(34px,5vw,58px);line-height:1.03;margin:0 0 12px}
+  .grad{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .lead{font-size:17px;line-height:1.65;color:var(--muted);margin:0 0 18px}
+  .cta{display:flex;gap:10px;flex-wrap:wrap}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 16px;border-radius:11px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font-weight:700;font-size:14px;cursor:pointer;text-decoration:none;transition:transform .12s}
+  .btn:hover{transform:translateY(-1px)}
+  .btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-color:transparent}
+  .btn.ok{background:var(--ok);color:#fff;border-color:transparent}
+  .btn.ghost{background:transparent}
+  .btn.sm{padding:8px 11px;font-size:12.5px;border-radius:9px}
+  .btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
+  .hero-card{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:0 24px 60px var(--shadow);backdrop-filter:blur(10px)}
+  .hero-card img{width:100%;border-radius:14px;display:block}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+  .stat{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+  .stat b{display:block;font-size:20px}.stat span{font-size:11px;color:var(--muted)}
+  section{padding:26px 0}
+  .sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+  .sec-head h2{margin:0;font-size:28px}
+  .sec-head p{margin:4px 0 0;color:var(--muted);font-size:14px;line-height:1.6;max-width:760px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:16px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 12px 30px var(--shadow);backdrop-filter:blur(8px)}
+  .shot{position:relative;aspect-ratio:16/9;background:var(--panel2);overflow:hidden}
+  .shot img{width:100%;height:100%;object-fit:cover;display:block}
+  .owned-badge{position:absolute;top:10px;right:10px;background:var(--ok);color:#fff;font-size:11px;font-weight:800;padding:5px 9px;border-radius:999px;display:none}
+  .card.owned .owned-badge{display:block}
+  .card-body{padding:15px 16px 16px;display:flex;flex-direction:column;gap:9px;flex:1}
+  .card-top{display:flex;gap:11px;align-items:center}
+  .card-top img.ai{width:46px;height:46px;border-radius:12px;flex:none;box-shadow:0 8px 18px var(--shadow)}
+  .card-top h3{margin:0;font-size:17px;line-height:1.2}
+  .exe{font-family:Consolas,monospace;font-size:11.5px;color:var(--muted)}
+  .desc{color:var(--muted);font-size:13px;line-height:1.55;margin:0;flex:1}
+  .price{display:flex;align-items:center;justify-content:space-between;font-weight:800;font-size:15px;margin-top:2px}
+  .price small{font-weight:600;color:var(--muted);font-size:11px}
+  .card-actions{display:flex;gap:7px;flex-wrap:wrap}
+  .card-actions .btn{flex:1;min-width:96px}
+  .card-actions .btn.primary{flex-basis:100%}
+  .band{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:0 16px 40px var(--shadow);backdrop-filter:blur(8px)}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .field{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+  .field label{font-size:12px;font-weight:700;color:var(--muted)}
+  input,select{padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font-size:14px;font-family:inherit}
+  .msg{margin-top:10px;font-size:13px;line-height:1.6;padding:10px 12px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);display:none}
+  .msg.on{display:block}
+  .msg.good{border-color:var(--ok)} .msg.bad{border-color:var(--bad)} .msg.warn{border-color:var(--warn)}
+  .code{font-family:Consolas,monospace;font-weight:800;font-size:15px;letter-spacing:.5px;background:var(--panel2);border:1px dashed var(--accent);border-radius:8px;padding:8px 10px;display:inline-block;margin-top:6px;user-select:all}
+  .gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+  .gallery figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 10px 26px var(--shadow)}
+  .gallery img{width:100%;display:block;aspect-ratio:16/9;object-fit:cover}
+  .gallery figcaption{padding:9px 12px;font-size:12.5px;color:var(--muted)}
+  .support-row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:14px}
+  .support-row:last-child{border-bottom:0}
+  .pill{display:inline-block;padding:4px 9px;border-radius:999px;font-size:11.5px;font-weight:800;background:color-mix(in srgb,var(--ok) 22%,transparent);border:1px solid var(--ok)}
+  .pill.warn{background:color-mix(in srgb,var(--warn) 20%,transparent);border-color:var(--warn)}
+  .pill.bad{background:color-mix(in srgb,var(--bad) 20%,transparent);border-color:var(--bad)}
+  .more-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+  .more-grid a{display:flex;gap:10px;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:13px;padding:13px;text-decoration:none;color:var(--text);font-weight:700;font-size:14px}
+  .more-grid a span{font-size:20px}
+  .footer{padding:28px 0 48px;color:var(--muted);font-size:13px;border-top:1px solid var(--line);margin-top:20px}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(30px);background:#0b1020ee;color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:99;border:1px solid #ffffff33;max-width:90vw}
+  .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+  @media(max-width:920px){.hero,.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="nav"><div class="wrap navin">
+  <div class="brand"><img src="../goos-1-trademark-logo.png" alt="GoOS 1 Trademark logo">GoOS Hub <span style="font-size:12px;font-weight:600;color:var(--muted)">by GoSo Softwere's Inc.</span></div>
+  <div class="links">
+    <a href="#os">OS Editions</a>
+    <a href="#apk">APKs</a>
+    <a href="#redeem">Redeem</a>
+    <a href="#support">Support &amp; End of Support</a>
+    <a href="#screens">Screenshots</a>
+    <a href="#more">GoSo Store / More</a>
+    <a href="../index.html">Main site</a>
+  </div>
+  <div class="themes" title="Background theme">
+    <button class="sw lb" data-t="light-blue" title="Light Blue" aria-label="Light Blue"></button>
+    <button class="sw db on" data-t="dark-blue" title="Dark Blue" aria-label="Dark Blue"></button>
+    <button class="sw lp" data-t="light-purple" title="Light Purple" aria-label="Light Purple"></button>
+    <button class="sw dp" data-t="dark-purple" title="Dark Purple" aria-label="Dark Purple"></button>
+  </div>
+</div></div>
+
+<div class="wrap">
+  <div class="hero">
+    <div>
+      <div class="eyebrow">GoOS 1™ Trademark · Project Go1 · GoSo Softwere's Inc.</div>
+      <h1>Every GoOS 1™ OS in <span class="grad">one Hub</span>.</h1>
+      <p class="lead">All eight GoOS editions — <strong>GoOS 1™ Laptop OS</strong> (GoOS.exe), GoWatchOS, Smart Clock, TV, Phone, PC, Gaming Console and Tablet OS — plus Android APKs, screenshots, AI icons, support, end of support and GoSo Store. Every OS is <strong>A$5.60 AUD</strong> via Stripe Checkout; buy it, get a redemption code, redeem it and download.</p>
+      <div class="cta">
+        <a class="btn primary" href="#os">Browse all 8 OS editions</a>
+        <a class="btn" href="#redeem">Redeem an OS code</a>
+        <a class="btn ghost" href="#support">Support status</a>
+      </div>
+    </div>
+    <div class="hero-card">
+      <img src="shots/goos-laptop.svg" alt="GoOS 1 Laptop OS preview">
+      <div class="stats">
+        <div class="stat"><b>8</b><span>OS editions</span></div>
+        <div class="stat"><b>A$5.60</b><span>per OS (AUD)</span></div>
+        <div class="stat"><b>APK</b><span>Android links</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="band" id="paidBanner" style="display:none;margin-bottom:16px"></div>
+
+  <section id="os">
+    <div class="sec-head">
+      <div>
+        <h2>All OS editions</h2>
+        <p>Real Windows single-file executables built on the GoOS.exe shell (WPF + WebView2) — every app and game opens inside an iframe app frame. Buy with Stripe (A$5.60 AUD), redeem a code, then download.</p>
+      </div>
+      <button class="btn sm" id="refreshCatalog">Refresh catalog</button>
+    </div>
+    <div class="grid" id="osGrid"><div class="band">Loading GoOS catalog…</div></div>
+  </section>
+
+  <section id="apk">
+    <div class="sec-head">
+      <div>
+        <h2>Android APKs &amp; companion apps</h2>
+        <p>Companion Android builds from the GoSo-Android repository and GoOS releases.</p>
+      </div>
+    </div>
+    <div class="grid">
+      <div class="card"><div class="card-body">
+        <div class="card-top"><img class="ai" src="icons/goos-laptop.svg" alt="AI icon"><div><h3>GoOS PhoneLink APK</h3><div class="exe">GoOS-PhoneLink.apk · Android</div></div></div>
+        <p class="desc">Link To GoOS Android companion — pair with GoOS on your Wi‑Fi network and connect your phone to the GoOS Laptop OS desktop.</p>
+        <div class="card-actions">
+          <a class="btn primary" href="https://github.com/GoSo-Softweres-Real/goos-website/releases/download/26G02/GoOS-PhoneLink.apk">Download APK (26G02)</a>
+          <a class="btn sm" href="https://github.com/GoSo-Softweres-Real/GoSo-Android/releases/tag/v1.0.0">GoSo-Android v1.0.0</a>
+          <a class="btn sm" href="https://github.com/GoSo-Softweres-Real/GoSo-Android">Android repo</a>
+        </div>
+      </div></div>
+      <div class="card"><div class="card-body">
+        <div class="card-top"><img class="ai" src="icons/gowatchos.svg" alt="AI icon"><div><h3>GoMartWatchOS 1 (web)</h3><div class="exe">Real-API smartwatch web app</div></div></div>
+        <p class="desc">Browser smartwatch dashboard using real device APIs — no demo or fake data. Part of the GoOS ecosystem.</p>
+        <div class="card-actions">
+          <a class="btn primary" href="../GoMartWatchOS-1/">Open GoMartWatchOS 1</a>
+          <a class="btn sm" href="https://github.com/GoSo-Softweres-Real/GoSo-Android">Android sources</a>
+        </div>
+      </div></div>
+    </div>
+  </section>
+
+  <section id="redeem">
+    <div class="two">
+      <div class="band">
+        <h2 style="margin:0 0 6px">Redeem an OS</h2>
+        <p style="margin:0 0 14px;color:var(--muted);font-size:14px;line-height:1.6">Bought an OS? Enter the <strong>GOOS-XXXX-XXXX-XXXX</strong> redemption code from Stripe checkout fulfillment. The code is locked to this device after first redemption.</p>
+        <div class="field"><label for="redeemCode">Redemption code</label><input id="redeemCode" placeholder="GOOS-XXXX-XXXX-XXXX" autocomplete="off"></div>
+        <div class="field"><label for="redeemOs">Which OS is this code for? (optional)</label><select id="redeemOs"><option value="">Auto-detect from code</option></select></div>
+        <button class="btn primary" id="redeemBtn">Redeem OS</button>
+        <div class="msg" id="redeemMsg"></div>
+      </div>
+      <div class="band">
+        <h2 style="margin:0 0 6px">Your owned OS's</h2>
+        <p style="margin:0 0 14px;color:var(--muted);font-size:14px;line-height:1.6">Owned licenses are stored locally on this device. Use the download button on an owned OS card to get its .exe.</p>
+        <div id="ownedList" style="font-size:14px;color:var(--muted)">No OS redeemed on this device yet.</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="support">
+    <div class="sec-head">
+      <div>
+        <h2>Support &amp; End of Support</h2>
+        <p>Live support status from the GoOS support service. Latest builds are supported; versions listed as ended no longer receive updates or fixes.</p>
+      </div>
+      <a class="btn sm" href="../release-support-center.html">Open Release &amp; Support Center</a>
+    </div>
+    <div class="two">
+      <div class="band" id="supportBox">Loading support status…</div>
+      <div class="band">
+        <h3 style="margin:0 0 8px">Support policy</h3>
+        <ul style="margin:0;padding-left:18px;color:var(--muted);line-height:1.8;font-size:14px">
+          <li><strong>Supported:</strong> latest stable release of every GoOS edition (26G02 / GoWatchOS-1.0.0 / GoOS-Editions-1.0.0).</li>
+          <li><strong>End of support:</strong> when an older version is marked ended by the owner, it stops receiving updates, fixes and license support. Existing licenses keep working.</li>
+          <li><strong>Get help:</strong> open a GitHub issue or email <a href="mailto:rhyscotton@outlook.com">rhyscotton@outlook.com</a>.</li>
+          <li><strong>Security:</strong> never share license codes or secrets publicly.</li>
+        </ul>
+        <div class="cta" style="margin-top:14px">
+          <a class="btn sm" href="https://github.com/GoSo-Softweres-Real/goos-website/issues">Open support issue</a>
+          <a class="btn sm" href="https://github.com/GoSo-Softweres-Real/goos-website/releases">All releases</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="screens">
+    <div class="sec-head">
+      <div>
+        <h2>Screenshots &amp; AI icons</h2>
+        <p>GoOS screenshots plus AI icon badges for every edition. Every edition UI includes AI icon styling and real device/API data.</p>
+      </div>
+    </div>
+    <div class="gallery" id="gallery"></div>
+    <h3 style="margin:22px 0 10px">GoOS screenshots</h3>
+    <div class="gallery">
+      <figure><img src="../screenshots/desktop.png" alt="GoOS desktop screenshot"><figcaption>GoOS 1™ Laptop OS — desktop</figcaption></figure>
+      <figure><img src="../screenshots/store-pay.png" alt="GoSo Store and Stripe checkout screenshot"><figcaption>GoSo Store — Stripe checkout</figcaption></figure>
+      <figure><img src="../screenshots/wifi-bluetooth.png" alt="GoOS Wi-Fi and Bluetooth screenshot"><figcaption>GoOS — Wi‑Fi &amp; Bluetooth</figcaption></figure>
+    </div>
+  </section>
+
+  <section id="more">
+    <div class="sec-head">
+      <div>
+        <h2>Push to GoSo Store &amp; more</h2>
+        <p>Publish the GoOS OS editions to the GoSo Store community catalog (A$5.60 AUD each) and jump to the rest of the GoOS ecosystem.</p>
+      </div>
+      <button class="btn primary" id="pushStore">Push all OS's to GoSo Store</button>
+    </div>
+    <div class="msg" id="storeMsg" style="margin-bottom:14px"></div>
+    <div class="more-grid">
+      <a href="https://goso-softweres-real.github.io/goos-website/#support"><span>🛍️</span>GoSo Store on main site</a>
+      <a href="https://github.com/GoSo-Softweres-Real/PlayForge"><span>🎮</span>PlayForge / GoGaming</a>
+      <a href="https://github.com/GoSo-Softweres-Real/goos-website/releases"><span>🚀</span>All GoOS releases</a>
+      <a href="https://github.com/GoSo-Softweres-Real/GoSo-Android"><span>🤖</span>GoSo Android</a>
+      <a href="https://github.com/GoSo-Softweres-Real/goos-website"><span>💻</span>GoOS website repo</a>
+      <a href="https://github.com/GoSo-Softweres-Real"><span>👤</span>GoSo-Softweres-Real profile</a>
+      <a href="../GoMartWatchOS-1/"><span>⌚</span>GoMartWatchOS 1</a>
+      <a href="../release-support-center.html"><span>🛟</span>Release &amp; Support Center</a>
+    </div>
+  </section>
+</div>
+
+<div class="footer"><div class="wrap">© 2026 GoSo Softwere's Inc. · GoOS 1™ Trademark · Project Go1 · GoOS Hub. Prices in AUD (A$5.60 per OS). Payments by Stripe.</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  var API = 'https://goso-pay.goso-pay.workers.dev';
+  var LOCAL_CATALOG = [
+    {id:'goos-laptop',name:'GoOS 1™ Laptop OS',exe:'GoOS.exe',release:'26G02',desc:'Laptop edition — desktop productivity, gaming dashboard, GoSo Store, files, apps, settings, updates and GoOS frame.',download:'https://github.com/GoSo-Softweres-Real/goos-website/releases/download/26G02/GoOS.exe'},
+    {id:'gowatchos',name:'GoWatchOS 1 Trademark',exe:'GoWatchOS.exe',release:'GoWatchOS-1.0.0',desc:'Smartwatch OS with Metro live-tile UI — GoCall, People, Chat, Mail, Store, Web, Weather, Map, Markets, Fitness, Heart, Battery, Voice and Water.',download:'https://github.com/GoSo-Softweres-Real/goos-website/releases/download/GoWatchOS-1.0.0/GoWatchOS.exe'},
+    {id:'smart-clock',name:'GoOS 1™ Smart Clock OS',exe:'GoOS-SmartClock.exe',release:'GoOS-Editions-1.0.0',desc:'Big live clock and date, alarms with real beep + snooze, month calendar glance, live Open-Meteo weather, PC controls and live system panel.',download:'https://github.com/GoSo-Softweres-Real/goos-website/releases/download/GoOS-Editions-1.0.0/GoOS-SmartClock.exe'},
+    {id:'tv',name:'GoOS 1™ TV OS',exe:'GoOS-TV.exe',release:'GoOS-Editions-1.0.0',desc:'Big-screen 10-foot launcher: D-pad/arrow-key spatial navigation, gamepad polling, streaming tiles, GoGaming/store/support tiles, real media player, live weather + BTC/ETH.',download:'https://github.com/GoSo-Softweres-Real/goos-website/releases/download/GoOS-Editions-1.0.0/GoOS-TV.exe'},
+    {id:'phone',name:'GoOS 1™ Phone OS',exe:'GoOS-Phone.exe',release:'GoOS-Editions-1.0.0',desc:'Phone-style home with widgets + app grid + dock: dialer, contacts, SMS/mail, camera + gallery, audio player, calculator, weather, maps, markets, notes, browser, store, Link To GoOS, Bluetooth heart rate.',download:'https://github.com/GoSo-Softweres-Real/goos-website/releases/download/GoOS-Editions-1.0.0/GoOS-Phone.exe'},
+    {id:'pc',name:'GoOS 1™ PC OS',exe:'GoOS-PC.exe',release:'GoOS-Editions-1.0.0',desc:'Desktop dashboard with sidebar + taskbar: live system cards, real file/folder browser, apps & games grid, media player, notes, terminal helper, browser, updates, settings.',download:'https://github.com/GoSo-Softweres-Real/goos-website/releases/download/GoOS-Editions-1.0.0/GoOS-PC.exe'},
+    {id:'console',name:'GoOS 1™ Gaming Console OS',exe:'GoOS-Console.exe',release:'GoOS-Editions-1.0.0',desc:'Controller-first home: spatial nav + gamepad support, GoGaming/PlayForge, store links, persistent game library, Game Bar overlay with clock/battery/network/weather.',download:'https://github.com/GoSo-Softweres-Real/goos-website/releases/download/GoOS-Editions-1.0.0/GoOS-Console.exe'},
+    {id:'tablet',name:'GoOS 1™ Tablet OS',exe:'GoOS-Tablet.exe',release:'GoOS-Editions-1.0.0',desc:'Touch-first split-screen: pen & ink pressure canvas, notes, media player, touch game, calculator, weather, markets, browser, Bluetooth heart rate, settings.',download:'https://github.com/GoSo-Softweres-Real/goos-website/releases/download/GoOS-Editions-1.0.0/GoOS-Tablet.exe'}
+  ];
+  var catalog = LOCAL_CATALOG.slice();
+  var $ = function(s){ return document.querySelector(s); };
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function toast(t){ var el=$('#toast'); el.textContent=t; el.classList.add('on'); clearTimeout(el._t); el._t=setTimeout(function(){ el.classList.remove('on'); }, 2800); }
+  function clientId(){ try{ var v=localStorage.getItem('goos_client_id'); if(!v){ v='hub-'+Math.random().toString(36).slice(2)+Date.now().toString(36); localStorage.setItem('goos_client_id', v); } return v; }catch(e){ return 'hub-anon'; } }
+  function owned(){ try{ return JSON.parse(localStorage.getItem('goos_owned')||'{}')||{}; }catch(e){ return {}; } }
+  function setOwned(osId, code){ try{ var o=owned(); o[osId]={code:code||o[osId]&&o[osId].code||'',at:new Date().toISOString()}; localStorage.setItem('goos_owned', JSON.stringify(o)); }catch(e){} }
+
+  /* themes */
+  function applyTheme(t){ document.documentElement.setAttribute('data-theme', t); document.querySelectorAll('.sw').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-t')===t); }); try{ localStorage.setItem('goos_hub_theme', t); }catch(e){} }
+  document.querySelectorAll('.sw').forEach(function(b){ b.addEventListener('click', function(){ applyTheme(b.getAttribute('data-t')); }); });
+  try{ var saved=localStorage.getItem('goos_hub_theme'); if(saved) applyTheme(saved); }catch(e){}
+
+  function renderCatalog(){
+    var o = owned();
+    $('#osGrid').innerHTML = catalog.map(function(it){
+      var isOwned = !!o[it.id];
+      return '<div class="card'+(isOwned?' owned':'')+'" data-os="'+esc(it.id)+'">'+
+        '<div class="shot"><img src="shots/'+esc(it.id)+'.svg" alt="'+esc(it.name)+' screenshot"><span class="owned-badge">Owned ✓</span></div>'+
+        '<div class="card-body">'+
+          '<div class="card-top"><img class="ai" src="icons/'+esc(it.id)+'.svg" alt="'+esc(it.name)+' AI icon"><div><h3>'+esc(it.name)+'</h3><div class="exe">'+esc(it.exe)+' · '+esc(it.release)+'</div></div></div>'+
+          '<p class="desc">'+esc(it.desc)+'</p>'+
+          '<div class="price"><span>A$5.60 <small>AUD</small></span><small>'+(isOwned?'License active':'Perpetual license · Stripe')+'</small></div>'+
+          '<div class="card-actions">'+
+            (isOwned
+              ? '<a class="btn ok" href="'+esc(it.download)+'">Download '+esc(it.exe)+'</a>'
+              : '<button class="btn primary" data-buy="'+esc(it.id)+'">Buy — A$5.60 AUD</button>')+
+            (isOwned
+              ? '<button class="btn sm" data-buy="'+esc(it.id)+'">Buy another code</button>'
+              : '<button class="btn sm" data-redeem="'+esc(it.id)+'">Redeem code</button>')+
+            '<button class="btn sm" data-store="'+esc(it.id)+'">Push to GoSo Store</button>'+
+            '<a class="btn sm ghost" href="'+esc(it.download)+'">Release asset</a>'+
+          '</div>'+
+        '</div>'+
+      '</div>';
+    }).join('');
+    $('#redeemOs').innerHTML = '<option value="">Auto-detect from code</option>' + catalog.map(function(it){ return '<option value="'+esc(it.id)+'">'+esc(it.name)+'</option>'; }).join('');
+    renderOwnedList();
+  }
+  function renderOwnedList(){
+    var o = owned(); var keys = Object.keys(o);
+    if(!keys.length){ $('#ownedList').textContent='No OS redeemed on this device yet.'; return; }
+    $('#ownedList').innerHTML = keys.map(function(id){
+      var it = catalog.filter(function(c){ return c.id===id; })[0];
+      var nm = it ? it.name : id;
+      return '<div class="support-row"><span><strong>'+esc(nm)+'</strong><br><span class="code">'+esc((o[id]&&o[id].code)||'owned')+'</span></span>'+(it?'<a class="btn sm ok" href="'+esc(it.download)+'">Download</a>':'')+'</div>';
+    }).join('');
+  }
+  function findOs(id){ return catalog.filter(function(c){ return c.id===id; })[0] || null; }
+
+  async function loadCatalog(){
+    try{
+      var res = await fetch(API+'/os/catalog', {cache:'no-store'});
+      var j = await res.json();
+      if(res.ok && j && Array.isArray(j.items) && j.items.length){
+        catalog = j.items.map(function(it){
+          var loc = findOs(it.id) || {};
+          return {id:it.id, name:it.name, exe:it.exe, release:it.release, desc:it.desc, download:loc.download||''};
+        });
+        renderCatalog();
+      }
+    }catch(e){ /* keep local catalog */ }
+  }
+
+  async function buy(osId){
+    var it = findOs(osId); if(!it) return;
+    var email = '';
+    try{ email = (window.prompt('Email for your Stripe receipt (optional):','')||'').trim(); }catch(e){}
+    toast('Opening Stripe Checkout — A$5.60 AUD…');
+    try{
+      var res = await fetch(API+'/os/checkout', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({osId:osId, clientId:clientId(), email:email})});
+      var j = await res.json();
+      if(!res.ok || !j.url){ toast(j.error||'Checkout failed'); return; }
+      location.href = j.url;
+    }catch(e){ toast('Could not reach payments service'); }
+  }
+
+  async function redeem(){
+    var code = ($('#redeemCode').value||'').trim();
+    var want = $('#redeemOs').value;
+    var msg = $('#redeemMsg');
+    msg.className='msg on';
+    if(!code){ msg.classList.add('bad'); msg.textContent='Enter a redemption code.'; return; }
+    msg.textContent='Checking code…';
+    try{
+      var res = await fetch(API+'/os/redeem', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({code:code, clientId:clientId(), osId:want||undefined})});
+      var j = await res.json();
+      if(!res.ok || !j.ok){ msg.classList.add('bad'); msg.textContent = j.error || 'Invalid redemption code'; return; }
+      setOwned(j.osId, j.code || code);
+      msg.classList.add('good');
+      msg.innerHTML = 'Redeemed <strong>'+esc(j.name||j.osId)+'</strong>! Your license is active on this device.<br><span class="code">'+esc(j.code||code)+'</span>';
+      $('#redeemCode').value='';
+      renderCatalog();
+      toast('OS redeemed: '+(j.name||j.osId));
+    }catch(e){ msg.classList.add('bad'); msg.textContent='Could not reach redemption service'; }
+  }
+
+  async function pushStore(osId){
+    var it = findOs(osId); if(!it) return false;
+    try{
+      var res = await fetch(API+'/store/submit', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({
+        name: it.name + ' — GoOS 1™ OS License',
+        description: it.desc + ' Perpetual license A$5.60 AUD — buy or redeem on the GoOS Hub.',
+        type: 'app', author: "GoSo Softwere's Inc.", url: it.download, price: 5.60, currency: 'aud', email: ''
+      })});
+      var j = await res.json();
+      return res.ok && j.ok;
+    }catch(e){ return false; }
+  }
+
+  async function pollFulfill(osId, sessionId){
+    var banner = $('#paidBanner'); banner.style.display='block';
+    banner.innerHTML = 'Confirming your Stripe payment for <strong>'+esc((findOs(osId)||{}).name||osId)+'</strong>…';
+    for(var i=0;i<12;i++){
+      try{
+        var res = await fetch(API+'/os/fulfill?session_id='+encodeURIComponent(sessionId), {cache:'no-store'});
+        var j = await res.json();
+        if(j && j.fulfilled){
+          var code = j.code || '';
+          if(j.osId) setOwned(j.osId, code);
+          banner.innerHTML = '<h3 style="margin:0 0 6px">Payment confirmed ✓</h3><div>Your <strong>'+esc(j.name||osId)+'</strong> license code:</div><span class="code">'+esc(code||'(check your receipt)')+'</span><div style="margin-top:8px;color:var(--muted);font-size:13px">Saved to this device. You can download it below or redeem the code on another device (one device per code).</div>';
+          renderCatalog();
+          return;
+        }
+      }catch(e){}
+      await new Promise(function(r){ setTimeout(r, 1500); });
+    }
+    banner.innerHTML = '<h3 style="margin:0 0 6px">Payment received</h3><div>We could not fetch the license code yet. Wait a few seconds and <button class="btn sm" id="retryFulfill">Check again</button></div>';
+    var rb = $('#retryFulfill'); if(rb) rb.addEventListener('click', function(){ pollFulfill(osId, sessionId); });
+  }
+
+  async function loadSupport(){
+    var box = $('#supportBox');
+    try{
+      var res = await fetch('../support-status.json?ts='+Date.now(), {cache:'no-store'});
+      var j = await res.json();
+      var ended = Array.isArray(j.endedVersions) ? j.endedVersions : [];
+      box.innerHTML = '<h3 style="margin:0 0 10px">Support status</h3>'+
+        '<div class="support-row"><span>Product</span><strong>'+esc(j.product||'GoOS 1 Trademark')+'</strong></div>'+
+        '<div class="support-row"><span>Latest supported</span><span class="pill">'+esc(j.latestSupported||'26G02')+'</span></div>'+
+        '<div class="support-row"><span>Ended versions</span><span>'+(ended.length?ended.map(function(v){return '<span class="pill bad">'+esc(v)+'</span>';}).join(' '):'<span class="pill">None</span>')+'</span></div>'+
+        '<div class="support-row"><span>Message</span><strong>'+esc(j.message||'Latest stable build is supported.')+'</strong></div>'+
+        '<div class="support-row"><span>Updated</span><span>'+esc(j.updatedAt||'')+'</span></div>'+
+        '<p style="margin:12px 0 0;color:var(--muted);font-size:13px;line-height:1.6">Supported OS builds: GoOS 1™ Laptop OS 26G02 · GoWatchOS 1.0.0 · GoOS Editions 1.0.0 (Smart Clock, TV, Phone, PC, Gaming Console, Tablet).</p>';
+    }catch(e){
+      box.innerHTML = '<h3 style="margin:0 0 8px">Support status</h3><p style="color:var(--muted)">Latest supported: <strong>26G02</strong> · GoWatchOS 1.0.0 · GoOS Editions 1.0.0. No versions have ended support.</p>';
+    }
+  }
+
+  function renderGallery(){
+    $('#gallery').innerHTML = catalog.map(function(it){
+      return '<figure><img src="shots/'+esc(it.id)+'.svg" alt="'+esc(it.name)+' screenshot"><figcaption>'+esc(it.name)+' — '+esc(it.exe)+'</figcaption></figure>';
+    }).join('');
+  }
+
+  document.addEventListener('click', function(e){
+    var b = e.target.closest('[data-buy]'); if(b){ buy(b.getAttribute('data-buy')); return; }
+    var r = e.target.closest('[data-redeem]'); if(r){ $('#redeemCode').focus(); $('#redeemOs').value = r.getAttribute('data-redeem'); $('#redeem').scrollIntoView({behavior:'smooth'}); return; }
+    var s = e.target.closest('[data-store]'); if(s){ var id=s.getAttribute('data-store'); s.disabled=true; s.textContent='Pushing…'; pushStore(id).then(function(ok){ s.textContent = ok?'Pushed ✓':'Failed'; toast(ok?'Pushed to GoSo Store':'GoSo Store push failed'); }); return; }
+  });
+  $('#redeemBtn').addEventListener('click', redeem);
+  $('#redeemCode').addEventListener('keydown', function(e){ if(e.key==='Enter') redeem(); });
+  $('#refreshCatalog').addEventListener('click', function(){ loadCatalog(); toast('Catalog refreshed'); });
+  $('#pushStore').addEventListener('click', async function(){
+    var btn=this; btn.disabled=true; btn.textContent='Pushing all OS\'s…';
+    var ok=0; for(var i=0;i<catalog.length;i++){ if(await pushStore(catalog[i].id)) ok++; }
+    btn.disabled=false; btn.textContent='Push all OS\'s to GoSo Store';
+    var m=$('#storeMsg'); m.className='msg on '+(ok?'good':'bad');
+    m.textContent = ok ? ('Pushed '+ok+' of '+catalog.length+' GoOS OS editions to GoSo Store (A$5.60 AUD each).') : 'Could not push to GoSo Store right now.';
+  });
+
+  renderCatalog(); renderGallery(); loadCatalog(); loadSupport();
+  var params = new URLSearchParams(location.search);
+  if(params.get('paid') && params.get('session_id')) pollFulfill(params.get('paid'), params.get('session_id'));
+  if(params.get('payment')==='cancel'){ toast('Stripe checkout cancelled'); }
+})();
+</script>
+</body>
+</html>

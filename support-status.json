@@ -1,8 +1,8 @@
 {
   "product": "GoOS 1 Trademark",
   "owner": "goso-softweres-real",
-  "latestSupported": "26G01",
+  "latestSupported": "26G02",
   "endedVersions": [],
-  "message": "Latest stable build is supported.",
-  "updatedAt": "2026-12-22T12:08:23.224Z"
+  "message": "Latest stable build 26G02 is supported. GoWatchOS 1.0.0 and GoOS Editions 1.0.0 are supported.",
+  "updatedAt": "2026-12-23T00:00:00.000Z"
 }

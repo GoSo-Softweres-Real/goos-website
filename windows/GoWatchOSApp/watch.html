@@ -926,4 +926,40 @@ function initNativeBridge(){
 initNativeBridge();
 render();
 </script>
+
+<style id="goos-theme-frame-css">
+html[data-goos-theme="light-blue"]{--ink:#e0f2fe;--panel:#ffffff;--panel2:#f0f9ff;--line:#7dd3fc;--text:#0c2a4a;--muted:#3b5b7a;--accent:#0284c7}
+html[data-goos-theme="dark-blue"]{--ink:#050b1c;--panel:#0d1730;--panel2:#132247;--line:#1e3a8a;--text:#e6f0ff;--muted:#93b4d8;--accent:#38bdf8}
+html[data-goos-theme="light-purple"]{--ink:#f3e8ff;--panel:#ffffff;--panel2:#faf5ff;--line:#c4b5fd;--text:#2e1065;--muted:#5b3f8a;--accent:#7c3aed}
+html[data-goos-theme="dark-purple"]{--ink:#14062b;--panel:#211042;--panel2:#2c1458;--line:#581c87;--text:#f3e8ff;--muted:#c4b5fd;--accent:#a855f7}
+html[data-goos-theme] body{background:var(--ink)!important}
+#goosThemeBar{position:fixed;right:12px;bottom:12px;z-index:99998;display:flex;gap:6px;align-items:center;background:rgba(8,12,24,.82);border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:5px 9px;backdrop-filter:blur(8px);font:600 11px Segoe UI,Arial,sans-serif;color:#dbe6f5}
+#goosThemeBar button{width:18px;height:18px;border-radius:50%;border:2px solid #ffffff66;padding:0;cursor:pointer}
+#goosThemeBar button.on{outline:2px solid #fff;outline-offset:1px}
+#goosFrameOverlay{position:fixed;inset:0;z-index:99999;background:rgba(3,6,16,.94);display:none;flex-direction:column}
+#goosFrameOverlay.on{display:flex}
+#goosFrameBar{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#0b1224;border-bottom:1px solid #243040;color:#eef2ff;font:600 14px Segoe UI,Arial,sans-serif}
+#goosFrameBar .ftitle{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#goosFrameBar button{background:#ffffff14;border:1px solid #ffffff26;color:#fff;border-radius:9px;padding:7px 11px;font:600 12.5px Segoe UI,Arial,sans-serif;cursor:pointer}
+#goosFrameBar button:hover{background:#ffffff24}
+#goosFrameEl{flex:1;width:100%;border:0;background:#fff}
+</style>
+<div id="goosFrameOverlay"><div id="goosFrameBar"><span class="ftitle" id="goosFrameTitle">GoWatchOS App</span><button id="goosFrameExt">Open in browser</button><button id="goosFrameClose">Close ✕</button></div><iframe id="goosFrameEl" title="GoWatchOS app frame" allow="camera; microphone; geolocation; clipboard-read; clipboard-write; fullscreen; autoplay; encrypted-media"></iframe></div>
+<div id="goosThemeBar" title="Background theme"><span>Theme</span><button data-gt="light-blue" title="Light Blue" style="background:linear-gradient(135deg,#e0f2fe,#38bdf8)"></button><button data-gt="dark-blue" title="Dark Blue" style="background:linear-gradient(135deg,#0b1e4d,#2563eb)"></button><button data-gt="light-purple" title="Light Purple" style="background:linear-gradient(135deg,#f3e8ff,#a855f7)"></button><button data-gt="dark-purple" title="Dark Purple" style="background:linear-gradient(135deg,#2e1065,#7c3aed)"></button></div>
+<script>
+(function(){
+  var $=function(s){return document.querySelector(s);};
+  function nativeLaunch(u){ try{ if(window.chrome&&window.chrome.webview) window.chrome.webview.postMessage(JSON.stringify({type:'launch',target:u})); else window.open(u,'_blank','noopener'); }catch(e){} }
+  window.goosOpenFrame=function(url,title){ if(!url) return; var ov=$('#goosFrameOverlay'), f=$('#goosFrameEl'); if(!ov||!f){ nativeLaunch(url); return; } $('#goosFrameTitle').textContent=title||'GoWatchOS App'; ov.dataset.url=url; f.src=url; ov.classList.add('on'); };
+  window.goosCloseFrame=function(){ var ov=$('#goosFrameOverlay'), f=$('#goosFrameEl'); if(!ov) return; ov.classList.remove('on'); ov.dataset.url=''; if(f) f.src='about:blank'; };
+  function applyTheme(t){ if(!t) document.documentElement.removeAttribute('data-goos-theme'); else document.documentElement.setAttribute('data-goos-theme',t); document.querySelectorAll('#goosThemeBar [data-gt]').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-gt')===t); }); try{ localStorage.setItem('goos_theme', t||''); }catch(e){} }
+  document.querySelectorAll('#goosThemeBar [data-gt]').forEach(function(b){ b.addEventListener('click',function(){ applyTheme(b.getAttribute('data-gt')); }); });
+  try{ var saved=localStorage.getItem('goos_theme'); if(saved) applyTheme(saved); }catch(e){}
+  $('#goosFrameExt').addEventListener('click', function(){ nativeLaunch($('#goosFrameOverlay').dataset.url||''); });
+  $('#goosFrameClose').addEventListener('click', window.goosCloseFrame);
+  document.addEventListener('keydown', function(e){ if(e.key==='Escape'){ var ov=$('#goosFrameOverlay'); if(ov&&ov.classList.contains('on')){ e.stopPropagation(); window.goosCloseFrame(); } } }, true);
+  window.open=function(u){ window.goosOpenFrame(u,'GoWatchOS Web'); return null; };
+  document.addEventListener('click', function(e){ var a=e.target.closest && e.target.closest('a[href^="http"]'); if(a){ e.preventDefault(); window.goosOpenFrame(a.href, a.textContent.trim().slice(0,40)||'Web'); } }, true);
+})();
+</script>
 </body></html>

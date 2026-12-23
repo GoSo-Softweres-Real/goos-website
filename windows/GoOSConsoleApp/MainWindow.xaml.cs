@@ -642,7 +642,7 @@ public partial class MainWindow : Window
 
     private void ShowHome(bool focusFirst = true)
     {
-        SetPage("Home", "GoOS dashboard - GoSo Softwares - Just Play. Play Anywhere.", focusFirst);
+        SetPage("Home", "GoOS 1™ Laptop OS dashboard - GoSo Softwere's - Just Play. Play Anywhere.", focusFirst);
         BuildLauncher();
     }
 
@@ -1458,7 +1458,7 @@ public partial class MainWindow : Window
         SetPage("Settings", "GoOS 1 Trademark settings (Project Go1)");
         var card = new Border { Background = Brush("#121A36"), CornerRadius = new CornerRadius(0), Padding = new Thickness(18), MaxWidth = 980, HorizontalAlignment = HorizontalAlignment.Left };
         var sp = new StackPanel();
-        sp.Children.Add(new TextBlock { Text = "Console: GoOS Portable Gaming Console", Foreground = Brush("#EEF2FF"), Margin = new Thickness(0, 0, 0, 6) });
+        sp.Children.Add(new TextBlock { Text = "GoOS 1™ Laptop OS — GoOS Portable Laptop", Foreground = Brush("#EEF2FF"), Margin = new Thickness(0, 0, 0, 6) });
         sp.Children.Add(new TextBlock { Text = "Version: " + GoOsVersion + " (Project Go1)  -  By GoSo Softwares", Foreground = Brush("#B4C0F0"), Margin = new Thickness(0, 0, 0, 6) });
         sp.Children.Add(new TextBlock { Text = "USB Root: " + _root, Foreground = Brush("#B4C0F0"), Margin = new Thickness(0, 0, 0, 6), TextWrapping = TextWrapping.Wrap });
         sp.Children.Add(new TextBlock { Text = "Mode: Portable (No Bootable USB)  -  Just Play. Play Anywhere.", Foreground = Brush("#B4C0F0"), Margin = new Thickness(0, 0, 0, 12) });
@@ -1482,7 +1482,7 @@ public partial class MainWindow : Window
 
         sp.Children.Add(new TextBlock { Text = "Wallpaper / Background", Foreground = Brush("#EEF2FF"), FontSize = 18, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 10, 0, 8) });
         var wallRow = new WrapPanel { Margin = new Thickness(0, 0, 0, 10) };
-        foreach (var name in new[] { "GoOS Wave", "Midnight", "Sunset", "Ocean", "Forest", "Neon", "Light" })
+        foreach (var name in new[] { "GoOS Wave", "Light Blue", "Dark Blue", "Light Purple", "Dark Purple", "Midnight", "Sunset", "Ocean", "Forest", "Neon", "Light" })
         {
             var n = name;
             wallRow.Children.Add(ActionButton(n, (_, _) => { _extras.WallpaperName = n; SaveExtras(); ApplyWallpaper(); Notify("Wallpaper", n + " applied.", "🖼"); }, _extras.WallpaperName == n ? "#2563EB" : "#5566F0"));

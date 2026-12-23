@@ -152,7 +152,7 @@ public partial class MainWindow
     {
         try
         {
-            BootVersionText.Text = "GoOS 1™ " + AppVersion + "  -  GoSo Softwere's Copyright";
+            BootVersionText.Text = "GoOS 1™ Laptop OS " + AppVersion + "  -  GoSo Softwere's Copyright";
             BootStatusText.Text = "Starting GoOS " + AppVersion + "...";
             BootOverlay.Opacity = 1;
             BootOverlay.Visibility = Visibility.Visible;
@@ -2014,6 +2014,10 @@ public partial class MainWindow
         var name = _extras.WallpaperName ?? "GoOS Wave";
         Brush bg = name switch
         {
+            "Light Blue" => new LinearGradientBrush((Color)ColorConverter.ConvertFromString("#E0F2FE"), (Color)ColorConverter.ConvertFromString("#38BDF8"), 45),
+            "Dark Blue" => new LinearGradientBrush((Color)ColorConverter.ConvertFromString("#050B1C"), (Color)ColorConverter.ConvertFromString("#1D4ED8"), 45),
+            "Light Purple" => new LinearGradientBrush((Color)ColorConverter.ConvertFromString("#F3E8FF"), (Color)ColorConverter.ConvertFromString("#A855F7"), 45),
+            "Dark Purple" => new LinearGradientBrush((Color)ColorConverter.ConvertFromString("#14062B"), (Color)ColorConverter.ConvertFromString("#6D28D9"), 45),
             "Midnight" => new LinearGradientBrush((Color)ColorConverter.ConvertFromString("#0B1020"), (Color)ColorConverter.ConvertFromString("#1E293B"), 45),
             "Sunset" => new LinearGradientBrush((Color)ColorConverter.ConvertFromString("#3B0764"), (Color)ColorConverter.ConvertFromString("#EA580C"), 45),
             "Ocean" => new LinearGradientBrush((Color)ColorConverter.ConvertFromString("#082F49"), (Color)ColorConverter.ConvertFromString("#0EA5E9"), 45),
@@ -2024,6 +2028,8 @@ public partial class MainWindow
         };
         if (bg is LinearGradientBrush lgb) lgb.Freeze();
         Wallpaper.Background = bg;
+        var flat = name == "Light Blue" || name == "Dark Blue" || name == "Light Purple" || name == "Dark Purple";
+        foreach (UIElement child in Wallpaper.Children) { try { child.Opacity = flat ? 0 : 1; } catch { } }
     }
     // ===================== CloudSoft cloud storage =====================
     private string CloudSoftFolderPath()
@@ -2352,6 +2358,30 @@ public partial class MainWindow
         card.Child = sp; ContentPanel.Children.Add(card);
     }
 
+
+    private void ShowDocsContact()
+    {
+        SetPage("Docs & Contact", "GoSo Softwere's Inc. docs and contact");
+        var card = new Border { Background = Brush("#141D42"), CornerRadius = new CornerRadius(14), Padding = new Thickness(20), Margin = new Thickness(0,0,0,12), MaxWidth = 980, HorizontalAlignment = HorizontalAlignment.Left };
+        var sp = new StackPanel();
+        sp.Children.Add(new TextBlock { Text = "Docs & Contact", Foreground = Brush("#EEF2FF"), FontSize = 26, FontWeight = FontWeights.SemiBold });
+        sp.Children.Add(new TextBlock { Text = "GoSo Softwere's Inc. | Owner/Dev/Admin: GoSo-Softwere-Real", Foreground = Brush("#A9B6E6"), Margin = new Thickness(0,6,0,12) });
+        foreach (var line in new[] {
+            "Docs: https://goso-softweres-real.github.io/goos-website/release-support-center.html",
+            "Website: https://goso-softweres-real.github.io/goos-website/",
+            "GoOS Repo: https://github.com/GoSo-Softweres-Real/goos-website",
+            "Android Repo: https://github.com/GoSo-Softweres-Real/GoSo-Android",
+            "Support Issues: https://github.com/GoSo-Softweres-Real/goos-website/issues",
+            "Android Issues: https://github.com/GoSo-Softweres-Real/GoSo-Android/issues",
+            "Copyright © 2026 GoSo Softwere's Inc. All rights reserved."
+        }) sp.Children.Add(new TextBlock { Text = line, Foreground = Brush("#D7E2FF"), Margin = new Thickness(0,3,0,3), TextWrapping = TextWrapping.Wrap });
+        var row = new WrapPanel { Margin = new Thickness(0,10,0,0) };
+        row.Children.Add(ActionButton("Open Website", (_,_) => { try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("https://goso-softweres-real.github.io/goos-website/") { UseShellExecute = true }); } catch {} }, "#2563EB"));
+        row.Children.Add(ActionButton("Open Docs", (_,_) => { try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("https://goso-softweres-real.github.io/goos-website/release-support-center.html") { UseShellExecute = true }); } catch {} }, "#0EA5E9"));
+        row.Children.Add(ActionButton("Open Android Repo", (_,_) => { try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("https://github.com/GoSo-Softweres-Real/GoSo-Android") { UseShellExecute = true }); } catch {} }, "#16A34A"));
+        sp.Children.Add(row);
+        card.Child = sp; ContentPanel.Children.Add(card);
+    }
 }
 
 // ===================== small modal prompt window =====================
@@ -2394,29 +2424,4 @@ public class PromptDialog : Window
         Loaded += (_, _) => { try { if (pb != null) pb.Focus(); else { tb?.Focus(); tb?.SelectAll(); } } catch { } };
         KeyDown += (_, e) => { if (e.Key == Key.Escape) DialogResult = false; };
     }
-
-    private void ShowDocsContact()
-    {
-        SetPage("Docs & Contact", "GoSo Softwere's Inc. docs and contact");
-        var card = new Border { Background = Brush("#141D42"), CornerRadius = new CornerRadius(14), Padding = new Thickness(20), Margin = new Thickness(0,0,0,12), MaxWidth = 980, HorizontalAlignment = HorizontalAlignment.Left };
-        var sp = new StackPanel();
-        sp.Children.Add(new TextBlock { Text = "Docs & Contact", Foreground = Brush("#EEF2FF"), FontSize = 26, FontWeight = FontWeights.SemiBold });
-        sp.Children.Add(new TextBlock { Text = "GoSo Softwere's Inc. | Owner/Dev/Admin: GoSo-Softwere-Real", Foreground = Brush("#A9B6E6"), Margin = new Thickness(0,6,0,12) });
-        foreach (var line in new[] {
-            "Docs: https://goso-softweres-real.github.io/goos-website/release-support-center.html",
-            "Website: https://goso-softweres-real.github.io/goos-website/",
-            "GoOS Repo: https://github.com/GoSo-Softweres-Real/goos-website",
-            "Android Repo: https://github.com/GoSo-Softweres-Real/GoSo-Android",
-            "Support Issues: https://github.com/GoSo-Softweres-Real/goos-website/issues",
-            "Android Issues: https://github.com/GoSo-Softweres-Real/GoSo-Android/issues",
-            "Copyright © 2026 GoSo Softwere's Inc. All rights reserved."
-        }) sp.Children.Add(new TextBlock { Text = line, Foreground = Brush("#D7E2FF"), Margin = new Thickness(0,3,0,3), TextWrapping = TextWrapping.Wrap });
-        var row = new WrapPanel { Margin = new Thickness(0,10,0,0) };
-        row.Children.Add(ActionButton("Open Website", (_,_) => { try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("https://goso-softweres-real.github.io/goos-website/") { UseShellExecute = true }); } catch {} }, "#2563EB"));
-        row.Children.Add(ActionButton("Open Docs", (_,_) => { try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("https://goso-softweres-real.github.io/goos-website/release-support-center.html") { UseShellExecute = true }); } catch {} }, "#0EA5E9"));
-        row.Children.Add(ActionButton("Open Android Repo", (_,_) => { try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("https://github.com/GoSo-Softweres-Real/GoSo-Android") { UseShellExecute = true }); } catch {} }, "#16A34A"));
-        sp.Children.Add(row);
-        card.Child = sp; ContentPanel.Children.Add(card);
-    }
-
 }

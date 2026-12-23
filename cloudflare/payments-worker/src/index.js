@@ -7,6 +7,43 @@ const STORE_KEY = 'goos-store-items';
 const MAX_ITEMS = 500;
 const EVENTS_KEY = 'goos-stripe-events';
 const MAX_EVENTS = 50;
+const OS_PRICE_CENTS = 560;
+const OS_CURRENCY = 'aud';
+const OS_CATALOG = [
+  { id: 'goos-laptop', name: 'GoOS 1™ Laptop OS', exe: 'GoOS.exe', release: '26G02', desc: 'Laptop edition — desktop productivity, gaming dashboard, GoSo Store, files, apps, settings, updates and GoOS frame.' },
+  { id: 'gowatchos', name: 'GoWatchOS 1 Trademark', exe: 'GoWatchOS.exe', release: 'GoWatchOS-1.0.0', desc: 'Smartwatch OS with Metro live-tile UI — GoCall, People, Chat, Mail, Store, Web, Weather, Map, Markets, Fitness, Heart, Battery, Voice and Water.' },
+  { id: 'smart-clock', name: 'GoOS 1™ Smart Clock OS', exe: 'GoOS-SmartClock.exe', release: 'GoOS-Editions-1.0.0', desc: 'Clock, alarms, weather, calendar glance and smart-home style PC controls dashboard.' },
+  { id: 'tv', name: 'GoOS 1™ TV OS', exe: 'GoOS-TV.exe', release: 'GoOS-Editions-1.0.0', desc: 'Big-screen launcher for games, streaming, media and remote-friendly navigation.' },
+  { id: 'phone', name: 'GoOS 1™ Phone OS', exe: 'GoOS-Phone.exe', release: 'GoOS-Editions-1.0.0', desc: 'Phone-style launcher with apps, calls/messages links, camera/media and Link To GoOS.' },
+  { id: 'pc', name: 'GoOS 1™ PC OS', exe: 'GoOS-PC.exe', release: 'GoOS-Editions-1.0.0', desc: 'Desktop productivity and gaming dashboard with files, apps, settings and updates.' },
+  { id: 'console', name: 'GoOS 1™ Gaming Console OS', exe: 'GoOS-Console.exe', release: 'GoOS-Editions-1.0.0', desc: 'Controller-first gaming home with GoGaming, store, library and Game Bar.' },
+  { id: 'tablet', name: 'GoOS 1™ Tablet OS', exe: 'GoOS-Tablet.exe', release: 'GoOS-Editions-1.0.0', desc: 'Touch-first layout with split apps, pen, keyboard, media and games.' }
+];
+
+function genLicenseCode() {
+  const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const part = () => { let s = ''; const r = crypto.getRandomValues(new Uint8Array(4)); for (let i = 0; i < 4; i++) s += A[r[i] % A.length]; return s; };
+  return 'GOOS-' + part() + '-' + part() + '-' + part();
+}
+
+async function issueLicense(env, osId, sessionId, email) {
+  if (!env.STORE_KV || !osId || !sessionId) return null;
+  try {
+    const existing = await env.STORE_KV.get('goos-license-by-session:' + sessionId);
+    if (existing) return existing;
+    let code = genLicenseCode();
+    for (let i = 0; i < 5; i++) {
+      const clash = await env.STORE_KV.get('goos-license:' + code);
+      if (!clash) break;
+      code = genLicenseCode();
+    }
+    const rec = { code, osId, sessionId, email: email || '', createdAt: new Date().toISOString(), redeemedBy: null, redeemedAt: null, active: true };
+    await env.STORE_KV.put('goos-license:' + code, JSON.stringify(rec));
+    await env.STORE_KV.put('goos-license-by-session:' + sessionId, code, { expirationTtl: 60 * 60 * 24 * 365 });
+    return code;
+  } catch { return null; }
+}
+
 
 function json(data, status = 200, extraHeaders = {}) {
   return new Response(JSON.stringify(data, null, 2), {
@@ -74,7 +111,7 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { headers: cors });
 
     if (url.pathname === '/health') {
-      return json({ ok: true, service: 'goos-payments', stripe: !!env.STRIPE_SECRET_KEY, webhook: !!env.STRIPE_WEBHOOK_SECRET, store: !!env.STORE_KV, abstractCompanyEnrichment: !!env.ABSTRACT_COMPANY_ENRICHMENT_API_KEY, endpoints: ['/create-checkout-session','/session','/webhook','/webhook/events','/fulfillment','/config','/store/list','/store/submit','/update','/status'] });
+      return json({ ok: true, service: 'goos-payments', stripe: !!env.STRIPE_SECRET_KEY, webhook: !!env.STRIPE_WEBHOOK_SECRET, store: !!env.STORE_KV, abstractCompanyEnrichment: !!env.ABSTRACT_COMPANY_ENRICHMENT_API_KEY, os: true, osPriceCents: OS_PRICE_CENTS, osCurrency: OS_CURRENCY, endpoints: ['/create-checkout-session','/session','/webhook','/webhook/events','/fulfillment','/config','/store/list','/store/submit','/update','/status','/os/catalog','/os/checkout','/os/fulfill','/os/redeem'] });
     }
 
     if (url.pathname === '/config' && request.method === 'GET') {
@@ -122,11 +159,15 @@ export default {
             amountTotal: obj.amount_total ?? null,
             currency: obj.currency || null,
             itemId: obj.metadata?.goos_item_id || '',
+            osId: obj.metadata?.goos_os_id || '',
             accountId: obj.metadata?.goos_account || '',
             source: obj.metadata?.source || '',
             fulfilledAt: new Date().toISOString(),
             eventType: type
           });
+          if (obj.metadata?.goos_os_id) {
+            await issueLicense(env, obj.metadata.goos_os_id, obj.id || '', obj.customer_details?.email || obj.customer_email || '');
+          }
         }
       }
       if (type === 'checkout.session.async_payment_failed') {
@@ -154,7 +195,7 @@ export default {
           const data = await stripeRes.json().catch(() => ({}));
           const paid = stripeRes.ok && data.payment_status === 'paid';
           if (paid) {
-            const record = { fulfilled: true, sessionId: data.id, paymentStatus: data.payment_status, amountTotal: data.amount_total ?? null, currency: data.currency || null, itemId: data.metadata?.goos_item_id || '', accountId: data.metadata?.goos_account || '', source: data.metadata?.source || '', fulfilledAt: new Date().toISOString(), eventType: 'session_lookup' };
+            const record = { fulfilled: true, sessionId: data.id, paymentStatus: data.payment_status, amountTotal: data.amount_total ?? null, currency: data.currency || null, itemId: data.metadata?.goos_item_id || '', osId: data.metadata?.goos_os_id || '', accountId: data.metadata?.goos_account || '', source: data.metadata?.source || '', fulfilledAt: new Date().toISOString(), eventType: 'session_lookup' };
             await markFulfilled(env, data.id, record);
             return json({ ok: true, ...record });
           }
@@ -211,6 +252,99 @@ export default {
       }
     }
 
+
+    // ===== GoOS 1 OS catalog / Stripe checkout / redeem =====
+    if (url.pathname === '/os/catalog' && request.method === 'GET') {
+      const items = OS_CATALOG.map(o => ({ ...o, price: (OS_PRICE_CENTS / 100).toFixed(2), priceCents: OS_PRICE_CENTS, currency: OS_CURRENCY }));
+      return json({ ok: true, currency: OS_CURRENCY, priceCents: OS_PRICE_CENTS, price: (OS_PRICE_CENTS / 100).toFixed(2), items });
+    }
+
+    if (url.pathname === '/os/checkout' && request.method === 'POST') {
+      if (!env.STRIPE_SECRET_KEY) return json({ error: 'Missing STRIPE_SECRET_KEY' }, 500);
+      let body; try { body = await request.json(); } catch { return json({ error: 'Invalid JSON body' }, 400); }
+      const osId = clean(body.osId || body.id || '', 40);
+      const item = OS_CATALOG.find(o => o.id === osId);
+      if (!item) return json({ error: 'Unknown OS id' }, 400);
+      const base = 'https://goso-softweres-real.github.io/goos-website/hub/';
+      const successUrl = base + '?paid=' + encodeURIComponent(osId) + '&session_id={CHECKOUT_SESSION_ID}';
+      const cancelUrl = base + '?payment=cancel';
+      const form = new URLSearchParams();
+      form.set('mode', 'payment');
+      form.set('success_url', successUrl);
+      form.set('cancel_url', cancelUrl);
+      form.set('line_items[0][quantity]', '1');
+      form.set('line_items[0][price_data][currency]', OS_CURRENCY);
+      form.set('line_items[0][price_data][unit_amount]', String(OS_PRICE_CENTS));
+      form.set('line_items[0][price_data][product_data][name]', item.name + ' — GoOS 1 Trademark License');
+      form.set('line_items[0][price_data][product_data][description]', 'Perpetual license for ' + item.exe + ' (A$5.60 AUD). Redeem the code on the GoOS Hub or in the app.');
+      form.set('billing_address_collection', 'auto');
+      form.set('metadata[goos_item_id]', 'os:' + osId);
+      form.set('metadata[goos_os_id]', osId);
+      form.set('metadata[goos_account]', clean(body.clientId || '', 80));
+      form.set('metadata[source]', 'goos-hub');
+      if (body.email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(body.email))) form.set('customer_email', String(body.email).slice(0, 200));
+      const stripeRes = await fetch('https://api.stripe.com/v1/checkout/sessions', {
+        method: 'POST',
+        headers: { 'Authorization': 'Bearer ' + env.STRIPE_SECRET_KEY, 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: form.toString(),
+      });
+      const data = await stripeRes.json().catch(() => ({}));
+      if (!stripeRes.ok) return json({ error: data?.error?.message || 'Stripe error', type: data?.error?.type, code: data?.error?.code }, stripeRes.status);
+      return json({ ok: true, id: data.id, url: data.url, osId, name: item.name, price: (OS_PRICE_CENTS / 100).toFixed(2), currency: OS_CURRENCY });
+    }
+
+    if (url.pathname === '/os/fulfill' && request.method === 'GET') {
+      const id = clean(url.searchParams.get('session_id') || url.searchParams.get('id') || '', 200);
+      if (!id) return json({ error: 'Missing session_id' }, 400);
+      let rec = await getFulfilled(env, id);
+      let osId = rec?.osId || ((rec?.itemId || '').startsWith('os:') ? (rec?.itemId || '').replace('os:', '') : '');
+      let email = rec?.email || '';
+      if ((!rec || !rec.fulfilled) && env.STRIPE_SECRET_KEY) {
+        try {
+          const stripeRes = await fetch('https://api.stripe.com/v1/checkout/sessions/' + encodeURIComponent(id), { headers: { 'Authorization': 'Bearer ' + env.STRIPE_SECRET_KEY } });
+          const data = await stripeRes.json().catch(() => ({}));
+          if (stripeRes.ok && data.payment_status === 'paid') {
+            osId = data.metadata?.goos_os_id || '';
+            email = data.customer_details?.email || data.customer_email || '';
+            rec = { fulfilled: true, sessionId: data.id, paymentStatus: data.payment_status, amountTotal: data.amount_total ?? null, currency: data.currency || null, itemId: data.metadata?.goos_item_id || '', osId, accountId: data.metadata?.goos_account || '', source: data.metadata?.source || '', email, fulfilledAt: new Date().toISOString(), eventType: 'session_lookup' };
+            await markFulfilled(env, data.id, rec);
+          } else {
+            return json({ ok: true, fulfilled: false, paymentStatus: data.payment_status || null, status: data.status || null });
+          }
+        } catch (e) { return json({ ok: false, fulfilled: false, error: 'Lookup failed' }, 502); }
+      }
+      if (!rec || !rec.fulfilled) return json({ ok: true, fulfilled: false });
+      if (osId) {
+        const code = await issueLicense(env, osId, id, email);
+        const item = OS_CATALOG.find(o => o.id === osId);
+        return json({ ok: true, fulfilled: true, osId, name: item ? item.name : osId, code: code || null });
+      }
+      return json({ ok: true, fulfilled: true, osId: null, code: null });
+    }
+
+    if (url.pathname === '/os/redeem' && request.method === 'POST') {
+      if (!env.STORE_KV) return json({ error: 'Store storage is not configured yet.' }, 503);
+      let body; try { body = await request.json(); } catch { return json({ error: 'Invalid JSON body' }, 400); }
+      const code = clean(body.code || '', 40).toUpperCase().replace(/[^A-Z0-9-]/g, '');
+      const clientId = clean(body.clientId || '', 80);
+      const wantOs = clean(body.osId || '', 40);
+      if (!code) return json({ error: 'Enter a redemption code' }, 400);
+      const raw = await env.STORE_KV.get('goos-license:' + code);
+      if (!raw) return json({ error: 'Invalid redemption code' }, 404);
+      let rec; try { rec = JSON.parse(raw); } catch { return json({ error: 'Invalid redemption record' }, 500); }
+      if (!rec.active) return json({ error: 'This code is no longer active' }, 403);
+      if (rec.redeemedBy && clientId && rec.redeemedBy !== clientId) return json({ error: 'This code has already been redeemed on another device' }, 409);
+      if (wantOs && wantOs !== rec.osId) {
+        const wantItem = OS_CATALOG.find(o => o.id === wantOs);
+        return json({ error: 'This code is for ' + (OS_CATALOG.find(o => o.id === rec.osId)?.name || rec.osId) + ', not ' + (wantItem?.name || wantOs), osId: rec.osId }, 400);
+      }
+      if (clientId) { rec.redeemedBy = rec.redeemedBy || clientId; }
+      rec.redeemedAt = rec.redeemedAt || new Date().toISOString();
+      await env.STORE_KV.put('goos-license:' + code, JSON.stringify(rec));
+      const item = OS_CATALOG.find(o => o.id === rec.osId);
+      return json({ ok: true, osId: rec.osId, name: item ? item.name : rec.osId, code, redeemedAt: rec.redeemedAt });
+    }
+
     // ===== GoSo Store community API =====
     if (url.pathname === '/store/list' && request.method === 'GET') {
       const items = await readItems(env);
@@ -260,7 +394,7 @@ export default {
 
       const form = new URLSearchParams();
       form.set('mode', 'payment');
-      form.set('ui_mode', 'hosted');
+      form.set('ui_mode', 'hosted_page');
       form.set('success_url', successUrl + (successUrl.includes('?') ? '&' : '?') + 'session_id={CHECKOUT_SESSION_ID}');
       form.set('cancel_url', cancelUrl);
       form.set('line_items[0][quantity]', String(quantity));

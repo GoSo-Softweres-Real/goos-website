@@ -110,7 +110,10 @@ public partial class MainWindow : Window
                 }
                 catch { }
             };
-            _core.NavigateToString(LoadUiHtml());
+            var uiPath = Path.Combine(dataDir, "ui.html");
+            File.WriteAllText(uiPath, LoadUiHtml(), new UTF8Encoding(false));
+            _core.SetVirtualHostNameToFolderMapping("goos.local", dataDir, CoreWebView2HostResourceAccessKind.Allow);
+            _core.Navigate("https://goos.local/ui.html");
         }
         catch (Exception ex)
         {
