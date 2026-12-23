@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>GoWatchOS — GoOS 1 Trademark Smartwatch OS</title>
+<title>GoWatchOS 1 Trademark</title>
 <style>
   :root{--ink:#0a0a0d;--panel:#15151b;--text:#f7f7fb;--muted:#9aa0ad;--accent:#00a8e8;--green:#22c55e;--red:#ef4444;}
   *{box-sizing:border-box}
@@ -219,6 +219,7 @@ function cleanupView(oldView){
 function go(view, opts={}){
   if(state.view!==view) cleanupView(state.view);
   state.view=view;
+  if(view==='wifi'||view==='bluetooth'||view==='me'||view==='battery') requestSysInfo();
   if(opts.contactIdx!==undefined) state.contactIdx=opts.contactIdx;
   render();
 }
@@ -535,7 +536,9 @@ function renderMe(){
   const scr = window.screen ? (screen.width+'×'+screen.height) : '—';
   const plat = navigator.userAgentData && navigator.userAgentData.platform ? navigator.userAgentData.platform : (navigator.platform||'—');
   const b = state.battery&&state.battery.level!=null ? (Math.round(state.battery.level*100)+'%'+(state.battery.charging?' charging':'')) : 'not reported';
+  const sys=state.sys;
   wrap('Me','<div class="center"><div class="avatar" style="background:#334155">'+ICO.user+'</div><div class="name">This device</div><div class="sub">Live device information</div></div>'+
+    (sys?'<div class="stat"><span>Computer</span><b>'+esc(sys.machine||'—')+'</b></div>'+'<div class="stat"><span>OS</span><b>'+esc(sys.os||'—')+'</b></div>':'')+
     '<div class="stat"><span>Platform</span><b>'+esc(plat)+'</b></div>'+
     '<div class="stat"><span>Screen</span><b>'+esc(scr)+'</b></div>'+
     '<div class="stat"><span>CPU threads</span><b>'+esc(cores)+'</b></div>'+
@@ -847,12 +850,16 @@ function netInfo(){
 }
 function renderWifi(){
   const n=netInfo();
-  wrap('Wi‑Fi / Network', '<div class="center"><div style="font-size:40px;color:#0ea5e9">'+(n.online?ICO.wifi:'📵')+'</div><div class="name">'+(n.online?'Online':'Offline')+'</div><div class="sub">'+esc(n.type)+(n.down!=null?' • '+n.down+' Mbps':'')+'</div></div>'+
+  const sys=state.sys;
+  const nativeWifi = (sys && sys.wifi) ? ('<div class="stat"><span>Wi‑Fi network</span><b>'+esc(sys.wifi.ssid||'Not connected')+'</b></div>'+(sys.wifi.signal?'<div class="stat"><span>Signal</span><b>'+esc(sys.wifi.signal)+'</b></div>':'')+(sys.wifi.state?'<div class="stat"><span>Adapter state</span><b>'+esc(sys.wifi.state)+'</b></div>':'')) : '';
+  wrap('Wi‑Fi / Network', '<div class="center"><div style="font-size:40px;color:#0ea5e9">'+(n.online?ICO.wifi:'📵')+'</div><div class="name">'+(n.online?'Online':'Offline')+'</div><div class="sub">'+esc(n.type)+(n.down!=null?' • '+n.down+' Mbps':'')+'</div></div>'+nativeWifi+
     '<div class="note">Connection type: '+esc(n.type)+'<br>Downlink: '+(n.down!=null?n.down+' Mbps':'not reported')+'<br>RTT: '+(n.rtt!=null?n.rtt+' ms':'not reported')+'<br><br>Live values from the browser\'s Network Information API. Browsers do not expose Wi‑Fi SSID/passwords to web apps.</div>'+
     '<button class="done" onclick="renderWifi()">Refresh network</button>','#0ea5e9');
 }
 function renderBluetooth(){
-  wrap('Bluetooth', '<div class="center"><div style="font-size:40px;color:#2563eb">'+ICO.bt+'</div><div class="name">Bluetooth</div><div class="sub">'+(navigator.bluetooth?'Web Bluetooth available':'Web Bluetooth unavailable')+'</div></div>'+
+  const sys=state.sys;
+  const btList = (sys && sys.bluetooth && sys.bluetooth.length) ? ('<div class="note">Bluetooth devices on this PC:</div>'+sys.bluetooth.map(n=>'<div class="stat"><span>'+esc(n)+'</span><b>OK</b></div>').join('')) : '';
+  wrap('Bluetooth', '<div class="center"><div style="font-size:40px;color:#2563eb">'+ICO.bt+'</div><div class="name">Bluetooth</div><div class="sub">'+(sys && sys.bluetooth ? (sys.bluetooth.length? sys.bluetooth.length+' device(s) found':'No active Bluetooth devices') : (navigator.bluetooth?'Web Bluetooth available':'Web Bluetooth unavailable'))+'</div></div>'+btList+
     '<div class="note">'+(navigator.bluetooth?'Pair real Bluetooth devices using the browser picker.':'Use Chrome/Edge over HTTPS or localhost to enable Web Bluetooth.')+'</div>'+
     '<button class="done" onclick="pairBluetooth()">Pair device</button><div class="note" id="btnote"></div>','#2563eb');
 }
@@ -915,6 +922,28 @@ if(navigator.geolocation){
   );
 }
 loadMarkets();
+/* ================= Native Windows bridge (GoWatchOS.exe) ================= */
+function hasNative(){ return !!(window.chrome && window.chrome.webview); }
+function requestSysInfo(){ try{ if(hasNative()) window.chrome.webview.postMessage('sysinfo'); }catch(e){} }
+function initNativeBridge(){
+  if(!hasNative()) return;
+  window.chrome.webview.addEventListener('message', (ev)=>{
+    let d=ev.data; if(typeof d==='string'){ try{ d=JSON.parse(d); }catch(e){ return; } }
+    if(!d || d.type!=='sysinfo') return;
+    state.sys=d;
+    if(d.battery && d.battery.percent!=null){
+      state.battery={level:d.battery.percent/100, charging:!!d.battery.charging, discharging:-1, chargingTime:-1};
+      state.batterySupported=true;
+    }
+    refreshStatus(); updateLiveTiles();
+    if(state.view==='wifi') renderWifi();
+    if(state.view==='bluetooth') renderBluetooth();
+    if(state.view==='battery') renderBattery();
+    if(state.view==='me') renderMe();
+  });
+  requestSysInfo();
+}
+initNativeBridge();
 render();
 </script>
 </body></html>

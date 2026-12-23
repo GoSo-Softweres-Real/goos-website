@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>GoWatchOS</AssemblyName>
+    <RootNamespace>GoWatchOSApp</RootNamespace>
+    <Version>1.0.0</Version>
+    <Company>GoSo Softwere's Inc.</Company>
+    <Product>GoWatchOS 1 Trademark</Product>
+    <ApplicationIcon>Assets\goos.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4402.50" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="watch.html" />
+    <Resource Include="Assets\goos.ico" />
+  </ItemGroup>
+</Project>
