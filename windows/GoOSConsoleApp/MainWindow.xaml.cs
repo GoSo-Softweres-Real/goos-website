@@ -97,6 +97,7 @@ public partial class MainWindow : Window
         StartConnectivityWatch();
         UpdateInputStatus();
         ApplyWallpaper();
+        EnsurePlayForgeInstalled();
         RenderDesktopIcons();
         ShowDesktop();
         ApplyOrientationLayout();
@@ -210,6 +211,13 @@ public partial class MainWindow : Window
             foreach (var g in PreinstalledGames())
                 if (!_library.Any(x => x.Name == g.Name)) _library.Add(g);
         }
+        var pfFirst = PreinstalledGames().FirstOrDefault();
+        if (pfFirst != null)
+        {
+            var existingPf = _library.FirstOrDefault(x => x.Name == "PlayForge");
+            if (existingPf == null) _library.Insert(0, pfFirst);
+            else if (_library.IndexOf(existingPf) != 0) { _library.Remove(existingPf); existingPf.Path = pfFirst.Path; _library.Insert(0, existingPf); }
+        }
         SaveJson(_libraryFile, _library);
         if (_chat.Count == 0)
         {
@@ -228,6 +236,7 @@ public partial class MainWindow : Window
 
     private List<GameItem> PreinstalledGames() => new()
     {
+        new GameItem{ Name="PlayForge", Path=Path.Combine(_root,"games","PlayForge.exe"), Kind="Preinstalled Game", Description="PlayForge 1.0.0 — GoSo neon arcade, preinstalled first game (auto-installed from the GoSo website download)." },
         new GameItem{ Name="Neon Drift 3D", Path=Path.Combine(_root,"games","neon-drift.html"), Kind="Preinstalled 3D", Description="Dodge neon traffic in a 3D lane runner." },
         new GameItem{ Name="Cube Runner 3D", Path=Path.Combine(_root,"games","cube-runner.html"), Kind="Preinstalled 3D", Description="Fast 3D cube runner. Survive as long as you can." },
         new GameItem{ Name="Space Arena 3D", Path=Path.Combine(_root,"games","space-arena.html"), Kind="Preinstalled 3D", Description="Pilot through an asteroid field in 3D space." },
@@ -1739,11 +1748,44 @@ public partial class MainWindow : Window
     }
 
     // ================= Games / library / account helpers =================
+    private bool _playForgeDownloading;
+    private async void EnsurePlayForgeInstalled()
+    {
+        try
+        {
+            var gamesDir = Path.Combine(_root, "games");
+            var target = Path.Combine(gamesDir, "PlayForge.exe");
+            if (File.Exists(target)) return;
+            var alt = Path.Combine(_root, "PlayForge-1.0.0.exe");
+            if (File.Exists(alt)) { Directory.CreateDirectory(gamesDir); File.Copy(alt, target, true); return; }
+            if (_playForgeDownloading) return;
+            _playForgeDownloading = true;
+            using var http = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromMinutes(15) };
+            http.DefaultRequestHeaders.UserAgent.ParseAdd("GoOS/26G02");
+            var url = "https://github.com/GoSo-Softweres-Real/PlayForge/releases/download/v1.0.0/PlayForge-1.0.0.exe";
+            Directory.CreateDirectory(Path.Combine(_root, "games"));
+            var tmp = target + ".download";
+            using (var resp = await http.GetAsync(url, System.Net.Http.HttpCompletionOption.ResponseHeadersRead))
+            {
+                resp.EnsureSuccessStatusCode();
+                using var fs = new FileStream(tmp, FileMode.Create, FileAccess.Write, FileShare.None);
+                await resp.Content.CopyToAsync(fs);
+            }
+            if (File.Exists(target)) File.Delete(target);
+            File.Move(tmp, target);
+        }
+        catch { }
+        finally { _playForgeDownloading = false; }
+    }
+
     private void LaunchGame(GameItem g)
     {
         try
         {
-            if (string.IsNullOrWhiteSpace(g.Path) || !File.Exists(g.Path)) { MessageBox.Show("Game not found: " + g.Path, "GoOS"); return; }
+            if (string.IsNullOrWhiteSpace(g.Path) || !File.Exists(g.Path)) {
+                if (string.Equals(g.Name, "PlayForge", StringComparison.OrdinalIgnoreCase)) { EnsurePlayForgeInstalled(); ShowPlayForge(); return; }
+                MessageBox.Show("Game not found: " + g.Path, "GoOS"); return;
+            }
             var ext = Path.GetExtension(g.Path).ToLowerInvariant();
             if (ext == ".html" || ext == ".htm") ShowFrame(g.Path, g.Name);
             else Process.Start(new ProcessStartInfo(g.Path) { UseShellExecute = true, WorkingDirectory = Path.GetDirectoryName(g.Path) ?? _root });

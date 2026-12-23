@@ -1,586 +1,372 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="mix">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>GoOS — Gaming Console by GoSo Softwere's</title>
-  <meta name="description" content="GoOS 1™ is the GoOS platform by GoSo Softwere's Copyright. Download GoOS 1™ .exe or .iso.">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2338bdf8'/%3E%3Cstop offset='1' stop-color='%237c3aed'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect rx='16' width='64' height='64' fill='url(%23g)'/%3E%3Ctext x='32' y='39' font-size='28' text-anchor='middle' fill='white' font-family='Segoe UI,Arial,sans-serif' font-weight='700'%3EGO%3C/text%3E%3C/svg%3E">
-  <style>
-    :root{--bg:#070b1c;--bg2:#0f1735;--card:#121b3d;--line:#2a3768;--text:#eef2ff;--muted:#a9b6e6;--cyan:#67e8f9;--blue:#5566f0;--purple:#7c3aed;--green:#22c55e;}
-    *{box-sizing:border-box} html{scroll-behavior:smooth}
-    body{margin:0;font-family:'Segoe UI',Inter,system-ui,-apple-system,sans-serif;color:var(--text);background:
-      radial-gradient(900px 500px at 15% -10%,#2563eb55,transparent 60%),
-      radial-gradient(700px 500px at 85% 10%,#7c3aed44,transparent 60%),
-      linear-gradient(180deg,#0b1030 0%,#070b1c 45%,#050814 100%);min-height:100vh}
-    a{color:#93c5fd} .wrap{max-width:1180px;margin:0 auto;padding:0 24px}
-    .nav{position:sticky;top:0;z-index:30;backdrop-filter:blur(14px);background:#070b1cdd;border-bottom:1px solid #ffffff14}
-    .navin{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0;flex-wrap:wrap}
-    .brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:22px;letter-spacing:.3px}
-    .logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#38bdf8,#2563eb 50%,#7c3aed);display:flex;align-items:center;justify-content:center;box-shadow:0 10px 28px #2563eb55;font-size:16px}
-    .links{display:flex;gap:18px;flex-wrap:wrap}.links a{color:#dbe4ff;text-decoration:none;font-size:14px}.links a:hover{color:white}
-    .hero{padding:64px 0 28px}.herogrid{display:grid;grid-template-columns:1.1fr .9fr;gap:28px;align-items:center}
-    .eyebrow{display:inline-flex;gap:8px;align-items:center;padding:7px 12px;border-radius:999px;background:#2563eb22;border:1px solid #60a5fa55;color:#bfdbfe;font-size:13px;font-weight:600;margin-bottom:16px}
-    h1{font-size:clamp(38px,6vw,68px);line-height:1.02;margin:0 0 14px} h1 .grad{background:linear-gradient(90deg,#7dd3fc,#a78bfa,#f0abfc);-webkit-background-clip:text;background-clip:text;color:transparent}
-    .lead{font-size:18px;line-height:1.7;color:#d3dcff;max-width:700px;margin:0 0 22px}
-    .cta{display:flex;gap:12px;flex-wrap:wrap;margin:0 0 16px}
-    .btn{display:inline-flex;align-items:center;gap:10px;padding:14px 20px;border-radius:12px;text-decoration:none;font-weight:700;font-size:15px;border:1px solid #ffffff22;transition:.15s transform,.15s box-shadow}
-    .btn:hover{transform:translateY(-2px);box-shadow:0 12px 28px #0006}
-    .btn.primary{background:linear-gradient(135deg,#2563eb,#7c3aed);color:white;border-color:#93c5fd55}
-    .btn.secondary{background:#ffffff10;color:white}
-    .meta{display:flex;gap:16px;flex-wrap:wrap;color:#b9c6f2;font-size:13px}
-    .meta span{display:flex;gap:7px;align-items:center}
-    .shot{background:linear-gradient(180deg,#1d3d9a,#47267a);border:1px solid #ffffff22;border-radius:20px;padding:14px;box-shadow:0 24px 70px #0007}
-    .shot .frame{aspect-ratio:16/10;border-radius:12px;background:
-      radial-gradient(500px 260px at 20% 20%,#22d3ee55,transparent 60%),
-      radial-gradient(500px 260px at 80% 80%,#c4b5fd55,transparent 60%),
-      linear-gradient(135deg,#1d4ed8,#6366f1 55%,#8b5cf6);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;border:1px solid #ffffff22}
-    .frame .ui{width:86%;height:72%;background:#eef4ffd8;border-radius:14px;border:1px solid #ffffffaa;box-shadow:0 18px 40px #0005;padding:18px;color:#0f172a}
-    .ui .top{display:flex;gap:10px;align-items:center;margin-bottom:14px}.ui .pill{height:10px;border-radius:999px;background:#cbd5e1}
-    .ui .grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}.ui .tile{aspect-ratio:1;border-radius:12px;background:linear-gradient(135deg,#60a5fa,#2563eb)}
-    .ui .tile:nth-child(2){background:linear-gradient(135deg,#a78bfa,#7c3aed)} .ui .tile:nth-child(3){background:linear-gradient(135deg,#38bdf8,#0ea5e9)}
-    .ui .tile:nth-child(4){background:linear-gradient(135deg,#818cf8,#4f46e5)} .ui .tile:nth-child(5){background:linear-gradient(135deg,#f472b6,#db2777)}
-    .frame .taskbar{position:absolute;bottom:14px;left:12%;right:12%;height:38px;border-radius:12px;background:#eaf2ffdd;border:1px solid #ffffffaa}
-    section{padding:30px 0} .section-title{font-size:34px;margin:0 0 8px}.section-sub{color:var(--muted);font-size:16px;line-height:1.7;margin:0 0 20px;max-width:860px}
-    .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-    .card{background:linear-gradient(180deg,#141d42,#101736);border:1px solid var(--line);border-radius:16px;padding:20px}
-    .card .icon{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;background:linear-gradient(135deg,#2563eb,#7c3aed);margin-bottom:12px}
-    .card h3{margin:0 0 6px;font-size:19px}.card p{margin:0;color:#c3cff3;line-height:1.65;font-size:14px}
-    .band{background:#0f1735aa;border:1px solid #2a3768;border-radius:20px;padding:24px}
-    .download-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-    .dl{background:#0b1230;border:1px solid #334175;border-radius:16px;padding:20px}.dl h3{margin:0 0 6px}.dl p{color:#c3cff3;margin:0 0 14px;line-height:1.6;font-size:14px}
-    .dl .btn{width:100%;justify-content:center}
-    .split{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-    .list{margin:0;padding-left:18px;color:#d3dcff;line-height:1.8}
-    .faq details{background:#111938;border:1px solid #2e3b70;border-radius:12px;padding:14px 16px;margin:0 0 10px}
-    .faq summary{cursor:pointer;font-weight:700;font-size:15px} .faq p{margin:10px 0 0;color:#c3cff3;line-height:1.7}
-    .tos{color:#c3cff3;line-height:1.8;font-size:14px}.tos h3{color:#eef2ff;margin:18px 0 6px;font-size:17px}
-    .video{width:100%;border-radius:16px;border:1px solid #334175;background:#000;aspect-ratio:16/9}
-    .footer{padding:30px 0 50px;color:#9aa6d4;font-size:13px;border-top:1px solid #ffffff12;margin-top:20px}
-    .small{font-size:12px;color:#93a0cc;line-height:1.7}
-    @media (max-width:980px){.herogrid,.cards,.download-grid,.split{grid-template-columns:1fr}.ui .grid{grid-template-columns:repeat(5,1fr)}}
-    @media (max-width:640px){.links{display:none}.ui .grid{grid-template-columns:repeat(3,1fr)}}
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GoOS 1™ Laptop OS &amp; OS Editions — by GoSo Softwere's Inc.</title>
+<meta name="description" content="GoOS 1™ by GoSo Softwere's Inc. — portable Laptop OS (GoOS.exe), GoWatchOS, Smart Clock, TV, Phone, PC, Gaming Console and Tablet OS editions, GoOS Hub, PlayForge preinstalled, A$5.60 AUD OS licensing via Stripe.">
+<link rel="icon" href="goos-1-trademark-logo.png">
+<style>
+:root{--text:#eef2ff;--muted:#b7c4ee;--line:#ffffff26;--card:rgba(10,16,40,.72);--card2:rgba(13,21,52,.86);--accent:#38bdf8;--accent2:#8b5cf6;--btn:#ffffff14;--nav:rgba(6,10,28,.76);--ok:#22c55e;--warn:#f59e0b;--bad:#ef4444;}
+html[data-theme="light-blue"]{--text:#06263f;--muted:#134e6b;--line:#0ea5e955;--card:rgba(255,255,255,.86);--card2:rgba(240,249,255,.94);--accent:#0284c7;--accent2:#2563eb;--btn:rgba(2,132,199,.10);--nav:rgba(224,242,254,.86);}
+html[data-theme="dark-blue"]{--text:#e6f0ff;--muted:#a5c0e8;--line:#3b82f655;--card:rgba(8,16,44,.76);--card2:rgba(13,24,64,.9);--accent:#38bdf8;--accent2:#6366f1;--btn:rgba(56,189,248,.12);--nav:rgba(5,10,30,.8);}
+html[data-theme="light-purple"]{--text:#2e1065;--muted:#5b3f8a;--line:#a855f755;--card:rgba(255,255,255,.86);--card2:rgba(250,245,255,.94);--accent:#7c3aed;--accent2:#a855f7;--btn:rgba(124,58,237,.10);--nav:rgba(243,232,255,.86);}
+html[data-theme="dark-purple"]{--text:#f3e8ff;--muted:#cdb6ee;--line:#a855f755;--card:rgba(20,8,44,.76);--card2:rgba(34,14,72,.9);--accent:#a855f7;--accent2:#7c3aed;--btn:rgba(168,85,247,.14);--nav:rgba(13,4,30,.82);}
+/* ---- Space starfield mixing light blue, dark blue, light purple, dark purple ---- */
+:root{--sp-base:linear-gradient(160deg,#050b1c,#0b1e4d 38%,#2e1065 70%,#14062b);--sp-1:rgba(56,189,248,.40);--sp-2:rgba(124,58,237,.44);--sp-3:rgba(29,78,216,.46);--sp-4:rgba(168,85,247,.38);--sp-5:rgba(125,211,252,.18);--star-a:#ffffff;--star-b:#bfe3ff;--star-c:#e9d5ff;}
+html[data-theme="light-blue"]{--sp-base:linear-gradient(160deg,#082f49,#0c4a6e 35%,#1d4ed8 68%,#7dd3fc 100%);--sp-1:rgba(125,211,252,.55);--sp-2:rgba(56,189,248,.35);--sp-3:rgba(29,78,216,.45);--sp-4:rgba(167,139,250,.25);--sp-5:rgba(224,242,254,.25);--star-a:#fff;--star-b:#e0f2fe;--star-c:#bae6fd;}
+html[data-theme="dark-blue"]{--sp-base:linear-gradient(160deg,#020617,#0b1e4d 45%,#1e3a8a 78%,#050b1c);--sp-1:rgba(56,189,248,.38);--sp-2:rgba(59,130,246,.30);--sp-3:rgba(29,78,216,.60);--sp-4:rgba(99,102,241,.32);--sp-5:rgba(147,197,253,.15);--star-a:#fff;--star-b:#bfdbfe;--star-c:#c7d2fe;}
+html[data-theme="light-purple"]{--sp-base:linear-gradient(160deg,#2e1065,#6d28d9 42%,#a855f7 75%,#c084fc);--sp-1:rgba(216,180,254,.55);--sp-2:rgba(168,85,247,.40);--sp-3:rgba(89,22,139,.50);--sp-4:rgba(125,211,252,.22);--sp-5:rgba(243,232,255,.22);--star-a:#fff;--star-b:#f3e8ff;--star-c:#e9d5ff;}
+html[data-theme="dark-purple"]{--sp-base:linear-gradient(160deg,#0d031d,#2e1065 42%,#6d28d9 72%,#14062b);--sp-1:rgba(168,85,247,.42);--sp-2:rgba(124,58,237,.36);--sp-3:rgba(88,28,135,.60);--sp-4:rgba(56,189,248,.22);--sp-5:rgba(233,213,255,.15);--star-a:#fff;--star-b:#e9d5ff;--star-c:#c4b5fd;}
+html body{background-color:#050716!important;background-image:
+radial-gradient(1.4px 1.4px at 22px 34px,var(--star-a) 99%,transparent 100%),
+radial-gradient(1px 1px at 96px 118px,var(--star-b) 99%,transparent 100%),
+radial-gradient(1.8px 1.8px at 176px 64px,var(--star-a) 99%,transparent 100%),
+radial-gradient(1.1px 1.1px at 248px 152px,var(--star-c) 99%,transparent 100%),
+radial-gradient(1.4px 1.4px at 44px 198px,var(--star-b) 99%,transparent 100%),
+radial-gradient(1px 1px at 132px 252px,var(--star-a) 99%,transparent 100%),
+radial-gradient(900px 540px at 10% 4%,var(--sp-1),transparent 62%),
+radial-gradient(820px 520px at 88% 2%,var(--sp-2),transparent 60%),
+radial-gradient(780px 600px at 4% 88%,var(--sp-3),transparent 62%),
+radial-gradient(900px 640px at 96% 86%,var(--sp-4),transparent 62%),
+radial-gradient(720px 520px at 50% 48%,var(--sp-5),transparent 66%),
+var(--sp-base)!important;
+background-size:260px 260px,310px 310px,290px 290px,340px 340px,270px 270px,360px 360px,auto,auto,auto,auto,auto,auto!important;
+background-repeat:repeat!important;background-attachment:fixed!important}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:'Segoe UI',Inter,system-ui,-apple-system,sans-serif;color:var(--text);min-height:100vh;padding-bottom:64px}
+a{color:var(--accent)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 22px}
+.nav{position:sticky;top:0;z-index:30;backdrop-filter:blur(14px);background:var(--nav);border-bottom:1px solid var(--line)}
+.navin{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;min-width:0}
+.brand img{width:38px;height:38px;border-radius:11px;flex:0 0 auto;box-shadow:0 8px 20px #0005}
+.brand small{display:block;font-weight:600;font-size:11px;color:var(--muted)}
+.links{display:flex;gap:6px 14px;flex-wrap:wrap;align-items:center}
+.links a{color:var(--text);text-decoration:none;font-size:14px;opacity:.92;padding:4px 0}
+.links a:hover{opacity:1;text-decoration:underline}
+.hero{padding:52px 0 26px}.herogrid{display:grid;grid-template-columns:1.05fr .95fr;gap:28px;align-items:center}
+.eyebrow{display:inline-flex;gap:8px;align-items:center;padding:7px 12px;border-radius:999px;background:var(--btn);border:1px solid var(--line);font-size:13px;font-weight:700;margin-bottom:14px;flex-wrap:wrap}
+h1{font-size:clamp(34px,5.2vw,60px);line-height:1.04;margin:0 0 14px}
+.grad{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:17px;line-height:1.7;color:var(--muted);max-width:680px;margin:0 0 20px}
+.cta{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 18px;border-radius:12px;text-decoration:none;font-weight:700;font-size:14px;border:1px solid var(--line);background:var(--btn);color:var(--text);cursor:pointer;transition:transform .12s,box-shadow .12s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 10px 24px #0005}
+.btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-color:transparent}
+.btn.small{padding:8px 12px;font-size:12.5px;border-radius:10px}
+.meta{display:flex;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.chip{padding:5px 10px;border-radius:999px;background:var(--btn);border:1px solid var(--line)}
+.shot{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px;box-shadow:0 24px 60px #0007}
+.shot img{width:100%;display:block;border-radius:12px;border:1px solid var(--line)}
+.shot .cap{margin-top:10px;text-align:center;font-size:12px;color:var(--muted)}
+section{padding:26px 0}
+.section-title{font-size:clamp(26px,3.4vw,36px);margin:0 0 8px}
+.section-sub{color:var(--muted);font-size:15px;line-height:1.7;margin:0 0 18px;max-width:860px}
+.grid{display:grid;gap:16px}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;backdrop-filter:blur(10px);min-width:0}
+.card h3{margin:0 0 8px;font-size:18px}.card p{margin:0 0 12px;color:var(--muted);line-height:1.65;font-size:14px}
+.card p:last-child{margin-bottom:0}
+.card .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.card .ic{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:19px;background:linear-gradient(135deg,var(--accent),var(--accent2));margin-bottom:12px;color:#fff}
+.band{background:var(--card2);border:1px solid var(--line);border-radius:20px;padding:24px;backdrop-filter:blur(10px)}
+.dl{background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:20px;display:flex;flex-direction:column}
+.dl h3{margin:0 0 4px;font-size:18px}.dl .sz{font-size:12px;color:var(--muted);margin-bottom:8px}
+.dl p{color:var(--muted);font-size:14px;line-height:1.6;margin:0 0 14px;flex:1}
+.dl .btn{width:100%}
+.gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.gallery figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px}
+.gallery img{width:100%;border-radius:10px;display:block}
+.gallery figcaption{font-size:12px;color:var(--muted);margin-top:8px;text-align:center}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+.faq details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:0 0 10px}
+.faq summary{cursor:pointer;font-weight:700;font-size:15px}.faq p{margin:10px 0 0;color:var(--muted);line-height:1.7}
+.field{display:flex;flex-direction:column;gap:5px;margin-bottom:10px}
+.field label{font-size:12.5px;font-weight:600;color:var(--muted)}
+input,select,textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--text);font:inherit;box-sizing:border-box}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:.8}
+.status-box{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:14px;line-height:1.65;font-size:14px}
+.muted{color:var(--muted)}.small{font-size:12px;color:var(--muted);line-height:1.7}
+.video{width:100%;border-radius:16px;border:1px solid var(--line);background:#000;aspect-ratio:16/9}
+footer{padding:28px 0 46px;border-top:1px solid var(--line);margin-top:18px;font-size:13px;line-height:1.75;color:var(--muted)}
+footer a{color:var(--text)}
+#goosThemeBar{position:fixed;right:14px;bottom:14px;z-index:60;display:flex;gap:7px;align-items:center;padding:6px 10px;border-radius:999px;background:rgba(8,12,24,.82);border:1px solid rgba(255,255,255,.24);backdrop-filter:blur(10px);font:600 11px 'Segoe UI',Arial,sans-serif;color:#dbe6f5;box-shadow:0 8px 24px #0006}
+#goosThemeBar button{width:19px;height:19px;border-radius:50%;border:2px solid #ffffff70;padding:0;cursor:pointer}
+#goosThemeBar button.on{outline:2px solid #fff;outline-offset:2px}
+.sw-mix{background:conic-gradient(from 45deg,#7dd3fc,#1d4ed8,#7c3aed,#c084fc,#38bdf8)}
+.sw-lb{background:linear-gradient(135deg,#bae6fd,#38bdf8)}.sw-db{background:linear-gradient(135deg,#0b1e4d,#1d4ed8)}.sw-lp{background:linear-gradient(135deg,#e9d5ff,#a855f7)}.sw-dp{background:linear-gradient(135deg,#2e1065,#7c3aed)}
+@media (max-width:980px){.herogrid,.split,.g4{grid-template-columns:1fr 1fr}.g3,.gallery{grid-template-columns:1fr 1fr}}
+@media (max-width:640px){.herogrid,.split,.g2,.g3,.g4,.gallery{grid-template-columns:1fr}.links{font-size:13px}}
+</style>
 </head>
 <body>
-  <div class="nav"><div class="wrap navin">
-    <div class="brand"><div class="logo">GO</div><div>GoOS <span style="color:#a5b4fc;font-weight:600">by GoSo Softwere's</span></div></div>
-    <div class="links">
-      <a href="#download">Download</a>
-      <a href="#rewards">GoSo Rewards</a>
-      <a href="#support">GoSo Hub</a>
-      <a href="hub/">GoOS Hub</a>
-      <a href="#support-help">🛟 Support</a>
-      <a href="#contact">📞 Contact & Docs</a>
-      <a href="release-support-center.html">🚀 Release & Support Center</a><a href="#features">Features</a><a href="#gogaming">GoGaming</a><a href="#trailer">Trailer</a><a href="#screenshots">Screenshots</a><a href="#sdk">SDK</a><a href="#submit">Submit App</a><a href="#faq">FAQ</a><a href="#donate">Donate</a><a href="#youtube">YouTube</a><a href="#tos">Terms</a>
-    </div>
-  </div></div>
+<div class="nav"><div class="wrap navin">
+  <div class="brand"><img src="goos-1-trademark-logo.png" alt="GoOS 1 Trademark logo"><div>GoOS 1™ <small>by GoSo Softwere's Inc. · Project Go1</small></div></div>
+  <div class="links">
+    <a href="#download">Download</a>
+    <a href="#playforge">PlayForge</a>
+    <a href="#features">Features</a>
+    <a href="#editions">OS Editions</a>
+    <a href="hub/">GoOS Hub</a>
+    <a href="#support">Support</a>
+    <a href="#faq">FAQ</a>
+    <a href="#contact">Contact &amp; Docs</a>
+    <a href="release-support-center.html">Release Center</a>
+  </div>
+</div></div>
 
-  <header class="hero"><div class="wrap herogrid">
-    <div>
-      <div class="eyebrow">🎮 GoOS 26G01 (Project Go1) — GoOS 1™</div>
-      <h1>GoOS 1 Trademark <span class="grad">Project Go1</span> — plug in &amp; go.</h1>
-      <p class="lead">GoOS 1 Trademark (Project Go1, build 26G01) by <strong>GoSo Softwere's</strong> is your portable Windows gaming + desktop OS experience on a USB. Plug in, auto-open GoOS, and jump into a glass dashboard with games, apps, GoSo Store, Stripe-powered GoSo Pay, GoOS Wallet, Link To GoOS, controller/touch/VR support, Wi‑Fi/Bluetooth tools, GoSo Rewards, and one-click USB auto-close when you unplug.</p>
-      <div class="cta" id="download">
-        <a class="btn primary" href="https://github.com/GoSo-Softweres-Real/goos-website/releases/latest/download/GoOS.exe">⬇ Download GoOS.exe</a>
-        <a class="btn secondary" href="https://github.com/GoSo-Softweres-Real/goos-website/releases/latest/download/GoOS-26G01.iso">💿 Download GoOS ISO</a>
-        <a class="btn secondary" href="https://github.com/GoSo-Softweres-Real/goos-website/releases/latest/download/GoOS-PhoneLink.apk">📱 Download Link To GoOS APK</a>
-        <a class="btn secondary" href="https://github.com/GoSo-Softweres-Real/goos-website/releases/latest">📦 All releases</a>
-      </div>
-      <div class="meta">
-        <span>🧩 Desktop icons</span><span>🎮 Grouped games/apps</span><span>💳 Stripe checkout</span><span>☁️ CloudSoft storage</span><span>🔐 PIN/password lock</span><span>🧹 Clean up for space</span><span>🛡 AntiSoft anti-virus</span><span>⚡ Quick View &amp; power</span><span>🖥 Device &amp; Task Manager</span><span>📶 Real Wi-Fi/Bluetooth</span>
-        <span>📱 Link To GoOS &amp; Remote Desktop APK</span><span>🖥 Connect to Desktop</span><span>🔳 QR login</span><span>⌨️ Touch keyboard + app search</span><span>🎮 Roblox in GoOS</span><span>✅ Version 26G01 (Project Go1)</span><span>🪟 Windows 10/11 portable</span><span>🔌 No boot required</span><span>💙 Blue + purple GoOS UI</span>
-      </div>
+<header class="hero"><div class="wrap herogrid">
+  <div>
+    <div class="eyebrow">GoOS 1™ Laptop OS · Build 26G02 · Project Go1 · GoSo Softwere's Inc.</div>
+    <h1>GoOS 1™ <span class="grad">Laptop OS</span> — plug in &amp; go.</h1>
+    <p class="lead">GoOS 1™ by <strong>GoSo Softwere's Inc.</strong> is a portable Windows laptop OS experience on a USB drive or folder — desktop dashboard, games and apps inside iframes, GoSo Store, GoSo Pay via Stripe, GoSo Rewards, Link To GoOS, and real Wi‑Fi/Bluetooth tools. No boot required, no overlapping clutter — just play, play anywhere.</p>
+    <div class="cta" id="download">
+      <a class="btn primary" href="https://github.com/GoSo-Softweres-Real/goos-website/releases/download/26G02/GoOS.exe">Download GoOS.exe (Laptop OS 26G02)</a>
+      <a class="btn" href="#playforge">Get PlayForge (preinstalled first game)</a>
+      <a class="btn" href="hub/">Open GoOS Hub</a>
+      <a class="btn" href="https://github.com/GoSo-Softweres-Real/goos-website/releases">All Releases</a>
     </div>
-    <div class="shot"><div class="frame">
-      <div class="ui">
-        <div class="top"><div style="width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#38bdf8,#7c3aed)"></div><div style="flex:1"><div class="pill" style="width:55%;margin-bottom:6px"></div><div class="pill" style="width:35%;opacity:.6"></div></div></div>
-        <div style="font-weight:700;font-size:18px;margin-bottom:10px;color:#1e293b">Pinned</div>
-        <div class="grid"><div class="tile"></div><div class="tile"></div><div class="tile"></div><div class="tile"></div><div class="tile"></div><div class="tile"></div><div class="tile"></div><div class="tile"></div><div class="tile"></div><div class="tile"></div></div>
-      </div>
-      <div class="taskbar"></div>
-    </div><div class="small" style="margin-top:10px;text-align:center">GoOS floating glass launcher (concept render of the real dashboard).</div></div>
-  </div></header>
+    <div class="meta">
+      <span class="chip">Build 26G02</span><span class="chip">Portable Windows 10/11</span><span class="chip">Iframe app frames</span><span class="chip">PlayForge preinstalled</span><span class="chip">4 space themes + mix</span><span class="chip">GoSo Store</span><span class="chip">Stripe GoSo Pay</span><span class="chip">GoSo Rewards</span><span class="chip">Link To GoOS</span><span class="chip">GoWatchOS 1.0.0</span><span class="chip">7 OS editions</span>
+    </div>
+  </div>
+  <div class="shot">
+    <img src="screenshots/desktop.png" alt="GoOS 1 Laptop OS desktop screenshot">
+    <div class="cap">GoOS 1™ Laptop OS desktop — GoSo Softwere's Inc.</div>
+  </div>
+</div></header>
 
-  <section id="trailer"><div class="wrap">
-    <div class="band">
-      <h2 class="section-title" style="margin-top:0">🎬 Downloads &amp; Trailer</h2>
-      <p class="section-sub">GoOS 1 Trademark Trailer (26G01 / Project Go1)</p>
-    <video class="video" controls preload="metadata" poster="trailer_frames/01.png">
-      <source src="trailer-26g01.mp4?v=26g01" type="video/mp4">
-      Your browser does not support the video tag.
-    </video>
-  </div></section>
-
-  <section id="features"><div class="wrap">
-    <h2 class="section-title">Features</h2>
-    <p class="section-sub">Everything new in GoOS 26G01 (Project Go1) — Link To GoOS &amp; Remote Desktop, QR login, Roblox, touch keyboard, any-screen fit, plus all the tools from 2.5.</p>
-    <div class="cards">
-      <div class="card"><div class="icon">📱</div><h3>Link To GoOS in Start</h3><p>Open Link To GoOS from the Start menu, pinned tiles, desktop or Settings. Connect an Android phone over Wi-Fi and see screen share, file sharing, Meta Messenger messages, Google Meet calls, Bluetooth &amp; Wi-Fi status, phone wallpaper preview and battery — all inside GoOS.</p></div>
-      <div class="card"><div class="icon">🖥️</div><h3>Remote Desktop &amp; Connect to Desktop</h3><p>Settings → Connect to Desktop shows a pairing QR for the <code>GoOS-PhoneLink.apk</code>. Pair your phone on the same Wi-Fi to view this PC's screen live and control the mouse, clicks, scrolling and keys from the phone.</p></div>
-      <div class="card"><div class="icon">🔳</div><h3>QR Login Codes</h3><p>Scan the QR code shown on the GoOS lock screen with the Link To GoOS APK to pair and log in, or tap Unlock GoOS on the phone — no typing a PIN on the console.</p></div>
-      <div class="card"><div class="icon">⌨️</div><h3>Touch Keyboard + Global Search</h3><p>On touchscreens GoOS opens the on-screen keyboard when you tap a text field. The keyboard includes a search bar covering every game and app, so you can launch anything from the OSK.</p></div>
-      <div class="card"><div class="icon">🖥️</div><h3>Fits Any Screen</h3><p>The whole GoOS interface is laid out on a 1600×900 design surface and scales to fit any display size or aspect ratio — laptops, monitors, TVs, tablets and handhelds.</p></div>
-      <div class="card"><div class="icon">🎮</div><h3>Roblox in GoOS</h3><p>Launch Roblox as a web game inside the GoOS frame from the Start menu, pinned tiles, Apps or Settings.</p></div>
-      <div class="card"><div class="icon">🔐</div><h3>PIN &amp; Password Lock</h3><p>Protect your console with a 4–12 digit PIN or a password (letters + numbers). Set, change or clear it in Settings → Security &amp; Lock, then lock instantly with Lock Now.</p></div>
-      <div class="card"><div class="icon">🚀</div><h3>First Boot Setup</h3><p>A GoOS boot screen plays first on launch, then the 9-step setup wizard guides you through language, region, theme, account, updates and setup before you land on the dashboard.</p></div>
-      <div class="card"><div class="icon">☁️</div><h3>CloudSoft Cloud Storage</h3><p>Backup and sync your GoOS saves, settings and library to your CloudSoft folder. Recover them on another drive or PC with one-click Restore.</p></div>
-      <div class="card"><div class="icon">🧹</div><h3>Clean Up for Space</h3><p>Scan GoOS data, games and CloudSoft folders, see what uses space and remove temp files, logs, cache and chat history to free up your USB drive.</p></div>
-      <div class="card"><div class="icon">💳</div><h3>GoSo Store &amp; Payments</h3><p>Browse 3000 games and 3000 apps. Paid items and donations use real Stripe Checkout via the GoOS payments worker (Cloudflare + Stripe). Card details are handled by Stripe.</p></div>
-      <div class="card"><div class="icon">🖥️</div><h3>Portable Desktop Console</h3><p>Draggable window tabs, desktop icons and folders, Start menu grouping, wallpapers, resizable panels, GoSo Files, Outlook, Copilot, Chrome and controller support — all from a USB drive.</p></div>
-      <div class="card"><div class="icon">⚡</div><h3>Quick View &amp; Power</h3><p>Quick View in Settings gives instant access to sound, storage, CloudSoft sync, lock, sleep, restart and shut down, plus one-tap links to every GoOS tool.</p></div>
-      <div class="card"><div class="icon">🖥️</div><h3>Device Manager, Task Manager &amp; GoOS Health</h3><p>See detected hardware devices, running processes with memory usage and End Task, plus CPU, RAM, storage, uptime and console health at a glance.</p></div>
-      <div class="card"><div class="icon">⌨️</div><h3>Command Prompt</h3><p>A built-in GoOS Command Prompt to run Windows commands from inside the console, with working folder navigation, output history and one-click clear.</p></div>
-      <div class="card"><div class="icon">🛡️</div><h3>AntiSoft Anti-Virus</h3><p>GoSo Softwere's anti-virus that scans GoOS data, games, USB root and Downloads for spyware, viruses, keyloggers, EICAR signatures and suspicious files — with one-click quarantine.</p></div>
-      <div class="card"><div class="icon">🌐</div><h3>GoSo Store Developer API</h3><p>Developers can submit apps and games from this website straight to the GoSo Store API, and they appear in the GoOS GoSo Store Community page.</p></div>
-      <div class="card"><div class="icon">💿</div><h3>Updated .exe, .iso &amp; .apk</h3><p>Every release ships a fresh portable <code>GoOS.exe</code>, a matching <code>GoOS ISO</code> disc image and the <code>GoOS-PhoneLink.apk</code> companion app — just download, mount and play.</p></div>
-    </div>
-  </div></section>
-
-  <section id="gogaming"><div class="wrap">
-    <div class="band">
-      <h2 class="section-title" style="margin-top:0">GoGaming Mode</h2>
-      <p class="section-sub">A focused full-screen gaming mode with boost profiles, controller support, gaming clock and quick exit — built for playing anywhere.</p>
-      <ul class="list">
-        <li>Full-screen GoGaming dashboard over your preinstalled 3D games.</li>
-        <li>Performance boost presets and one-click exit (Esc / controller B).</li>
-        <li>Works alongside GoSo Store paid games and apps.</li>
-      </ul>
-    </div>
-  </div></section>
-
-  <section id="ai-features" style="max-width:1100px;margin:28px auto;padding:0 20px;">
-    <div style="background:linear-gradient(135deg,#0f172a,#312e81);color:#fff;border-radius:20px;padding:24px;">
-      <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
-        <img src="goos-1-trademark-logo.png" alt="GoOS 1 Trademark logo" style="width:64px;height:64px;border-radius:14px;object-fit:cover;background:#fff">
-        <div><h2 style="margin:0;font-size:30px;display:flex;align-items:center;gap:10px"><img src="ai-icon.svg" alt="AI" style="width:34px;height:34px">GoOS AI</h2><p style="margin:6px 0 0;color:#c7d2fe">Smart AI experiences in GoOS 1 Trademark — powered by your favorite AI tools.</p></div>
-      </div>
-      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;">
-        <span style="background:#ffffff18;padding:10px 14px;border-radius:999px;display:inline-flex;align-items:center;gap:8px"><img src="ai-icon.svg" alt="AI" style="width:16px;height:16px">AI Assist</span>
-        <span style="background:#ffffff18;padding:10px 14px;border-radius:999px;display:inline-flex;align-items:center;gap:8px"><img src="ai-icon.svg" alt="AI" style="width:16px;height:16px">Smart Search</span>
-        <span style="background:#ffffff18;padding:10px 14px;border-radius:999px;display:inline-flex;align-items:center;gap:8px"><img src="ai-icon.svg" alt="AI" style="width:16px;height:16px">Copilot</span>
-        <span style="background:#ffffff18;padding:10px 14px;border-radius:999px;display:inline-flex;align-items:center;gap:8px"><img src="ai-icon.svg" alt="AI" style="width:16px;height:16px">ChatGPT</span>
-        <span style="background:#ffffff18;padding:10px 14px;border-radius:999px">🔎 Find apps & games</span>
-      </div>
-    </div>
-  </section>
-<section id="icon-features" style="max-width:1100px;margin:28px auto;padding:0 20px;">
-    <h2 style="font-size:32px;margin:0 0 14px;color:#0f172a;">✨ Everything in GoOS</h2>
-    <div style="display:flex;flex-wrap:wrap;gap:10px;">
-      <span style="background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;padding:10px 14px;border-radius:999px;font-weight:600;display:inline-flex;align-items:center;gap:8px"><img src="ai-icon.svg" alt="AI" style="width:16px;height:16px">AI Assist</span><span style="background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;padding:10px 14px;border-radius:999px;font-weight:600;display:inline-flex;align-items:center;gap:8px"><img src="ai-icon.svg" alt="AI" style="width:16px;height:16px">Smart AI</span><span style="background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;padding:10px 14px;border-radius:999px;font-weight:600;display:inline-flex;align-items:center;gap:8px"><img src="ai-icon.svg" alt="AI" style="width:16px;height:16px">Copilot</span><span style="background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;padding:10px 14px;border-radius:999px;font-weight:600">🛍 Store</span><span style="background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;padding:10px 14px;border-radius:999px;font-weight:600">🎮 Games</span><span style="background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;padding:10px 14px;border-radius:999px;font-weight:600">🕹 PlayForge</span><span style="background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;padding:10px 14px;border-radius:999px;font-weight:600">💳 GoSo Pay</span><span style="background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;padding:10px 14px;border-radius:999px;font-weight:600">👛 Wallet</span><span style="background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;padding:10px 14px;border-radius:999px;font-weight:600">📷 Camera</span><span style="background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;padding:10px 14px;border-radius:999px;font-weight:600">🎧 Audio</span><span style="background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;padding:10px 14px;border-radius:999px;font-weight:600">📡 Wi‑Fi</span><span style="background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;padding:10px 14px;border-radius:999px;font-weight:600">🔵 Bluetooth</span><span style="background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;padding:10px 14px;border-radius:999px;font-weight:600">🔌 USB</span><span style="background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;padding:10px 14px;border-radius:999px;font-weight:600">🎮 Controller</span><span style="background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;padding:10px 14px;border-radius:999px;font-weight:600">📱 Touch</span><span style="background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;padding:10px 14px;border-radius:999px;font-weight:600">🥽 VR</span><span style="background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;padding:10px 14px;border-radius:999px;font-weight:600">🖥 Desktop</span><span style="background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;padding:10px 14px;border-radius:999px;font-weight:600">📁 Files</span><span style="background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;padding:10px 14px;border-radius:999px;font-weight:600">☁ CloudSoft</span><span style="background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;padding:10px 14px;border-radius:999px;font-weight:600">🔗 Link To GoOS</span><span style="background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;padding:10px 14px;border-radius:999px;font-weight:600">🏆 Rewards</span><span style="background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;padding:10px 14px;border-radius:999px;font-weight:600">⚙ Settings</span><span style="background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;padding:10px 14px;border-radius:999px;font-weight:600">🔒 Lock</span><span style="background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;padding:10px 14px;border-radius:999px;font-weight:600">🌤 Weather</span><span style="background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;padding:10px 14px;border-radius:999px;font-weight:600">⏺ Replay</span><span style="background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;padding:10px 14px;border-radius:999px;font-weight:600">📅 Calendar</span><span style="background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;padding:10px 14px;border-radius:999px;font-weight:600">🧮 Tools</span>
-    </div>
-  </section>
-<section id="screenshots"><div class="wrap">
-    <h2 class="section-title">Screenshots</h2>
-    <p class="section-sub">A look at the GoOS 26G01 (Project Go1) desktop experience.</p>
-    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px">
-      <div class="shot"><img src="screenshots/desktop.png" alt="GoOS desktop screenshot" style="width:100%;border-radius:12px;display:block"><div style="padding:12px 4px 2px;font-weight:700">Desktop & Start Menu</div><div style="color:#a9b6e6;font-size:13px">Wallpaper icons, grouped games/apps, toggle Start menu.</div></div>
-      <div class="shot"><img src="screenshots/store-pay.png" alt="GoOS Stripe checkout screenshot" style="width:100%;border-radius:12px;display:block"><div style="padding:12px 4px 2px;font-weight:700">GoSo Pay / Stripe</div><div style="color:#a9b6e6;font-size:13px">Embedded Stripe Payment Link checkout inside GoOS.</div></div>
-      <div class="shot"><img src="screenshots/wifi-bluetooth.png" alt="GoOS Wi-Fi Bluetooth screenshot" style="width:100%;border-radius:12px;display:block"><div style="padding:12px 4px 2px;font-weight:700">Wi-Fi & Bluetooth</div><div style="color:#a9b6e6;font-size:13px">Real Windows connectivity and driver tools.</div></div>
-    </div>
-  </div></section>
-
-  <section id="sdk"><div class="wrap split">
-    <div class="band">
-      <h2 class="section-title" style="margin-top:0">GoOS SDK / .gox format</h2>
-      <p class="section-sub">Build GoOS apps and games with plain HTML/CSS/JS.</p>
-      <ul class="list">
-        <li><strong>.gox</strong> — ZIP package with <code>manifest.json</code> + entry file (default <code>index.html</code>).</li>
-        <li><strong>.gos</strong> — single-file GoOS script/app (HTML).</li>
-        <li><strong>.goapp</strong> — alias for GoOS app package.</li>
-        <li>Dev Kit can create templates, pack folders, and open packages.</li>
-        <li>Installed apps appear in the library and can be launched from GoOS.</li>
-      </ul>
-    </div>
-    <div class="band">
-      <h2 class="section-title" style="margin-top:0">Manifest example</h2>
-      <pre style="margin:0;white-space:pre-wrap;color:#dbeafe;background:#0b1230;border:1px solid #334175;border-radius:12px;padding:14px;font-size:13px;line-height:1.6">{
-  "id": "my-goos-game",
-  "name": "My GoOS Game",
-  "version": "1.0.0",
-  "author": "You",
-  "description": "A GoOS game",
-  "entry": "index.html",
-  "icon": "🎮",
-  "type": "web"
-}</pre>
-    </div>
-  </div></section>
-
-  <section id="submit"><div class="wrap">
-    <h2 class="section-title">Submit your App or Game to GoSo Store</h2>
-    <p class="section-sub">Developers can push an app or game to the GoSo Store community API. Submissions appear instantly in the GoOS <strong>GoSo Store Community</strong> page.</p>
+<section id="playforge"><div class="wrap">
+  <div class="band">
     <div class="split">
-      <div class="band">
-        <form id="gososubmit" style="display:grid;gap:10px">
-          <label style="font-size:13px;color:#c3cff3">Name<br><input id="sname" required minlength="2" maxlength="80" placeholder="My awesome app" style="width:100%;margin-top:4px;padding:10px;border-radius:10px;border:1px solid #334175;background:#0b1230;color:#eef2ff"></label>
-          <label style="font-size:13px;color:#c3cff3">Type<br><select id="stype" style="width:100%;margin-top:4px;padding:10px;border-radius:10px;border:1px solid #334175;background:#0b1230;color:#eef2ff"><option value="app">App</option><option value="game">Game</option></select></label>
-          <label style="font-size:13px;color:#c3cff3">Developer / Author<br><input id="sauthor" required minlength="2" maxlength="60" placeholder="Your name or studio" style="width:100%;margin-top:4px;padding:10px;border-radius:10px;border:1px solid #334175;background:#0b1230;color:#eef2ff"></label>
-          <label style="font-size:13px;color:#c3cff3">Description<br><textarea id="sdesc" required minlength="5" maxlength="600" rows="4" placeholder="What does it do?" style="width:100%;margin-top:4px;padding:10px;border-radius:10px;border:1px solid #334175;background:#0b1230;color:#eef2ff"></textarea></label>
-          <label style="font-size:13px;color:#c3cff3">Link URL (optional)<br><input id="surl" type="url" maxlength="500" placeholder="https://..." style="width:100%;margin-top:4px;padding:10px;border-radius:10px;border:1px solid #334175;background:#0b1230;color:#eef2ff"></label>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-            <label style="font-size:13px;color:#c3cff3">Price (AUD, 0 = free)<br><input id="sprice" type="number" min="0" step="0.01" value="0" style="width:100%;margin-top:4px;padding:10px;border-radius:10px;border:1px solid #334175;background:#0b1230;color:#eef2ff"></label>
-            <label style="font-size:13px;color:#c3cff3">Email (optional)<br><input id="semail" type="email" maxlength="120" placeholder="you@example.com" style="width:100%;margin-top:4px;padding:10px;border-radius:10px;border:1px solid #334175;background:#0b1230;color:#eef2ff"></label>
-          </div>
-          <button type="submit" class="btn primary" style="border:0;cursor:pointer;justify-content:center">🚀 Submit to GoSo Store</button>
-          <div id="smsg" class="small" style="min-height:18px"></div>
-        </form>
+      <div>
+        <h2 class="section-title">PlayForge — the first game preinstalled on GoOS devices</h2>
+        <p class="section-sub">PlayForge is GoSo's neon-arcade gaming platform: 9 playable games, online battles, friends, QR invites, achievements and offline play. It is the <strong>first preinstalled game</strong> on GoOS — GoOS.exe automatically installs <code>PlayForge.exe</code> into your GoOS <code>games</code> folder from the download below on first run. Download it here directly or play it in the browser.</p>
+        <div class="cta">
+          <a class="btn primary" href="https://github.com/GoSo-Softweres-Real/PlayForge/releases/download/v1.0.0/PlayForge-1.0.0.exe">Download PlayForge for Windows (75 MB)</a>
+          <a class="btn" href="https://goso-softweres-real.github.io/PlayForge/">Play PlayForge in browser</a>
+          <a class="btn" href="https://github.com/GoSo-Softweres-Real/PlayForge/releases/download/v1.0.0/PlayForge-Wallet.apk">PlayForge APK</a>
+          <a class="btn" href="https://github.com/GoSo-Softweres-Real/PlayForge">PlayForge repo</a>
+        </div>
       </div>
-      <div class="band">
-        <h3 style="margin:0 0 8px">Community submissions</h3>
-        <div id="storelist" class="small">Loading submissions…</div>
+      <div class="card">
+        <div class="ic">🕹</div>
+        <h3>Preinstalled on every GoOS device</h3>
+        <p><strong>GoOS 1™ Laptop OS (GoOS.exe):</strong> PlayForge is the first entry in the games library. If it is not already in your GoOS drive's <code>games\PlayForge.exe</code>, GoOS downloads it automatically from the PlayForge release above.</p>
+        <p><strong>GoOS OS editions:</strong> Smart Clock, TV, Phone, PC, Gaming Console and Tablet OS include the PlayForge tile that opens inside the GoOS iframe app frame.</p>
+        <p><strong>GoWatchOS:</strong> opens PlayForge in the watch app frame.</p>
       </div>
     </div>
-  </div></section>
+  </div>
+</div></section>
 
-  <section id="faq"><div class="wrap faq">
-    <h2 class="section-title">FAQ</h2>
-    <p class="section-sub">Common questions about GoOS.</p>
-    <details open><summary>Does GoOS need to boot from USB?</summary><p>No. GoOS is portable. Run <code>GoOS.exe</code> from your USB drive or folder on Windows. The ISO also contains the portable package.</p></details>
-    <details><summary>Where is my data stored?</summary><p>GoOS stores local data in the <code>data</code> folder next to GoOS when writable. Library, settings, accounts, wallet, chat, and store state are local files.</p></details>
-    <details><summary>Does GoSo Pay charge real money?</summary><p>GoSo Pay has a local demo wallet for testing the GoOS store UI. Real purchases/donations made through Stripe Checkout are processed by Stripe through the GoOS payments worker when Stripe is configured. Card details are handled by Stripe and are never stored by GoOS.</p></details>
-    <details><summary>Can GoOS install Android APKs?</summary><p>GoOS can detect Android runtimes (ADB/WSA/emulators) and hand APKs to them when available. Building APKs requires Android SDK tools; running APKs depends on your installed Android runtime.</p></details>
-    <details><summary>What is GoGaming Mode?</summary><p>GoGaming Mode is a fullscreen game launcher inside GoOS. It shows large tiles for installed/preinstalled games and can be exited back to the dashboard.</p></details>
-    <details><summary>What are .gox files?</summary><p><code>.gox</code> is the GoOS app package format (a ZIP containing <code>manifest.json</code> and your app files). <code>.gos</code> is a single-file script/app.</p></details>
-    <details><summary>How do I update GoOS?</summary><p>Use Settings → Software Update in GoOS, or download the latest release from GitHub Releases.</p></details>
-  </div></section>
+<section id="downloads"><div class="wrap">
+  <h2 class="section-title">Downloads</h2>
+  <p class="section-sub">Everything from GoSo Softwere's Inc. — GoOS 1™ Laptop OS, GoOS OS editions, Android companion and releases. Prices for OS licenses are A$5.60 AUD via Stripe on the GoOS Hub.</p>
+  <div class="grid g3">
+    <div class="dl"><h3>GoOS 1™ Laptop OS</h3><div class="sz">GoOS.exe · 26G02 · 72.9 MB</div><p>The main GoOS.exe portable Laptop OS — dashboard, iframe apps and games, PlayForge preinstalled, GoSo Store, Stripe, Link To GoOS, and space themes.</p><a class="btn primary" href="https://github.com/GoSo-Softweres-Real/goos-website/releases/download/26G02/GoOS.exe">Download GoOS.exe</a></div>
+    <div class="dl"><h3>PlayForge 1.0.0</h3><div class="sz">PlayForge-1.0.0.exe · Windows desktop · 75 MB</div><p>The first game for GoOS devices — neon arcade with 9 games, online battles and offline play. Preinstalled automatically by GoOS.exe.</p><a class="btn primary" href="https://github.com/GoSo-Softweres-Real/PlayForge/releases/download/v1.0.0/PlayForge-1.0.0.exe">Download PlayForge</a></div>
+    <div class="dl"><h3>GoOS-PhoneLink APK</h3><div class="sz">GoOS-PhoneLink.apk · 26G02 · Android</div><p>Link To GoOS companion for Android — pair over Wi‑Fi to reach your GoOS desktop, files and remote controls.</p><a class="btn primary" href="https://github.com/GoSo-Softweres-Real/goos-website/releases/download/26G02/GoOS-PhoneLink.apk">Download APK</a></div>
+    <div class="dl"><h3>GoOS ISO</h3><div class="sz">GoOS-26G01.iso · 96.6 MB</div><p>Portable GoOS disc image for archival and offline installs. GoOS does not need to boot from USB — run GoOS.exe directly.</p><a class="btn" href="https://github.com/GoSo-Softweres-Real/goos-website/releases/download/26G01/GoOS-26G01.iso">Download ISO 26G01</a></div>
+    <div class="dl"><h3>GoWatchOS 1</h3><div class="sz">GoWatchOS.exe · GoWatchOS-1.0.0 · 72.3 MB</div><p>Screen-only smartwatch OS shell built with real device APIs — no fake data, no Windows/Microsoft branding.</p><a class="btn" href="https://github.com/GoSo-Softweres-Real/goos-website/releases/download/GoWatchOS-1.0.0/GoWatchOS.exe">Download GoWatchOS.exe</a></div>
+    <div class="dl"><h3>GoOS OS Editions 1.0.0</h3><div class="sz">6 exes · Smart Clock, TV, Phone, PC, Console, Tablet</div><p>Every GoOS 1™ edition in one release — all with iframe app frames, space themes and real APIs. Buy or redeem licenses on GoOS Hub (A$5.60 AUD each).</p><div class="actions" style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn primary" href="https://github.com/GoSo-Softweres-Real/goos-website/releases/tag/GoOS-Editions-1.0.0">Download editions</a><a class="btn" href="hub/#os">GoOS Hub</a></div></div>
+  </div>
+</div></section>
 
-  <section id="os-editions">
+<section id="features"><div class="wrap">
+  <h2 class="section-title">GoOS 1™ features</h2>
+  <p class="section-sub">Everything in GoOS 1™ Laptop OS (Project Go1) by GoSo Softwere's Inc.</p>
+  <div class="grid g3">
+    <div class="card"><div class="ic">🖼</div><h3>Iframe app frames</h3><p>Built-in apps, games and web links open inside GoOS iframe frames with an "Open in browser" fallback — on every edition and in GoOS.exe.</p></div>
+    <div class="card"><div class="ic">🕹</div><h3>PlayForge preinstalled</h3><p>PlayForge is the first game in GoOS — auto-installed from the website download into your GoOS drive's games folder on first run.</p></div>
+    <div class="card"><div class="ic">🛍</div><h3>GoSo Store</h3><p>Browse, submit and buy community apps and games with Stripe checkout, right inside GoOS and on the website.</p></div>
+    <div class="card"><div class="ic">💳</div><h3>GoSo Pay via Stripe</h3><p>Hosted Stripe Checkout for OS licenses (A$5.60 AUD each), donations and store items — secured by the GoSo Pay Cloudflare Worker.</p></div>
+    <div class="card"><div class="ic">📱</div><h3>Link To GoOS</h3><p>Connect your Android phone over local Wi‑Fi for screen share, files, notifications and remote control — companion APK included.</p></div>
+    <div class="card"><div class="ic">🏆</div><h3>GoSo Rewards</h3><p>Earn points for playing games, using GoOS daily and shopping in GoSo Store. Redeem for themes, apps, games and perks.</p></div>
+    <div class="card"><div class="ic">🌌</div><h3>Space themes</h3><p>Light Blue, Dark Blue, Light Purple and Dark Purple — blended into a starry space background or selected individually across GoOS and the website.</p></div>
+    <div class="card"><div class="ic">⚡</div><h3>Portable &amp; private</h3><p>Run GoOS.exe from a USB drive or folder. Data stays on your drive; no bootable USB required.</p></div>
+    <div class="card"><div class="ic">🖥</div><h3>Real device APIs</h3><p>Real Wi‑Fi, Bluetooth, battery and system info — no demo data, no hardcoded defaults.</p></div>
+  </div>
+</div></section>
+
+<section id="editions"><div class="wrap">
   <h2 class="section-title">GoOS 1™ OS Editions</h2>
-  <p class="section-sub">GoOS 1™ editions for every screen. Download the matching edition package from releases.</p>
-  <div class="grid">
-    <div class="card"><div class="icon">⌚</div><h3>GoOS 1™ Smart Watch OS</h3><p>Watch face, notifications, health tiles, music controls, and quick apps.</p></div>
-    <div class="card"><div class="icon">⏰</div><h3>GoOS 1™ Smart Clock OS</h3><p>Clock, alarms, weather, calendar glance, and smart home style dashboard.</p></div>
-    <div class="card"><div class="icon">📺</div><h3>GoOS 1™ TV OS</h3><p>Big-screen launcher for games, streaming, media, and remote-friendly navigation.</p></div>
-    <div class="card"><div class="icon">📱</div><h3>GoOS 1™ Phone OS</h3><p>Phone-style launcher with apps, calls/messages links, camera/media, and Link To GoOS.</p></div>
-    <div class="card"><div class="icon">🖥️</div><h3>GoOS 1™ PC OS</h3><p>Desktop productivity and gaming dashboard with files, apps, settings, and updates.</p></div>
-    <div class="card"><div class="icon">🎮</div><h3>GoOS 1™ Gaming Console OS</h3><p>Controller-first gaming home with GoGaming, store, library, and Game Bar.</p></div>
-    <div class="card"><div class="icon">📲</div><h3>GoOS 1™ Tablet OS</h3><p>Touch-first layout with split apps, pen, keyboard, media, and games.</p></div>
+  <p class="section-sub">Eight GoOS experiences by GoSo Softwere's Inc. Every OS costs <strong>A$5.60 AUD</strong> via Stripe Checkout or can be redeemed with a license code on the GoOS Hub.</p>
+  <div class="grid g4">
+    <div class="card"><div class="ic">💻</div><h3>GoOS 1™ Laptop OS</h3><p>The main GoOS.exe — portable laptop dashboard and gaming OS.</p><a class="btn small" href="hub/#os">Buy / Redeem · A$5.60</a></div>
+    <div class="card"><div class="ic">⌚</div><h3>GoWatchOS 1</h3><p>Screen-only smartwatch OS with real APIs and app frames.</p><a class="btn small" href="hub/#os">Buy / Redeem · A$5.60</a></div>
+    <div class="card"><div class="ic">⏰</div><h3>Smart Clock OS</h3><p>Clock dashboard with real Windows controls.</p><a class="btn small" href="hub/#os">Buy / Redeem · A$5.60</a></div>
+    <div class="card"><div class="ic">📺</div><h3>TV OS</h3><p>Big-screen GoOS with iframe apps, games and markets.</p><a class="btn small" href="hub/#os">Buy / Redeem · A$5.60</a></div>
+    <div class="card"><div class="ic">📱</div><h3>Phone OS</h3><p>Phone-style GoOS with app frames and Link To GoOS.</p><a class="btn small" href="hub/#os">Buy / Redeem · A$5.60</a></div>
+    <div class="card"><div class="ic">🖥</div><h3>PC OS</h3><p>Desktop GoOS workspace with files, apps and iframe frames.</p><a class="btn small" href="hub/#os">Buy / Redeem · A$5.60</a></div>
+    <div class="card"><div class="ic">🎮</div><h3>Gaming Console OS</h3><p>Console-style GoOS with PlayForge and GoGaming library.</p><a class="btn small" href="hub/#os">Buy / Redeem · A$5.60</a></div>
+    <div class="card"><div class="ic">📟</div><h3>Tablet OS</h3><p>Split-pane tablet GoOS with app frames and pen tools.</p><a class="btn small" href="hub/#os">Buy / Redeem · A$5.60</a></div>
   </div>
-</section>
+  <div class="cta" style="margin-top:16px"><a class="btn primary" href="hub/">Open GoOS Hub — buy, redeem &amp; download all OS editions</a></div>
+</div></section>
+
+<section id="screenshots"><div class="wrap">
+  <h2 class="section-title">Screenshots</h2>
+  <p class="section-sub">GoOS 1™ Laptop OS by GoSo Softwere's Inc.</p>
+  <div class="gallery">
+    <figure><img src="screenshots/desktop.png" alt="GoOS desktop"><figcaption>GoOS 1™ Laptop OS desktop</figcaption></figure>
+    <figure><img src="screenshots/store-pay.png" alt="GoSo Store and GoSo Pay"><figcaption>GoSo Store &amp; GoSo Pay</figcaption></figure>
+    <figure><img src="screenshots/wifi-bluetooth.png" alt="GoOS Wi-Fi and Bluetooth"><figcaption>Real Wi‑Fi &amp; Bluetooth</figcaption></figure>
+  </div>
+</div></section>
+
+<section id="support"><div class="wrap">
+  <div class="split">
+    <div class="card">
+      <h2 class="section-title" style="font-size:26px">Support status</h2>
+      <div id="supportStatus" class="status-box">Loading support status…</div>
+      <p class="small" style="margin-top:10px">Latest supported build: <strong>26G02</strong> · GoWatchOS 1.0.0 · GoOS Editions 1.0.0. Need help? <a href="https://github.com/GoSo-Softweres-Real/goos-website/issues">Open a support issue</a> or visit the <a href="release-support-center.html">Release &amp; Support Center</a>.</p>
+    </div>
+    <div class="card">
+      <h2 class="section-title" style="font-size:26px">GoSo Rewards</h2>
+      <p>Earn GoSo Rewards for playing games, using GoOS daily, shopping in GoSo Store and staying connected — redeem for themes, apps, games and GoOS perks.</p>
+      <div class="meta"><span class="chip">Play games</span><span class="chip">Use GoOS daily</span><span class="chip">Shop GoSo Store</span><span class="chip">Redeem perks</span></div>
+    </div>
+  </div>
+</div></section>
+
+<section id="trailer"><div class="wrap">
+  <h2 class="section-title">Trailer</h2>
+  <p class="section-sub">GoOS 1™ Trademark Trailer (Project Go1).</p>
+  <video class="video" controls preload="metadata" poster="screenshots/desktop.png"><source src="GoOS-Trailer.mp4" type="video/mp4">Your browser does not support the video tag.</video>
+</div></section>
+
+<section id="submit"><div class="wrap">
+  <h2 class="section-title">SDK &amp; Submit an app or game</h2>
+  <p class="section-sub">Publish your app, game or theme to GoSo Store. Free entries are listed instantly; paid entries use Stripe checkout.</p>
+  <div class="split">
+    <form id="gososubmit" class="band">
+      <div class="field"><label for="sname">Name</label><input id="sname" required minlength="2" maxlength="80" placeholder="My GoOS app"></div>
+      <div class="field"><label for="stype">Type</label><select id="stype"><option value="app">App</option><option value="game">Game</option></select></div>
+      <div class="field"><label for="sauthor">Author / studio</label><input id="sauthor" required placeholder="GoSo Softwere's"></div>
+      <div class="field"><label for="sdesc">Description</label><textarea id="sdesc" rows="3" required placeholder="What does it do?"></textarea></div>
+      <div class="field"><label for="surl">Link / download URL</label><input id="surl" type="url" placeholder="https://..."></div>
+      <div class="field"><label for="sprice">Price (USD, 0 = free)</label><input id="sprice" type="number" min="0" step="0.01" value="0"></div>
+      <div class="field"><label for="semail">Contact email</label><input id="semail" type="email" placeholder="you@example.com"></div>
+      <button class="btn primary" type="submit">Submit to GoSo Store</button>
+      <div id="smsg" class="small" style="margin-top:10px"></div>
+    </form>
+    <div class="band">
+      <h3 style="margin:0 0 10px">GoSo Store submissions</h3>
+      <div id="storelist" class="small">Loading…</div>
+    </div>
+  </div>
+</div></section>
+
+<section id="faq"><div class="wrap">
+  <h2 class="section-title">FAQ</h2>
+  <div class="faq">
+    <details open><summary>Does GoOS need to boot from USB?</summary><p>No. GoOS is portable — run <code>GoOS.exe</code> from your USB drive or folder on Windows. The ISO is optional.</p></details>
+    <details><summary>Is PlayForge really preinstalled?</summary><p>Yes. PlayForge is the first game in GoOS. GoOS.exe installs <code>PlayForge.exe</code> into your GoOS games folder from the website download on first run, and the PlayForge tile is included in every GoOS edition.</p></details>
+    <details><summary>How do I buy or redeem a GoOS edition?</summary><p>Open the <a href="hub/">GoOS Hub</a>. Every OS edition is A$5.60 AUD via Stripe Checkout. After payment you receive a redemption code (GOOS-XXXX-XXXX-XXXX) that unlocks the download for your device.</p></details>
+    <details><summary>What are the space themes?</summary><p>Light Blue, Dark Blue, Light Purple and Dark Purple — mixed together into one starry space background by default, and selectable individually from the theme buttons in the corner of the site, GoOS.exe, all GoOS editions and GoWatchOS.</p></details>
+  </div>
+</div></section>
+
 <section id="donate"><div class="wrap">
-    <h2 class="section-title">Donate / Pay with Stripe</h2>
-    <p class="section-sub">Support GoOS 1u{2122} and GoSo Softwere's development with secure Stripe Checkout.</p>
-    <div class="band" style="max-width:760px">
-      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end">
-        <label style="flex:1;min-width:180px">Amount (USD)
-          <select id="donateAmount" style="margin-top:6px;width:100%;padding:12px;border-radius:12px;border:1px solid #334175;background:#0d1430;color:#eef2ff">
-            <option value="5">$5</option>
-            <option value="10" selected>$10</option>
-            <option value="25">$25</option>
-            <option value="50">$50</option>
-            <option value="100">$100</option>
-          </select>
-        </label>
-        <label style="flex:2;min-width:220px">Email (optional, for receipt)
-          <input id="donateEmail" type="email" placeholder="you@example.com" style="margin-top:6px;width:100%;padding:12px;border-radius:12px;border:1px solid #334175;background:#0d1430;color:#eef2ff">
-        </label>
-        <button id="donateBtn" class="btn primary" type="button" style="border:0;cursor:pointer">Pay with Stripe</button>
+  <div class="band">
+    <h2 class="section-title" style="font-size:26px">Support GoSo Softwere's</h2>
+    <p class="section-sub">Optional donation via Stripe to support GoOS development. GoOS OS licenses are bought on the GoOS Hub (A$5.60 AUD each).</p>
+    <div class="split">
+      <div>
+        <div class="field"><label for="donateAmount">Amount (USD)</label><input id="donateAmount" type="number" min="1" step="1" value="10"></div>
+        <div class="field"><label for="donateEmail">Email (optional)</label><input id="donateEmail" type="email" placeholder="you@example.com"></div>
+        <button class="btn primary" id="donateBtn" type="button">Donate with Stripe</button>
+        <div id="donateMsg" class="small" style="margin-top:10px"></div>
       </div>
-      <div id="donateMsg" class="small" style="margin-top:10px"></div>
-      <p class="small" style="margin-top:10px;color:#9fb0e8">Payments are processed by Stripe Checkout via the GoOS payments worker. Card details are handled by Stripe, not stored by GoOS.</p>
-    </div>
-  </div></section>
-
-  <section id="youtube"><div class="wrap">
-    <h2 class="section-title">YouTube</h2>
-    <p class="section-sub">Official GoOS 1™ / GoSo Softwere's YouTube channel.</p>
-    <div class="card" style="max-width:900px">
-      <div style="display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap">
-        <img src="youtube-icon.svg" alt="GoOS YouTube icon" style="width:96px;height:96px;border-radius:24px;border:1px solid #334175;background:#0f1735" />
-        <div style="flex:1;min-width:260px">
-          <p><strong>Channel name:</strong> GoOS 1™ by GoSo Softwere's</p>
-          <p><strong>Handle:</strong> @GoOSbyGoSoSoftwares</p>
-          <p><strong>Channel:</strong> <a href="https://www.youtube.com/channel/UCeYvWr8IKE6WozNyLfHzGoQ" target="_blank" rel="noopener">youtube.com/channel/UCeYvWr8IKE6WozNyLfHzGoQ</a></p>
-          <p><strong>Support:</strong> <a href="mailto:rhyscotton@outlook.com">rhyscotton@outlook.com</a></p>
-          <p><strong>Description:</strong> GoOS is a portable gaming console dashboard by GoSo Softwere's. Watch GoOS trailers, updates, GoGaming gameplay, GoSo Store features, GoTon news, and setup guides. GoOS 1™</p>
-        </div>
+      <div class="card">
+        <h3>Contact &amp; Docs</h3>
+        <p><strong>GoSo Softwere's Inc.</strong> — owner/dev/admin: GoSo-Softwere-Real. Copyright © 2026 GoSo Softwere's Inc.</p>
+        <p>Docs: <a href="release-support-center.html">Release &amp; Support Center</a> · <a href="hub/">GoOS Hub</a> · <a href="https://github.com/GoSo-Softweres-Real/goos-website">GoOS repo</a> · <a href="https://github.com/GoSo-Softweres-Real/GoSo-Android">GoSo-Android</a></p>
+        <p>Support: <a href="https://github.com/GoSo-Softweres-Real/goos-website/issues">GitHub Issues</a> · <a href="mailto:rhyscotton@outlook.com">rhyscotton@outlook.com</a></p>
       </div>
-    </div>
-  </div></section>
-
-  <section id="tos"><div class="wrap">
-    <h2 class="section-title">Terms of Service</h2>
-    <p class="section-sub">Plain-language terms for using GoOS downloads and services.</p>
-    <div class="band tos">
-      <h3>1. Use</h3>
-      <div>GoOS 1™ is provided by GoSo Softwere's Copyright for personal and developmental use. You are responsible for how you use GoOS, downloaded files, and third-party apps/games.</div>
-      <h3>2. Third-party content</h3>
-      <div>Games, apps, websites, emulators, and external services opened from GoOS are owned by their respective owners and may have their own terms.</div>
-      <h3>3. Local data</h3>
-      <div>GoOS stores local data on your device/USB when configured to do so. Keep backups of important data.</div>
-      <h3>4. No warranty</h3>
-      <div>GoOS is provided “as is”, without warranties of any kind. GoSo Softwere's is not liable for data loss, device issues, or third-party service problems.</div>
-      <h3>5. Payments</h3>
-      <div>GoSo Pay includes a local demo wallet for testing. Real payments use Stripe Checkout through the GoOS payments worker when configured. Demo receipts are not real-world charges; Stripe Checkout receipts are real when a live Stripe account is used.</div>
-      <h3>6. Updates</h3>
-      <div>Features may change between versions. Download updates only from official GoSo Softwere's / GoOS 1™ release channels.</div>
-      <h3>7. Contact</h3>
-      <div>For support, use the GitHub repository issues/releases page.</div>
-      <p class="small">Last updated: 2026-12-21. This page is a simple product TOS summary and not legal advice.</p>
-    </div>
-  </div></section>
-
-  <footer><div class="wrap" style="padding:28px 0 40px;color:#9aa6d4;font-size:13px;line-height:1.7;border-top:1px solid #ffffff14">
-  <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between;align-items:flex-start">
-    <div>
-      <div style="font-weight:700;color:#eef2ff">GoOS 1™ by GoSo Softwere's Inc.</div>
-      <div>© 2026 GoSo Softwere's Inc. All rights reserved.</div>
-      <div>GoOS 1™, GoOS, GoSo, GoSo Softwere's, GoSo Store, GoGaming, GoSo Pay, and related logos/names are trademarks/copyright of GoSo Softwere's.</div>
-      <div>MIT License applies to GoOS open-source scripts/configs where noted. Third-party components remain under their respective licenses.</div>
-      <div>Support: <a href="mailto:rhyscotton@outlook.com">rhyscotton@outlook.com</a> • YouTube: <a href="https://www.youtube.com/channel/UCeYvWr8IKE6WozNyLfHzGoQ" target="_blank" rel="noopener">GoOS Channel</a></div>
-    </div>
-    <div style="display:flex;gap:14px;flex-wrap:wrap">
-      <a href="#download">Download</a><a href="#submit">Submit App</a><a href="#donate">Donate</a><a href="#youtube">YouTube</a><a href="#tos">Terms</a><a href="https://github.com/GoSo-Softweres-Real/goos-website">GitHub</a>
     </div>
   </div>
+</div></section>
+
+<footer><div class="wrap">
+  <div style="display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between;align-items:flex-start">
+    <div style="max-width:620px">
+      <strong style="color:var(--text)">GoOS 1™ by GoSo Softwere's Inc.</strong><br>
+      © 2026 GoSo Softwere's Inc. All rights reserved. GoOS 1™, GoOS, GoSo, GoSo Softwere's, GoSo Store, GoGaming, GoSo Pay, PlayForge and related logos/names are trademarks/copyright of GoSo Softwere's Inc.
+    </div>
+    <div style="display:flex;gap:6px 14px;flex-wrap:wrap">
+      <a href="#download">Download</a><a href="#playforge">PlayForge</a><a href="hub/">GoOS Hub</a><a href="https://github.com/GoSo-Softweres-Real/goos-website/releases">Releases</a><a href="release-support-center.html">Support</a><a href="https://github.com/GoSo-Softweres-Real">GitHub</a><a href="https://github.com/GoSo-Softweres-Real/GoSo-Android">Android</a>
+    </div>
+  </div>
+</div></footer>
+
+<div id="goosThemeBar" role="group" aria-label="Space background theme">
+  <span>Theme</span>
+  <button class="sw-mix on" data-gt="mix" title="Mixed (all four colors)" aria-label="Mixed"></button>
+  <button class="sw-lb" data-gt="light-blue" title="Light Blue" aria-label="Light Blue"></button>
+  <button class="sw-db" data-gt="dark-blue" title="Dark Blue" aria-label="Dark Blue"></button>
+  <button class="sw-lp" data-gt="light-purple" title="Light Purple" aria-label="Light Purple"></button>
+  <button class="sw-dp" data-gt="dark-purple" title="Dark Purple" aria-label="Dark Purple"></button>
 </div>
-  <section id="support" style="max-width:1100px;margin:28px auto;padding:0 20px;">
-    <div style="background:#111827;border:1px solid #334155;border-radius:18px;padding:24px;color:#e5e7eb;">
-      <h2 style="margin:0 0 10px;font-size:30px;color:#fff;">GoSo Softwere's Hub</h2>
-      <p style="margin:0 0 14px;color:#cbd5e1;">The official hub for GoOS 1™, Link To GoOS, PlayForge, GoSo Pay, and GoSo Rewards.</p>
-      <div style="display:flex;gap:10px;flex-wrap:wrap;">
-        <a href="https://github.com/GoSo-Softweres-Real" style="background:#2563eb;color:#fff;padding:10px 14px;border-radius:10px;text-decoration:none;font-weight:700;">GitHub Profile</a>
-        <a href="https://github.com/GoSo-Softweres-Real/goos-website" style="background:#334155;color:#fff;padding:10px 14px;border-radius:10px;text-decoration:none;font-weight:700;">GoOS Repo</a>
-        <a href="https://github.com/GoSo-Softweres-Real/goos-website/releases" style="background:#334155;color:#fff;padding:10px 14px;border-radius:10px;text-decoration:none;font-weight:700;">Releases</a>
-      </div>
-    </div>
-  </section>
 
-  <section id="rewards" style="max-width:1100px;margin:28px auto;padding:0 20px;">
-    <div style="background:linear-gradient(135deg,#1d4ed8,#7c3aed);border-radius:18px;padding:24px;color:#fff;">
-      <h2 style="margin:0 0 10px;font-size:30px;">GoSo Rewards</h2>
-      <p style="margin:0 0 12px;color:#dbeafe;">Earn GoSo Rewards for using GoOS, playing games, shopping in GoSo Store, and staying connected. Redeem rewards for themes, apps, games, and GoOS perks.</p>
-      <div style="display:flex;gap:10px;flex-wrap:wrap;">
-        <span style="background:#ffffff22;padding:8px 12px;border-radius:999px;">Play games</span>
-        <span style="background:#ffffff22;padding:8px 12px;border-radius:999px;">Use GoOS daily</span>
-        <span style="background:#ffffff22;padding:8px 12px;border-radius:999px;">Shop GoSo Store</span>
-        <span style="background:#ffffff22;padding:8px 12px;border-radius:999px;">Redeem perks</span>
-      </div>
-    </div>
-  </section>
-
-  <section id="end-of-support" style="max-width:1100px;margin:28px auto;padding:0 20px;">
-    <div style="background:#fff7ed;border:1px solid #fdba74;border-radius:18px;padding:24px;color:#7c2d12;">
-      <h2 style="margin:0 0 10px;font-size:28px;color:#9a3412;">🛑 End of Support (Owners)</h2>
-      <p style="margin:0 0 10px;">For GoOS owners/maintainers (including <strong>GoSo-Softwere-Real</strong> on GitHub): when a GoOS build reaches end of support, it may stop receiving security fixes, feature updates, and compatibility updates.</p>
-      <ul style="margin:0 0 10px 18px;line-height:1.7;">
-        <li><strong>Supported:</strong> latest Stable release and current Beta/Nightly testing builds.</li>
-        <li><strong>Owner action:</strong> move users to the latest release on the Releases page.</li>
-        <li><strong>End of support:</strong> older builds remain downloadable but are unsupported.</li>
-        <li><strong>Contact/owner:</strong> GoSo Softwere's / GoSo-Softwere-Real (GitHub).</li>
-      </ul>
-      <div id="eos-status" style="background:#fff;border:1px solid #fed7aa;border-radius:12px;padding:14px;margin:12px 0;">
-        <strong>Support status:</strong> <span id="eos-status-text">Loading...</span>
-      </div>
-      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-top:10px;">
-        <div style="flex:1;min-width:220px;">
-          <label style="display:block;font-size:13px;margin-bottom:4px;">Version to end support</label>
-          <input id="eos-version" placeholder="e.g. 2.6.8" style="width:100%;padding:10px;border-radius:10px;border:1px solid #fdba74;">
-        </div>
-        <button id="eos-btn" style="background:#dc2626;color:#fff;border:0;padding:11px 16px;border-radius:10px;font-weight:700;cursor:pointer;">🛑 Owner: End Support for Version</button>
-      </div>
-      <p id="eos-msg" style="margin:10px 0 0;color:#9a3412;"></p>
-      <p style="margin:10px 0 0;color:#9a3412;font-size:13px;">Owner button (goso-softweres-real): prompts for a GitHub token and updates <code>api/support-status.json</code> in the repo. Token is used only for the API call in your browser.</p>
-    </div>
-  </section>
-  <script>
+<script>
+(function(){
+  var API='https://goso-pay.goso-pay.workers.dev';
+  function $(id){return document.getElementById(id);}
+  /* Theme */
+  function applyTheme(t){ t=t||'mix'; document.documentElement.setAttribute('data-theme',t); document.querySelectorAll('#goosThemeBar [data-gt]').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-gt')===t); }); try{ localStorage.setItem('goos_theme',t); }catch(e){} }
+  document.querySelectorAll('#goosThemeBar [data-gt]').forEach(function(b){ b.addEventListener('click', function(){ applyTheme(b.getAttribute('data-gt')); }); });
+  try{ var saved=localStorage.getItem('goos_theme'); if(saved) applyTheme(saved); }catch(e){}
+  /* Support status */
   (async function(){
-    const statusEl=document.getElementById('eos-status-text');
-    const msg=document.getElementById('eos-msg');
-    async function loadStatus(){
-      try{
-        const r=await fetch('./api/support-status.json?ts='+Date.now(), {cache:'no-store'});
-        const s=await r.json();
-        const ended=(s.endedVersions||[]).length?('Ended: '+s.endedVersions.join(', ')):'No ended versions listed';
-        statusEl.textContent=(s.message||'')+' | Latest supported: '+(s.latestSupported||'')+' | '+ended;
-      }catch(e){ statusEl.textContent='Could not load support status ('+(e.message||e)+').'; }
-    }
-    await loadStatus();
-    document.getElementById('eos-btn').addEventListener('click', async ()=>{
-      const version=(document.getElementById('eos-version').value||'').trim();
-      if(!version){ msg.textContent='Enter a version.'; return; }
-      const owner=prompt('Owner GitHub username (must be goso-softweres-real):','goso-softweres-real');
-      if((owner||'').trim().toLowerCase()!=='goso-softweres-real'){ msg.textContent='Owner check failed.'; return; }
-      if(!confirm('End support for GoOS version '+version+'? This updates support-status.json in the repo.')) return;
-      const token=prompt('Enter GitHub token (repo contents write access). It is used only in this browser call:');
-      if(!token) return;
-      msg.textContent='Updating support status...';
-      try{
-        const api='https://api.github.com/repos/GoSo-Softweres-Real/goos-website/contents/api/support-status.json';
-        const get=await fetch(api,{headers:{'Authorization':'Bearer '+token,'Accept':'application/vnd.github+json'}});
-        if(!get.ok) throw new Error('GitHub read failed: '+get.status);
-        const file=await get.json();
-        const current=JSON.parse(atob((file.content||'').replace(/\n/g,'')));
-        const ended=new Set(current.endedVersions||[]);
-        ended.add(version);
-        current.endedVersions=[...ended];
-        current.latestSupported=current.latestSupported||'26G01';
-        current.message='Support ended for '+version+'. Please update to '+current.latestSupported+'.';
-        current.updatedAt=new Date().toISOString();
-        const body={message:'End support for '+version, content:btoa(unescape(encodeURIComponent(JSON.stringify(current,null,2)))), sha:file.sha, branch:'main'};
-        const put=await fetch(api,{method:'PUT',headers:{'Authorization':'Bearer '+token,'Accept':'application/vnd.github+json','Content-Type':'application/json'},body:JSON.stringify(body)});
-        if(!put.ok){ const t=await put.text(); throw new Error('GitHub update failed: '+put.status+' '+t); }
-        msg.textContent='Support ended for '+version+'. status updated.';
-        await loadStatus();
-      }catch(e){ msg.textContent='Error: '+(e.message||e); }
+    var el=$('supportStatus'); if(!el) return;
+    try{
+      var r=await fetch('support-status.json?ts='+Date.now(), {cache:'no-store'}); if(!r.ok) throw new Error(r.status);
+      var s=await r.json();
+      el.innerHTML='<strong>'+String(s.latestSupported||'26G02')+'</strong> is the latest supported build.<br>'+String(s.message||'')+'<br><span class="small">Ended versions: '+((s.endedVersions&&s.endedVersions.length)?s.endedVersions.join(', '):'none')+'</span>';
+    }catch(e){ el.innerHTML='Latest supported build: <strong>26G02</strong> (GoWatchOS 1.0.0 · GoOS Editions 1.0.0). No ended versions.'; }
+  })();
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function qs(name){ return new URLSearchParams(location.search).get(name); }
+  /* GoSo Store list + submit */
+  var listEl=$('storelist'), msg=$('smsg');
+  function loadList(){
+    if(!listEl) return;
+    fetch(API+'/store/list').then(function(r){return r.json();}).then(function(d){
+      var items=(d&&d.items)||[];
+      if(!items.length){ listEl.textContent='No community submissions yet. Be the first!'; return; }
+      listEl.innerHTML=items.slice(0,30).map(function(it){
+        var priceNum=Number(it.price||0);
+        var price=priceNum>0?('$'+priceNum.toFixed(2)+' '+String(it.currency||'usd').toUpperCase()):'Free';
+        var link=it.url?' <a href="'+esc(it.url)+'" target="_blank" rel="noopener">Open link</a>':'';
+        return '<div style="border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px;background:var(--card2)"><strong style="color:var(--text)">'+esc(it.name)+'</strong> <span class="muted">· '+esc(it.type)+' · '+esc(price)+'</span><div style="margin:4px 0">'+esc(it.description)+'</div><div class="muted">by '+esc(it.author)+link+'</div></div>';
+      }).join('');
+    }).catch(function(){ listEl.textContent='Could not load community submissions right now.'; });
+  }
+  var form=$('gososubmit');
+  if(form){
+    form.addEventListener('submit', function(e){
+      e.preventDefault(); msg.textContent='Submitting…';
+      var payload={name:$('sname').value,type:$('stype').value,author:$('sauthor').value,description:$('sdesc').value,url:$('surl').value,price:Number($('sprice').value||0),email:$('semail').value,currency:'usd'};
+      fetch(API+'/store/submit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
+        .then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j};});})
+        .then(function(res){ if(res.ok&&res.j.ok){ msg.textContent='Submitted! "'+payload.name+'" is now listed and in GoOS.'; form.reset(); loadList(); } else { msg.textContent=(res.j&&res.j.error||'Submission failed.'); } })
+        .catch(function(){ msg.textContent='Network error - please try again.'; });
     });
-  })();
-  </script>
-
-  <section id="support-help" style="max-width:1100px;margin:28px auto;padding:0 20px;">
-    <div style="background:#0f172a;border:1px solid #334155;border-radius:20px;padding:28px;color:#e5e7eb;">
-      <h2 style="margin:0 0 10px;font-size:32px;color:#fff;">🛟 GoSo Support</h2>
-      <p style="margin:0 0 16px;color:#cbd5e1;">Need help with GoOS 1 Trademark (Project Go1)? GoSo Softwere's is here.</p>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;">
-        <div style="background:#111827;border-radius:14px;padding:16px;"><div style="font-size:28px">💬</div><h3>Contact</h3><p>GitHub: <a href="https://github.com/GoSo-Softweres-Real/goos-website/issues" style="color:#93c5fd">Open an issue</a></p></div>
-        <div style="background:#111827;border-radius:14px;padding:16px;"><div style="font-size:28px">📦</div><h3>Downloads</h3><p>Get latest builds from <a href="https://github.com/GoSo-Softweres-Real/goos-website/releases" style="color:#93c5fd">Releases</a>.</p></div>
-        <div style="background:#111827;border-radius:14px;padding:16px;"><div style="font-size:28px">🔌</div><h3>USB Help</h3><p>Use GoOS USB Builder. Plug in to auto-open, unplug to auto-close.</p></div>
-        <div style="background:#111827;border-radius:14px;padding:16px;"><div style="font-size:28px">🔐</div><h3>Account & Security</h3><p>Rotate exposed keys. Use Stripe/Cloudflare secrets safely.</p></div>
-      </div>
-    </div>
-  </section>
-
-  <section id="contact" style="max-width:1100px;margin:28px auto;padding:0 20px;">
-    <div style="background:#0f172a;border:1px solid #334155;border-radius:20px;padding:28px;color:#e5e7eb;">
-      <h2 style="margin:0 0 10px;font-size:32px;color:#fff;">📞 Contact & Docs</h2>
-      <p style="margin:0 0 16px;color:#cbd5e1;">GoSo Softwere's Inc. — support, docs, and project links.</p>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;">
-        <div style="background:#111827;border-radius:14px;padding:16px;"><h3>📚 Docs</h3><p><a href="release-support-center.html" style="color:#93c5fd">Release & Support Center</a><br><a href="https://github.com/GoSo-Softweres-Real/goos-website" style="color:#93c5fd">GoOS Repo</a><br><a href="https://github.com/GoSo-Softweres-Real/GoSo-Android" style="color:#93c5fd">GoOS Android Repo</a></p></div>
-        <div style="background:#111827;border-radius:14px;padding:16px;"><h3>📞 Contact</h3><p>GitHub: <a href="https://github.com/GoSo-Softweres-Real" style="color:#93c5fd">GoSo-Softwere-Real</a><br>Issues: <a href="https://github.com/GoSo-Softweres-Real/goos-website/issues" style="color:#93c5fd">GoOS Issues</a><br>Android: <a href="https://github.com/GoSo-Softweres-Real/GoSo-Android/issues" style="color:#93c5fd">Android Issues</a></p></div>
-        <div style="background:#111827;border-radius:14px;padding:16px;"><h3>🏢 Company</h3><p>GoSo Softwere's Inc.<br>Owner/Dev/Admin: GoSo-Softwere-Real<br>Copyright © 2026 GoSo Softwere's Inc.</p></div>
-      </div>
-    </div>
-  </section>
-</footer>
-
-  <script>
-  <script>
-  (function(){
-    var API = 'https://goso-pay.goso-pay.workers.dev';
-    var msg = document.getElementById('smsg');
-    var listEl = document.getElementById('storelist');
-    function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
-    function qs(name){ return new URLSearchParams(location.search).get(name); }
-
-    async function createCheckout(payload, statusEl){
-      if(statusEl){ statusEl.textContent='Creating secure Stripe Checkout...'; statusEl.style.color='#93c5fd'; }
-      var r = await fetch(API + '/create-checkout-session', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload)});
-      var j = await r.json().catch(function(){ return {}; });
-      if(!r.ok || !j.url) throw new Error((j && (j.error || j.message)) || 'Checkout could not be created');
-      window.location.href = j.url;
-    }
-
-    // Payment return status
-    (function(){
-      var st = qs('payment');
-      var sid = qs('session_id');
-      var donateMsg = document.getElementById('donateMsg');
-      if(!st) return;
-      if(st === 'success'){
-        var text = 'Payment completed. Thank you!';
-        if(donateMsg){ donateMsg.textContent = text; donateMsg.style.color = '#86efac'; }
-        if(sid){
-          fetch(API + '/session?id=' + encodeURIComponent(sid)).then(function(r){return r.json();}).then(function(s){
-            if(s && s.payment_status){
-              var extra = ' Status: ' + s.payment_status + (s.amount_total ? (' · ' + (s.amount_total/100).toFixed(2) + ' ' + String(s.currency||'').toUpperCase()) : '') + (s.customer_email ? (' · ' + s.customer_email) : '');
-              if(donateMsg) donateMsg.textContent = text + extra;
-            }
-          }).catch(function(){});
-        }
-      } else if(st === 'cancel'){
-        if(donateMsg){ donateMsg.textContent = 'Payment cancelled. No charge was made.'; donateMsg.style.color = '#fca5a5'; }
-      }
-    })();
-
-    // Donate / pay
-    var donateBtn = document.getElementById('donateBtn');
-    if(donateBtn){
-      donateBtn.addEventListener('click', async function(){
-        var donateMsg = document.getElementById('donateMsg');
-        try{
-          donateBtn.disabled = true;
-          var amount = Number(document.getElementById('donateAmount').value || 10);
-          var email = (document.getElementById('donateEmail').value || '').trim();
-          await createCheckout({
-            name: 'GoOS 1™ Donation',
-            amountCents: Math.round(amount * 100),
-            currency: 'usd',
-            quantity: 1,
-            email: email || undefined,
-            source: 'website-donate',
-            successUrl: 'https://goso-softweres-real.github.io/goos-website/?payment=success',
-            cancelUrl: 'https://goso-softweres-real.github.io/goos-website/?payment=cancel'
-          }, donateMsg);
-        }catch(e){
-          var donateMsg2 = document.getElementById('donateMsg');
-          if(donateMsg2){ donateMsg2.textContent = 'Payment error: ' + (e && e.message ? e.message : e); donateMsg2.style.color = '#fca5a5'; }
-        }finally{ donateBtn.disabled = false; }
-      });
-    }
-
-    async function buySubmission(item){
-      var status = document.getElementById('buymsg-' + item.id);
-      try{
-        await createCheckout({
-          name: item.name + ' (GoSo Store)',
-          amountCents: Math.round(Number(item.price || 0) * 100),
-          currency: item.currency || 'usd',
-          quantity: 1,
-          itemId: item.id,
-          source: 'website-store',
-          successUrl: 'https://goso-softweres-real.github.io/goos-website/?payment=success',
-          cancelUrl: 'https://goso-softweres-real.github.io/goos-website/?payment=cancel'
-        }, status);
-      }catch(e){ if(status){ status.textContent='Payment error: ' + (e && e.message ? e.message : e); status.style.color='#fca5a5'; } }
-    }
-
-    function loadList(){
-      if(!listEl) return;
-      fetch(API + '/store/list').then(function(r){return r.json();}).then(function(d){
-        var items = (d && d.items) || [];
-        if(!items.length){ listEl.innerHTML = 'No community submissions yet. Be the first!'; return; }
-        listEl.innerHTML = items.slice(0,30).map(function(it){
-          var badge = it.type === 'game' ? 'Game' : 'App';
-          var priceNum = Number(it.price || 0);
-          var price = priceNum > 0 ? ('$' + priceNum.toFixed(2) + ' ' + String(it.currency||'usd').toUpperCase()) : 'Free';
-          var link = it.url ? ' <a href="' + esc(it.url) + '" target="_blank" rel="noopener">Open link</a>' : '';
-          var buy = priceNum > 0 ? '<div style="margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn primary" style="padding:8px 12px;font-size:13px" data-buy="' + esc(it.id) + '">Buy with Stripe</button><span id="buymsg-' + esc(it.id) + '" class="small"></span></div>' : '';
-          return '<div style="background:#0b1230;border:1px solid #334175;border-radius:12px;padding:12px;margin-bottom:10px"><div style="font-weight:700;color:#eef2ff">' + esc(it.name) + ' <span style="font-weight:500;color:#93c5fd">· ' + badge + ' · ' + esc(price) + '</span></div><div style="color:#c3cff3;margin:4px 0">' + esc(it.description) + '</div><div style="color:#93a0cc">by ' + esc(it.author) + link + '</div>' + buy + '</div>';
-        }).join('');
-        items.slice(0,30).forEach(function(it){
-          var btn = listEl.querySelector('[data-buy="' + it.id + '"]');
-          if(btn) btn.addEventListener('click', function(){ buySubmission(it); });
-        });
-      }).catch(function(){ listEl.innerHTML = 'Could not load community submissions right now.'; });
-    }
-
-    var form = document.getElementById('gososubmit');
-    if(form){
-      form.addEventListener('submit', function(e){
-        e.preventDefault();
-        msg.textContent = 'Submitting...'; msg.style.color = '#93c5fd';
-        var payload = {
-          name: document.getElementById('sname').value,
-          type: document.getElementById('stype').value,
-          author: document.getElementById('sauthor').value,
-          description: document.getElementById('sdesc').value,
-          url: document.getElementById('surl').value,
-          price: Number(document.getElementById('sprice').value || 0),
-          email: document.getElementById('semail').value,
-          currency: 'usd'
-        };
-        fetch(API + '/store/submit', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
-          .then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j};});})
-          .then(function(res){
-            if(res.ok && res.j.ok){ msg.textContent = 'Submitted! "' + payload.name + '" is now listed below and in GoOS.'; msg.style.color = '#86efac'; form.reset(); loadList(); }
-            else { msg.textContent = (res.j && res.j.error || 'Submission failed.'); msg.style.color = '#fca5a5'; }
-          })
-          .catch(function(){ msg.textContent = 'Network error - please try again.'; msg.style.color = '#fca5a5'; });
-      });
-    }
-    loadList();
-  })();
-  </script>
-<!-- site-refresh-26g01 --></body>
+  }
+  loadList();
+  /* Donate */
+  function createCheckout(payload, statusEl){
+    if(statusEl){ statusEl.textContent='Creating secure Stripe Checkout…'; }
+    return fetch(API+'/create-checkout-session',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
+      .then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j};});})
+      .then(function(res){ if(!res.ok||!res.j.url) throw new Error((res.j&&(res.j.error||res.j.message))||'Checkout could not be created'); window.location.href=res.j.url; });
+  }
+  var donateBtn=$('donateBtn');
+  if(donateBtn){ donateBtn.addEventListener('click', function(){ var m=$('donateMsg'); donateBtn.disabled=true; createCheckout({name:'GoOS 1™ Donation',amountCents:Math.round(Number($('donateAmount').value||10)*100),currency:'usd',quantity:1,email:($('donateEmail').value||'').trim()||undefined,source:'website-donate',successUrl:'https://goso-softweres-real.github.io/goos-website/?payment=success',cancelUrl:'https://goso-softweres-real.github.io/goos-website/?payment=cancel'},m).catch(function(e){ m.textContent='Payment error: '+(e&&e.message?e.message:e); }).finally(function(){ donateBtn.disabled=false; }); }); }
+  (function(){ var st=qs('payment'); if(!st) return; var m=$('donateMsg'); if(!m) return; if(st==='success'){ m.textContent='Payment completed. Thank you!'; } else if(st==='cancel'){ m.textContent='Payment cancelled. No charge was made.'; } })();
+})();
+</script>
+</body>
 </html>
