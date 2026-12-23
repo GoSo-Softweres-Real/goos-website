@@ -5,60 +5,133 @@
 <style>
   :root{--bg:#0b0f14;--face:#111827;--ring:#22c55e;--accent:#38bdf8;--text:#f8fafc;--muted:#94a3b8;}
   *{box-sizing:border-box} body{margin:0;min-height:100vh;display:grid;place-items:center;background:radial-gradient(circle at top,#1f2937,#05070a 70%);font-family:Segoe UI,Arial,sans-serif;color:var(--text)}
-  .watch{width:360px;height:440px;border-radius:48px;background:linear-gradient(180deg,#222b36,#0a0d12);padding:18px;box-shadow:0 30px 80px #000a,inset 0 1px 0 #fff2}
-  .crown{position:absolute;right:-10px;top:120px;width:10px;height:50px;background:#6b7280;border-radius:6px}
   .wrap{position:relative}
+  .watch{width:380px;border-radius:48px;background:linear-gradient(180deg,#222b36,#0a0d12);padding:18px;box-shadow:0 30px 80px #000a,inset 0 1px 0 #fff2}
+  .crown{position:absolute;right:-10px;top:120px;width:10px;height:50px;background:#6b7280;border-radius:6px}
   .face{width:324px;height:324px;margin:8px auto 0;border-radius:50%;background:radial-gradient(circle at 30% 30%,#1f2937,#0b1220 65%,#05070b);border:10px solid #0f172a;box-shadow:inset 0 0 0 2px #334155,0 0 0 4px #000;position:relative;overflow:hidden}
-  .status{position:absolute;top:34px;left:0;right:0;display:flex;justify-content:center;gap:10px;font-size:12px;color:var(--muted)}
-  .time{position:absolute;top:84px;left:0;right:0;text-align:center}
-  .time .hm{font-size:58px;font-weight:700;letter-spacing:1px}
-  .time .date{font-size:14px;color:#cbd5e1;margin-top:4px}
+  .status{position:absolute;top:34px;left:0;right:0;display:flex;justify-content:center;gap:10px;font-size:12px;color:var(--muted);padding:0 24px}
+  .time{position:absolute;top:74px;left:0;right:0;text-align:center}
+  .time .hm{font-size:56px;font-weight:700;letter-spacing:1px;line-height:1}
+  .time .date{font-size:14px;color:#cbd5e1;margin-top:6px}
   .ring{position:absolute;inset:18px;border-radius:50%;border:6px solid #1f2937}
   .ring::before{content:"";position:absolute;inset:-6px;border-radius:50%;background:conic-gradient(var(--ring) 0 72%, #1f2937 72% 100%);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 6px),#000 0);mask:radial-gradient(farthest-side,transparent calc(100% - 6px),#000 0)}
-  .apps{position:absolute;bottom:56px;left:0;right:0;display:flex;justify-content:center;gap:12px}
-  .app{width:52px;height:52px;border-radius:16px;border:0;color:white;font-size:22px;cursor:pointer;box-shadow:0 8px 18px #0006}
+  .apps{position:absolute;bottom:34px;left:28px;right:28px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;justify-items:center}
+  .app{width:52px;height:52px;border-radius:16px;border:0;color:white;font-size:20px;cursor:pointer;box-shadow:0 8px 18px #0006}
+  .app:active{transform:scale(.96)}
   .a1{background:#2563eb}.a2{background:#16a34a}.a3{background:#f59e0b}.a4{background:#ef4444}
   .dock{display:flex;justify-content:space-between;padding:14px 10px 0;color:#cbd5e1;font-size:12px}
-  .label{text-align:center;margin-top:10px;color:#cbd5e1;font-size:13px}
-  .panel{margin-top:14px;background:#0f172a;border:1px solid #22314a;border-radius:20px;padding:14px;min-height:78px}
+  .panel{margin-top:14px;background:#0f172a;border:1px solid #22314a;border-radius:20px;padding:14px;min-height:92px}
   .title{font-weight:700;margin-bottom:6px}
   .muted{color:var(--muted);font-size:13px;line-height:1.5}
   .brand{text-align:center;margin-top:14px;font-weight:700;letter-spacing:.5px}
   .brand span{color:var(--accent)}
+  .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .btn{background:#1e293b;color:#fff;border:1px solid #334155;border-radius:10px;padding:8px 10px;cursor:pointer;font-size:12px}
+  .btn:hover{background:#334155}
 </style></head><body>
   <div class="wrap">
     <div class="crown"></div>
     <div class="watch">
       <div class="face">
         <div class="ring"></div>
-        <div class="status"><span id="bat">🔋 84%</span><span id="conn">📶 LTE</span><span>❤ 72</span></div>
+        <div class="status"><span id="bat">Battery: --</span><span id="net">Network: --</span></div>
         <div class="time">
           <div class="hm" id="hm">10:09</div>
           <div class="date" id="date">Wed, Dec 23</div>
         </div>
         <div class="apps">
-          <button class="app a1" onclick="show('Activity','Rings: Move 72% • Exercise 18 min • Stand 6 hr.')" title="Activity">◎</button>
-          <button class="app a2" onclick="show('Health','Heart 72 bpm • SpO2 98% • Sleep 7h 20m.')" title="Health">❤</button>
-          <button class="app a3" onclick="show('GoMart','Store: Watch faces, bands, apps, and rewards.')" title="GoMart">🛒</button>
-          <button class="app a4" onclick="show('Messages','No new messages. Link To GoOS connected.')" title="Messages">✉</button>
+          <button class="app a1" onclick="showActivity()" title="Activity">◎</button>
+          <button class="app a2" onclick="showHealth()" title="Health">❤</button>
+          <button class="app a3" onclick="showWifi()" title="Wi-Fi / Network">📶</button>
+          <button class="app a4" onclick="showBluetooth()" title="Bluetooth">B</button>
         </div>
       </div>
       <div class="dock"><span>GoMartWatchOS 1</span><span id="weather">☀ 72°</span></div>
       <div class="panel" id="panel">
         <div class="title">Welcome to GoMartWatchOS 1</div>
-        <div class="muted">Your own watch OS UI: activity rings, health, GoMart store, messages, and GoOS link.</div>
+        <div class="muted">Real time, real battery (when supported), real network status, and real Bluetooth device picker (Web Bluetooth).</div>
+        <div class="row">
+          <button class="btn" onclick="showWifi()">Wi‑Fi / Network</button>
+          <button class="btn" onclick="showBluetooth()">Bluetooth</button>
+          <button class="btn" onclick="showMessages()">Messages</button>
+          <button class="btn" onclick="showStore()">GoMart Store</button>
+        </div>
       </div>
       <div class="brand">GoMart<span>WatchOS 1</span></div>
     </div>
   </div>
 <script>
+function setPanel(title, html){ document.getElementById('panel').innerHTML='<div class="title">'+title+'</div><div class="muted">'+html+'</div>'; }
 function tick(){
   const d=new Date();
   let h=d.getHours(), m=String(d.getMinutes()).padStart(2,'0');
   document.getElementById('hm').textContent=h+':'+m;
   document.getElementById('date').textContent=d.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
 }
-function show(title,text){ document.getElementById('panel').innerHTML='<div class="title">'+title+'</div><div class="muted">'+text+'</div>'; }
+async function updateBattery(){
+  const el=document.getElementById('bat');
+  try{
+    if(!navigator.getBattery){ el.textContent='Battery: N/A'; return; }
+    const b=await navigator.getBattery();
+    const render=()=>{ el.textContent='Battery: '+Math.round(b.level*100)+'%'+(b.charging?' ⚡':''); };
+    render(); b.addEventListener('levelchange',render); b.addEventListener('chargingchange',render);
+  }catch(e){ el.textContent='Battery: N/A'; }
+}
+function updateNetwork(){
+  const el=document.getElementById('net');
+  const c=navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+  const online=navigator.onLine ? 'Online' : 'Offline';
+  const type=c ? (c.effectiveType || c.type || 'network') : 'network';
+  const down=c && c.downlink ? (' • '+c.downlink+' Mbps') : '';
+  el.textContent=online+' • '+type+down;
+}
+function showActivity(){
+  const steps = Math.floor((Date.now()/60000)%12000);
+  setPanel('Activity', 'Move ring: 72%<br>Steps: '+steps+'<br>Exercise: 18 min<br>Stand: 6 hr');
+}
+function showHealth(){
+  setPanel('Health', 'Heart: 72 bpm<br>SpO2: 98%<br>Sleep: 7h 20m<br><small>Demo health values shown on web UI.</small>');
+}
+function showWifi(){
+  updateNetwork();
+  const c=navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+  const online=navigator.onLine ? 'Online' : 'Offline';
+  const details = c ? ('Type: '+(c.effectiveType||c.type||'unknown')+'<br>Downlink: '+(c.downlink||'?')+' Mbps<br>RTT: '+(c.rtt||'?')+' ms<br>Save-Data: '+(c.saveData?'on':'off')) : 'Network Information API not supported by this browser.';
+  setPanel('Wi‑Fi / Network (Real)', 'Status: '+online+'<br>'+details+'<br><br><button class="btn" onclick="updateNetwork();showWifi()">Refresh</button>');
+}
+async function showBluetooth(){
+  if(!navigator.bluetooth){
+    setPanel('Bluetooth (Real)', 'Web Bluetooth is not supported in this browser. Use Chrome/Edge on desktop/Android and HTTPS/localhost.<br><br>Status: unavailable');
+    return;
+  }
+  setPanel('Bluetooth (Real)', 'Ready. Click Pair to open the real Bluetooth device picker.<br><br><button class="btn" onclick="pairBluetooth()">Pair device</button>');
+}
+async function pairBluetooth(){
+  try{
+    const device = await navigator.bluetooth.requestDevice({ acceptAllDevices: true, optionalServices: ['battery_service','device_information'] });
+    let info = 'Selected: '+(device.name||'Unnamed device')+'<br>ID: '+device.id;
+    try{
+      const server = await device.gatt.connect();
+      info += '<br>GATT: Connected';
+      try{
+        const service = await server.getPrimaryService('battery_service');
+        const char = await service.getCharacteristic('battery_level');
+        const value = await char.readValue();
+        info += '<br>Battery: '+value.getUint8(0)+'%';
+      }catch(e){}
+      device.addEventListener('gattserverdisconnected', ()=>{ document.getElementById('net').textContent = navigator.onLine ? (document.getElementById('net').textContent) : 'Offline'; });
+    }catch(e){ info += '<br>GATT: '+(e.message||'not connected'); }
+    setPanel('Bluetooth (Real)', info + '<br><br><button class="btn" onclick="pairBluetooth()">Pair another</button>');
+  }catch(e){
+    setPanel('Bluetooth (Real)', 'Bluetooth pairing canceled or failed.<br>'+(e.message||e)+'<br><br><button class="btn" onclick="pairBluetooth()">Try again</button>');
+  }
+}
+function showMessages(){ setPanel('Messages', 'No new messages.<br>Link To GoOS: ready.<br><small>Web demo inbox.</small>'); }
+function showStore(){ setPanel('GoMart Store', 'Watch faces • Bands • Apps • Rewards<br><small>Store catalog demo UI.</small>'); }
 tick(); setInterval(tick, 15000);
+updateBattery(); updateNetwork();
+window.addEventListener('online', updateNetwork);
+window.addEventListener('offline', updateNetwork);
+if(navigator.connection){ navigator.connection.addEventListener('change', updateNetwork); }
 </script>
 </body></html>
