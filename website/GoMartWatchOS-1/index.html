@@ -17,29 +17,25 @@
   .btn-side{position:absolute;right:-7px;top:220px;width:8px;height:34px;border-radius:6px;background:#4b5563}
   .screen{flex:1;background:var(--ink);border-radius:38px;overflow:hidden;display:flex;flex-direction:column;position:relative}
   .bar{display:flex;align-items:center;justify-content:space-between;padding:16px 20px 6px;flex:0 0 auto}
-  .bar .left{display:flex;align-items:center;gap:10px;font-size:14px;color:#d9dce6;font-weight:500}
-  .back{width:26px;height:26px;border:0;background:transparent;color:#fff;font-size:20px;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0}
-  .clock{font-size:14px;color:#e5e7eb;font-variant-numeric:tabular-nums}
+  .bar .left{display:flex;align-items:center;gap:10px;font-size:14px;color:#d9dce6;font-weight:500;min-width:0}
+  .bar .left span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .back{width:26px;height:26px;border:0;background:transparent;color:#fff;font-size:20px;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0;flex:0 0 auto}
+  .clock{font-size:14px;color:#e5e7eb;font-variant-numeric:tabular-nums;flex:0 0 auto}
   .body{flex:1;overflow:auto;padding:6px 20px 18px;scrollbar-width:none}
   .body::-webkit-scrollbar{display:none}
-  h1{font-size:20px;margin:4px 0 12px;font-weight:600}
   .center{display:flex;flex-direction:column;align-items:center;text-align:center}
   .avatar{width:86px;height:86px;border-radius:50%;display:grid;place-items:center;font-size:30px;font-weight:700;color:#fff;border:3px solid #2b2b34;box-shadow:0 0 0 3px #111}
+  .mini{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:15px;font-weight:700;color:#fff;flex:0 0 auto}
   .name{font-size:18px;font-weight:600;margin-top:12px}
   .sub{font-size:12px;color:var(--muted);margin-top:4px}
-  .actions{display:flex;gap:14px;justify-content:center;margin-top:22px}
-  .circle{width:48px;height:48px;border-radius:50%;border:0;cursor:pointer;display:grid;place-items:center;font-size:18px;color:#fff;background:#1f1f27}
+  .actions{display:flex;gap:14px;justify-content:center;margin-top:22px;flex-wrap:wrap}
+  .circle{width:48px;height:48px;border-radius:50%;border:0;cursor:pointer;display:grid;place-items:center;font-size:18px;color:#fff;background:#1f1f27;text-decoration:none}
   .circle.blue{background:var(--blue)}.circle.green{background:var(--green)}.circle.red{background:var(--red)}.circle.gray{background:#2a2a33}
   .circle svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
   .list{display:flex;flex-direction:column;gap:14px;margin-top:6px}
-  .row{display:flex;align-items:center;gap:12px;background:transparent;border:0;color:#fff;text-align:left;padding:0;cursor:pointer;font:inherit;width:100%}
-  .mini{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:15px;font-weight:700;color:#fff;flex:0 0 auto}
+  .row{display:flex;align-items:center;gap:12px;background:transparent;border:0;color:#fff;text-align:left;padding:0;cursor:pointer;font:inherit;width:100%;text-decoration:none}
   .row .t{font-size:14px;font-weight:500}
   .row .d{font-size:11px;color:var(--muted);margin-top:2px}
-  .dot{margin-left:auto;width:8px;height:8px;border-radius:50%;background:#3b82f6}
-  .alpha{display:flex;flex-direction:column;gap:3px;font-size:9px;color:#8b93a3;padding-left:4px}
-  .split{display:flex;gap:6px}
-  .split .list{flex:1}
   .calc-display{text-align:right;font-size:38px;font-weight:600;padding:6px 4px 16px;min-height:60px;word-break:break-all}
   .keys{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
   .key{height:48px;border-radius:14px;border:0;background:var(--tile);color:#fff;font-size:18px;cursor:pointer;font-weight:500}
@@ -57,9 +53,8 @@
   .tile .small{font-size:10px;color:#6b7280;margin-top:4px}
   .map{border-radius:20px;overflow:hidden;height:250px;margin-top:6px;background:#e5e7eb}
   .map iframe{width:100%;height:100%;border:0}
-  .pill{display:inline-flex;align-items:center;gap:6px;background:#111827;border-radius:999px;padding:8px 12px;font-size:11px;color:#e5e7eb;margin:0 auto}
-  .music-art{width:120px;height:120px;border-radius:22px;margin:12px auto 10px;background:linear-gradient(135deg,#38bdf8,#6366f1 55%,#ec4899);display:grid;place-items:center;position:relative;overflow:hidden}
-  .music-art::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 70% 25%,#fef08a 0 12%,transparent 13%),radial-gradient(circle at 30% 75%,#a7f3d0 0 16%,transparent 17%)}
+  .pill{display:inline-flex;align-items:center;gap:6px;background:#111827;border-radius:999px;padding:8px 12px;font-size:11px;color:#e5e7eb}
+  .music-art{width:120px;height:120px;border-radius:22px;margin:12px auto 10px;background:#15151c;display:grid;place-items:center;position:relative;overflow:hidden;border:1px solid #262630;font-size:34px}
   .controls{display:flex;align-items:center;justify-content:center;gap:22px;margin-top:16px}
   .ctrl{background:transparent;border:0;color:#fff;cursor:pointer;font-size:18px;padding:6px}
   .play{width:46px;height:46px;border-radius:50%;background:var(--blue);border:0;color:#fff;font-size:18px;cursor:pointer;display:grid;place-items:center}
@@ -69,10 +64,10 @@
   .ex button{display:flex;align-items:center;gap:14px;background:var(--tile);border:0;border-radius:16px;padding:14px 16px;color:#fff;font-size:15px;cursor:pointer;text-align:left}
   .ex button .ic{font-size:20px}
   .ex button small{margin-left:auto;color:var(--muted);font-size:11px}
-  .bars{display:flex;align-items:flex-end;gap:12px;height:170px;padding:10px 6px 0;margin-top:10px}
+  .bars{display:flex;align-items:flex-end;gap:12px;height:150px;padding:10px 6px 0;margin-top:10px}
   .barcol{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;height:100%;justify-content:flex-end}
-  .barcol .barfill{width:14px;border-radius:8px;background:var(--orange);transition:height .3s}
-  .barcol .lb{font-size:10px;color:var(--muted)}
+  .barcol .barfill{width:14px;border-radius:8px;background:var(--orange);transition:height .3s;min-height:3px}
+  .barcol .lb{font-size:9px;color:var(--muted)}
   .hr-graph{width:100%;height:120px;margin-top:8px}
   .hr-graph path.line{fill:none;stroke:#ef4444;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
   .hr-graph path.area{fill:rgba(239,68,68,.25);stroke:none}
@@ -91,6 +86,7 @@
   .drop{width:64px;height:84px;margin:10px auto 0;border-radius:50% 50% 50% 50% / 62% 62% 38% 38%;background:linear-gradient(180deg,#60a5fa,#2563eb);position:relative}
   .drop::after{content:"";position:absolute;left:16px;top:22px;width:12px;height:20px;border-radius:50%;background:rgba(255,255,255,.35)}
   .done{width:100%;margin-top:18px;padding:14px;border:0;border-radius:16px;color:#fff;font-size:16px;font-weight:600;cursor:pointer;background:linear-gradient(180deg,#60a5fa,#3b82f6)}
+  .done.gray{background:#1c1c22;border:1px solid #2c2c36}
   .home{padding:10px 20px 18px;display:flex;flex-direction:column;height:100%}
   .home-time{font-size:54px;font-weight:700;line-height:1;letter-spacing:1px;margin-top:6px}
   .home-date{font-size:13px;color:var(--muted);margin-top:6px}
@@ -102,8 +98,19 @@
   .home-brand{margin-top:auto;text-align:center;font-size:12px;color:#cbd5e1;letter-spacing:.4px}
   .home-brand b{color:var(--accent)}
   .note{font-size:11px;color:var(--muted);line-height:1.5;margin-top:10px}
-  .toast{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:#1f2937;color:#fff;font-size:12px;padding:8px 14px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .25s;white-space:nowrap}
+  .field{width:100%;background:#131318;border:1px solid #2a2a34;border-radius:12px;padding:11px 12px;color:#fff;font-size:13px;margin-top:8px;font-family:inherit}
+  .field::placeholder{color:#6b7280}
+  .toast{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:#1f2937;color:#fff;font-size:12px;padding:8px 14px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .25s;white-space:nowrap;max-width:90%;overflow:hidden;text-overflow:ellipsis}
   .toast.on{opacity:1}
+  .stat{display:flex;justify-content:space-between;background:#131318;border-radius:14px;padding:12px 14px;margin-top:10px;font-size:13px}
+  .stat b{font-weight:600}
+  .hidden{display:none}
+  label.filebtn{display:block;text-align:center;background:#1c1c22;border:1px solid #2c2c36;border-radius:14px;padding:12px;font-size:13px;cursor:pointer;margin-top:12px}
+  .empty{text-align:center;color:var(--muted);font-size:12px;line-height:1.6;padding:18px 6px}
+  .dialpad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+  .dialkey{height:52px;border-radius:16px;border:0;background:#16161d;color:#fff;font-size:20px;font-weight:600;cursor:pointer}
+  .dialkey small{display:block;font-size:9px;color:var(--muted);font-weight:400}
+  .dial-display{text-align:center;font-size:24px;font-weight:600;min-height:32px;margin-top:6px;word-break:break-all}
 </style></head>
 <body>
 <div class="stage">
@@ -117,37 +124,33 @@
 <script>
 const $ = (s,r=document)=>r.querySelector(s);
 const screenEl = $('#screen');
+const LS = {
+  get(k,d){ try{ const v=localStorage.getItem(k); return v==null?d:JSON.parse(v); }catch(e){ return d; } },
+  set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
+};
 const state = {
-  view:'home', contactIdx:0, callTimer:null, callSecs:0, callMuted:false,
+  view:'home', contacts: LS.get('gmw_contacts',[]), contactIdx:0, dial:'',
   calc:{cur:'0', prev:null, op:null, fresh:true},
-  music:{playing:false, t:0, dur:120, timer:null, ctx:null, nodes:[]},
-  hr:{bpm:85, timer:null, samples:[]},
-  water:0,
-  workout:{running:false, timer:null, secs:0, bars:[35,70,95,55,80,40,88]},
-  weather:null, weatherErr:null, mapPos:null, battery:null,
+  music:{audio:null, url:null, name:'', dur:0, playing:false, timer:null},
+  ex:{running:false, secs:0, timer:null, steps:0, dist:0, lastPos:null, watchId:null, stopSteps:null, speed:0},
+  workout:{running:false, secs:0, timer:null, steps:0, buckets:[], bucketTimer:null, curSteps:0, stopSteps:null},
+  hr:{bpm:null, samples:[], device:null, connected:false, name:''},
+  water: LS.get('gmw_water',0), waterDay: LS.get('gmw_water_day',''),
+  weather:null, weatherErr:null, weatherCity:'', mapPos:null, mapErr:null, battery:null, batterySupported:true,
   recognition:null, listening:false, transcript:''
 };
-const CONTACTS = [
-  {name:'Abhijith', color:'#3b82f6', tag:'A', phone:'+919000000001', msg:'Lorem Ipsum...', unread:true},
-  {name:'Albin John', color:'#f97316', tag:'A', phone:'+919000000002', msg:'Lorem Ipsum...', unread:true},
-  {name:'Ambroz', color:'#8b5cf6', tag:'A', phone:'+919000000003', msg:'Lorem Ipsum...', unread:false},
-  {name:'Ayaan', color:'#0ea5e9', tag:'A', phone:'+919000000004', msg:'Lorem Ipsum...', unread:false},
-  {name:'Raina Robert', color:'#ec4899', tag:'R', phone:'+919000000005', msg:'Lorem Ipsum...', unread:false}
-];
 function esc(s){ return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function nowTime(){ const d=new Date(); return d.getHours()+':'+String(d.getMinutes()).padStart(2,'0'); }
 function dateStr(){ return new Date().toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'}); }
-function toast(t){ const el=$('#toast'); el.textContent=t; el.classList.add('on'); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('on'),1600); }
-function initials(n){ return n.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase(); }
-function avatar(c, cls='avatar'){ return '<div class="'+cls+'" style="background:'+c.color+'">'+esc(initials(c.name))+'</div>'; }
+function toast(t){ const el=$('#toast'); el.textContent=t; el.classList.add('on'); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('on'),1800); }
+function initials(n){ return String(n||'?').trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase(); }
+function fmtDur(s){ s=Math.max(0,Math.floor(s||0)); const m=Math.floor(s/60), r=s%60; return m+':'+String(r).padStart(2,'0'); }
+function colorFor(name){ const cols=['#3b82f6','#f97316','#8b5cf6','#0ea5e9','#ec4899','#10b981','#eab308','#ef4444']; let h=0; for(const c of String(name)) h=(h*31+c.charCodeAt(0))>>>0; return cols[h%cols.length]; }
 
 const ICONS = {
   phone:'<svg viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>',
   chat:'<svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.5 8.5 0 0 1-3.8-.9L3 21l1.9-5.2a8.5 8.5 0 0 1-.9-3.8 8.4 8.4 0 0 1 8.4-9 8.5 8.5 0 0 1 8.6 8.5z"/></svg>',
-  video:'<svg viewBox="0 0 24 24"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>',
   mic:'<svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v4M8 21h8"/></svg>',
-  keypad:'<svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="1.5"/><circle cx="12" cy="6" r="1.5"/><circle cx="18" cy="6" r="1.5"/><circle cx="6" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18" cy="12" r="1.5"/><circle cx="6" cy="18" r="1.5"/><circle cx="12" cy="18" r="1.5"/><circle cx="18" cy="18" r="1.5"/></svg>',
-  hangup:'<svg viewBox="0 0 24 24"><path d="M3 15c5-4 13-4 18 0l-2.5 2.5c-.6.6-1.5.7-2.2.2l-2-1.4a2 2 0 0 1-.8-1.6v-1a13 13 0 0 0-5 0v1a2 2 0 0 1-.8 1.6l-2 1.4c-.7.5-1.6.4-2.2-.2L3 15z"/></svg>',
   back:'<svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>',
   prev:'<svg viewBox="0 0 24 24"><path d="M19 20L9 12l10-8v16zM5 19V5" fill="#fff" stroke="none"/></svg>',
   next:'<svg viewBox="0 0 24 24"><path d="M5 4l10 8-10 8V4zM19 5v14" fill="#fff" stroke="none"/></svg>',
@@ -155,30 +158,18 @@ const ICONS = {
   play:'<svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8V4z" fill="#fff" stroke="none"/></svg>'
 };
 
-function stopTimers(){
-  if(state.callTimer){ clearInterval(state.callTimer); state.callTimer=null; }
-  if(state.music.timer){ clearInterval(state.music.timer); state.music.timer=null; }
-  if(state.hr.timer){ clearInterval(state.hr.timer); state.hr.timer=null; }
-  if(state.workout.timer){ clearInterval(state.workout.timer); state.workout.timer=null; }
-  stopMusicAudio();
+function cleanupView(oldView){
+  if(oldView==='music'){ stopMusicPlayback(); }
+  if(oldView==='exercise' && state.ex.running){ stopExercise(); }
+  if(oldView==='workout' && state.workout.running){ stopWorkout(); }
+  if(oldView==='hello' && state.listening && state.recognition){ try{ state.recognition.stop(); }catch(e){} state.listening=false; }
 }
-function stopMusicAudio(){
-  try{ if(state.music.ctx){ state.music.ctx.close(); state.music.ctx=null; } }catch(e){}
-  state.music.nodes=[];
-  state.music.playing=false;
-}
-
 function go(view, opts={}){
-  if(state.view==='call' && view!=='call' && view!=='calldur'){ /* keep */ }
-  if(state.view==='music' && view!=='music'){ stopMusicAudio(); if(state.music.timer){clearInterval(state.music.timer); state.music.timer=null;} }
-  if(state.view==='heart' && view!=='heart'){ if(state.hr.timer){clearInterval(state.hr.timer); state.hr.timer=null;} }
-  if(state.view==='workout' && view!=='workout'){ if(state.workout.timer){clearInterval(state.workout.timer); state.workout.timer=null;} }
-  if(state.view==='call' && view!=='call' && view!=='calldur'){ if(state.callTimer){clearInterval(state.callTimer); state.callTimer=null;} }
+  if(state.view!==view) cleanupView(state.view);
   state.view=view;
   if(opts.contactIdx!==undefined) state.contactIdx=opts.contactIdx;
   render();
 }
-
 function header(title){
   return '<div class="bar"><div class="left"><button class="back" onclick="go(\'home\')" aria-label="Back">'+ICONS.back+'</button><span>'+esc(title)+'</span></div><span class="clock" data-clock>'+nowTime()+'</span></div>';
 }
@@ -186,19 +177,21 @@ function wrap(title, body, noHeader){
   screenEl.innerHTML = (noHeader?'':header(title)) + '<div class="body">'+body+'</div>';
 }
 
+/* ================= HOME ================= */
 function renderHome(){
   screenEl.innerHTML = '<div class="home">'+
-    '<div class="home-status"><span id="hbat">Battery: --</span><span id="hnet">Network: --</span></div>'+
+    '<div class="home-status"><span id="hbat">Battery: --</span><span id="hnet">Network: --</span><span id="hwx"></span></div>'+
     '<div class="home-time" id="hhm">'+nowTime()+'</div>'+
     '<div class="home-date">'+dateStr()+'</div>'+
     '<div class="grid">'+
       '<button class="app" onclick="go(\'contacts\')"><span class="ic">👥</span>Contacts</button>'+
+      '<button class="app" onclick="go(\'dialer\')"><span class="ic">📞</span>Phone</button>'+
       '<button class="app" onclick="go(\'messages\')"><span class="ic">💬</span>Messages</button>'+
       '<button class="app" onclick="go(\'weather\')"><span class="ic">⛅</span>Weather</button>'+
       '<button class="app" onclick="go(\'map\')"><span class="ic">📍</span>Map</button>'+
       '<button class="app" onclick="go(\'calc\')"><span class="ic">🧮</span>Calculator</button>'+
       '<button class="app" onclick="go(\'music\')"><span class="ic">🎵</span>Music</button>'+
-      '<button class="app" onclick="go(\'exercise\')"><span class="ic">🚴</span>Exercise</button>'+
+      '<button class="app" onclick="go(\'exercise\')"><span class="ic">🏃</span>Exercise</button>'+
       '<button class="app" onclick="go(\'workout\')"><span class="ic">🏋</span>Workout</button>'+
       '<button class="app" onclick="go(\'heart\')"><span class="ic">❤</span>Heart</button>'+
       '<button class="app" onclick="go(\'hello\')"><span class="ic">🎙</span>Hello</button>'+
@@ -206,71 +199,91 @@ function renderHome(){
       '<button class="app" onclick="go(\'water\')"><span class="ic">💧</span>Water</button>'+
       '<button class="app" onclick="go(\'wifi\')"><span class="ic">📶</span>Wi‑Fi</button>'+
       '<button class="app" onclick="go(\'bluetooth\')"><span class="ic">B</span>Bluetooth</button>'+
-      '<button class="app" onclick="go(\'contact\',{contactIdx:4})"><span class="ic">👤</span>Contact</button>'+
-      '<button class="app" onclick="go(\'call\',{contactIdx:1})"><span class="ic">📞</span>Calls</button>'+
     '</div>'+
     '<div class="home-brand">GoMart<b>WatchOS 1</b></div>'+
   '</div>';
   refreshHomeStatus();
 }
 
-/* ---------- Contacts / Calls ---------- */
+/* ================= CONTACTS (real: Contact Picker API + local store) ================= */
+function saveContacts(){ LS.set('gmw_contacts', state.contacts); }
 function renderContacts(){
-  const rows = CONTACTS.map((c,i)=>'<button class="row" onclick="go(\'contact\',{contactIdx:'+i+'})"><div class="mini" style="background:'+c.color+'">'+esc(initials(c.name))+'</div><div><div class="t">'+esc(c.name)+'</div></div></button>').join('');
-  wrap('Contacts', '<div class="split"><div class="list">'+rows+'</div><div class="alpha">'+'ABCDEFGHIJK'.split('').map(l=>'<span>'+l+'</span>').join('')+'</div></div>');
+  const canPick = !!(navigator.contacts && navigator.contacts.select);
+  const rows = state.contacts.map((c,i)=>'<button class="row" onclick="go(\'contact\',{contactIdx:'+i+'})"><div class="mini" style="background:'+colorFor(c.name)+'">'+esc(initials(c.name))+'</div><div><div class="t">'+esc(c.name||'Unnamed')+'</div><div class="d">'+esc(c.tel||'No number')+'</div></div></button>').join('');
+  wrap('Contacts',
+    (state.contacts.length? '<div class="list">'+rows+'</div>' : '<div class="empty">No contacts yet.<br>Pick from your device or add one below.</div>')+
+    (canPick?'<button class="done" onclick="pickContacts()">Pick from device contacts</button>':'<div class="note">Device contact picker is not available in this browser (works in Chrome on Android over HTTPS).</div>')+
+    '<input class="field" id="cname" placeholder="Name" autocomplete="off">'+
+    '<input class="field" id="ctel" placeholder="Phone number" inputmode="tel" autocomplete="off">'+
+    '<button class="done gray" onclick="addContact()">Add contact</button>');
+}
+async function pickContacts(){
+  try{
+    const picked = await navigator.contacts.select(['name','tel'], {multiple:true});
+    let added=0;
+    for(const p of picked||[]){
+      const name=(p.name&&p.name[0])||'Unnamed';
+      const tels=(p.tel&&p.tel.length)?p.tel:[];
+      if(tels.length===0){ state.contacts.push({name, tel:''}); added++; }
+      for(const tel of tels){ state.contacts.push({name, tel}); added++; }
+    }
+    saveContacts();
+    toast(added? 'Added '+added+' contact'+(added===1?'':'s') : 'No contact selected');
+    renderContacts();
+  }catch(e){ toast('Contact pick canceled/unavailable'); }
+}
+function addContact(){
+  const name=$('#cname').value.trim(), tel=$('#ctel').value.trim();
+  if(!name && !tel){ toast('Enter a name or number'); return; }
+  state.contacts.push({name:name||tel, tel});
+  saveContacts(); renderContacts(); toast('Contact saved');
 }
 function renderContact(){
-  const c = CONTACTS[state.contactIdx] || CONTACTS[0];
-  wrap('Contact', '<div class="center">'+avatar(c)+'<div class="name">'+esc(c.name)+'</div><div class="sub">'+esc(c.phone)+'</div>'+
+  const c=state.contacts[state.contactIdx];
+  if(!c){ go('contacts'); return; }
+  const col=colorFor(c.name);
+  wrap('Contact','<div class="center"><div class="avatar" style="background:'+col+'">'+esc(initials(c.name))+'</div>'+
+    '<div class="name">'+esc(c.name)+'</div><div class="sub">'+esc(c.tel||'No number')+'</div>'+
     '<div class="actions">'+
-      '<button class="circle gray" title="Video call" onclick="toast(\'Video call needs a camera app on this device\')">'+ICONS.video+'</button>'+
-      '<button class="circle blue" title="Message" onclick="go(\'messages\')">'+ICONS.chat+'</button>'+
-      '<button class="circle green" title="Call" onclick="go(\'call\',{contactIdx:'+state.contactIdx+'})">'+ICONS.phone+'</button>'+
-    '</div></div>');
+      (c.tel?'<a class="circle green" title="Call" href="tel:'+esc(c.tel)+'">'+ICONS.phone+'</a>':'')+
+      (c.tel?'<a class="circle blue" title="SMS" href="sms:'+esc(c.tel)+'">'+ICONS.chat+'</a>':'')+
+      '<button class="circle red" title="Delete" onclick="deleteContact('+state.contactIdx+')">✕</button>'+
+    '</div>'+
+    '<div class="note">Call and SMS open your device\'s real phone/messaging app.</div></div>');
 }
-function renderCall(){
-  const c = CONTACTS[state.contactIdx] || CONTACTS[1];
-  wrap('', '<div class="center">'+avatar(c)+'<div class="name">'+esc(c.name)+'</div><div class="sub">Incoming Call</div>'+
-    '<div class="actions">'+
-      '<button class="circle red" title="Decline" onclick="go(\'home\')">'+ICONS.hangup+'</button>'+
-      '<button class="circle green" title="Accept" onclick="acceptCall()">'+ICONS.phone+'</button>'+
-    '</div></div>', true);
-}
-function acceptCall(){
-  state.callSecs=0;
-  go('calldur');
-  if(state.callTimer) clearInterval(state.callTimer);
-  state.callTimer=setInterval(()=>{
-    state.callSecs++;
-    const el=$('#calldur'); if(el) el.textContent='Call Duration  '+fmtDur(state.callSecs);
-  },1000);
-}
-function fmtDur(s){ const m=Math.floor(s/60), r=s%60; return m+':'+String(r).padStart(2,'0'); }
-function renderCallDur(){
-  const c = CONTACTS[state.contactIdx] || CONTACTS[1];
-  wrap('', '<div class="center">'+avatar(c)+'<div class="name">'+esc(c.name)+'</div><div class="sub" id="calldur">Call Duration  '+fmtDur(state.callSecs)+'</div>'+
-    '<div class="actions">'+
-      '<button class="circle gray" title="Mute" onclick="state.callMuted=!state.callMuted;toast(state.callMuted?\'Muted\':\'Unmuted\')">'+ICONS.mic+'</button>'+
-      '<button class="circle red" title="End call" onclick="go(\'home\')">'+ICONS.hangup+'</button>'+
-      '<button class="circle gray" title="Keypad" onclick="toast(\'Keypad\')">'+ICONS.keypad+'</button>'+
-    '</div></div>', true);
+function deleteContact(i){
+  state.contacts.splice(i,1); saveContacts(); go('contacts'); toast('Contact deleted');
 }
 
-/* ---------- Messages ---------- */
+/* ================= DIALER (real tel: link) ================= */
+const DIALKEYS=[['1',''],['2','ABC'],['3','DEF'],['4','GHI'],['5','JKL'],['6','MNO'],['7','PQRS'],['8','TUV'],['9','WXYZ'],['*',''],['0','+'],['#','']];
+function renderDialer(){
+  wrap('Phone','<div class="dial-display" id="dialdisp">'+(esc(state.dial)||'<span style="color:#4b5563">Enter number</span>')+'</div>'+
+    '<div class="dialpad">'+DIALKEYS.map(k=>'<button class="dialkey" onclick="dialPress(\''+k[0]+'\')">'+k[0]+'<small>'+k[1]+'</small></button>').join('')+'</div>'+
+    '<div class="actions" style="margin-top:14px">'+
+      '<button class="circle gray" title="Backspace" onclick="dialBack()">⌫</button>'+
+      (state.dial?'<a class="circle green" title="Call" href="tel:'+esc(state.dial)+'">'+ICONS.phone+'</a>':'<button class="circle green" disabled title="Call" style="opacity:.4">'+ICONS.phone+'</button>')+
+    '</div>'+
+    '<div class="note" style="text-align:center">Dialing opens your device\'s real phone app.</div>');
+}
+function dialPress(k){ if(state.dial.length<24){ state.dial+=k; renderDialer(); } }
+function dialBack(){ state.dial=state.dial.slice(0,-1); renderDialer(); }
+
+/* ================= MESSAGES (real sms: link) ================= */
 function renderMessages(){
-  const rows = CONTACTS.slice(0,4).map((c,i)=>'<button class="row" onclick="go(\'chat\',{contactIdx:'+i+'})"><div class="mini" style="background:'+c.color+'">'+esc(initials(c.name))+'</div><div><div class="t">'+esc(c.name)+'</div><div class="d">'+esc(c.msg)+' · 2hr</div></div>'+(c.unread?'<span class="dot"></span>':'')+'</button>').join('');
-  wrap('Messages', '<div class="list">'+rows+'</div>');
+  wrap('Messages','<div class="note">Send a real SMS using your device\'s messaging app.</div>'+
+    '<input class="field" id="smsto" placeholder="Phone number" inputmode="tel" autocomplete="off">'+
+    '<textarea class="field" id="smsbody" rows="4" placeholder="Message"></textarea>'+
+    '<button class="done" onclick="sendSms()">Open SMS app</button>'+
+    '<div class="note">No fake inbox — your real messages stay in your phone\'s messaging app.</div>');
 }
-function renderChat(){
-  const c = CONTACTS[state.contactIdx] || CONTACTS[0];
-  wrap(c.name, '<div class="list">'+
-    '<div class="row" style="cursor:default"><div class="mini" style="background:'+c.color+'">'+esc(initials(c.name))+'</div><div><div class="t">'+esc(c.name)+'</div><div class="d">Lorem Ipsum... · 2hr</div></div></div>'+
-    '<div class="row" style="cursor:default;justify-content:flex-end"><div style="background:#1d4ed8;border-radius:14px;padding:10px 12px;font-size:13px">Hey! Link To GoOS is connected.</div></div>'+
-    '<div class="row" style="cursor:default"><div><div style="background:#1c1c22;border-radius:14px;padding:10px 12px;font-size:13px">Got it — see you on GoMartWatchOS 1.</div></div></div>'+
-  '</div><button class="done" onclick="toast(\'Reply sent\')">Reply</button>');
+function sendSms(){
+  const to=$('#smsto').value.trim(), body=$('#smsbody').value.trim();
+  if(!to){ toast('Enter a phone number'); return; }
+  window.location.href='sms:'+encodeURIComponent(to)+(body?('?body='+encodeURIComponent(body)):'');
 }
 
-/* ---------- Calculator ---------- */
+/* ================= CALCULATOR ================= */
 function renderCalc(){
   const c=state.calc;
   const keys=[['1'],['2'],['3',1],['+'],['4'],['5'],['6',1],['-'],['7'],['8'],['9',1],['×'],['.'],['0'],['÷',1],['=']];
@@ -280,178 +293,317 @@ function renderCalc(){
     const cls = v==='='?'key eq':(isOp||k[1])?'key op':'key';
     return '<button class="'+cls+'" onclick="calcPress(\''+v+'\')">'+v+'</button>';
   }).join('');
-  wrap('', '<div class="calc-display" id="calcdisp">'+esc(c.cur)+'</div><div class="keys">'+grid+'</div>', true);
+  wrap('Calculator', '<div class="calc-display" id="calcdisp">'+esc(c.cur)+'</div><div class="keys">'+grid+'</div>');
 }
 function calcPress(k){
-  const c=state.calc;
-  const disp=$('#calcdisp');
+  const c=state.calc, disp=$('#calcdisp');
   if(k==='='){
     if(c.prev!==null && c.op){
       const a=parseFloat(c.prev), b=parseFloat(c.cur);
       let r = c.op==='+'?a+b : c.op==='-'?a-b : c.op==='×'?a*b : (b===0?NaN:a/b);
-      if(!isFinite(r)){ c.cur='Error'; } else { c.cur=String(Math.round(r*1e10)/1e10); }
+      c.cur = isFinite(r)? String(Math.round(r*1e10)/1e10) : 'Error';
       c.prev=null; c.op=null; c.fresh=true;
     }
-  } else if('+-×÷'.includes(k)){
-    c.prev=c.cur; c.op=k; c.fresh=true;
-  } else if(k==='.'){
-    if(c.fresh){ c.cur='0.'; c.fresh=false; } else if(!c.cur.includes('.')) c.cur+='.';
-  } else {
-    if(c.fresh){ c.cur=k; c.fresh=false; } else { c.cur = (c.cur==='0'?k:c.cur+k); }
-  }
+  } else if('+-×÷'.includes(k)){ c.prev=c.cur; c.op=k; c.fresh=true; }
+  else if(k==='.'){ if(c.fresh){ c.cur='0.'; c.fresh=false; } else if(!c.cur.includes('.')) c.cur+='.'; }
+  else { if(c.fresh){ c.cur=k; c.fresh=false; } else c.cur = (c.cur==='0'?k:c.cur+k); }
   if(disp) disp.textContent=c.cur;
 }
 
-/* ---------- Weather (real API) ---------- */
-async function loadWeather(){
+/* ================= WEATHER (real Open-Meteo) ================= */
+function weatherDesc(code){
+  if(code===0) return 'Clear'; if(code<4) return 'Mainly Clear'; if(code<50) return 'Partly Cloudy';
+  if(code<60) return 'Rain'; if(code<70) return 'Snow'; if(code<80) return 'Showers'; return 'Cloudy';
+}
+async function loadWeatherFor(lat,lon,place){
+  state.weather=null; state.weatherErr=null;
   try{
-    let lat=9.9312, lon=76.2673, place='Kochi';
-    try{
-      const pos = await new Promise((res,rej)=>{ if(!navigator.geolocation) return rej(); navigator.geolocation.getCurrentPosition(res,rej,{timeout:5000}); });
-      lat=pos.coords.latitude; lon=pos.coords.longitude; place='Your location';
-    }catch(e){}
-    state.mapPos={lat,lon,place};
     const url='https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&current=temperature_2m,weather_code,wind_speed_10m&hourly=precipitation_probability&forecast_days=1&timezone=auto';
-    const r=await fetch(url);
-    if(!r.ok) throw new Error('HTTP '+r.status);
+    const r=await fetch(url); if(!r.ok) throw new Error('HTTP '+r.status);
     const j=await r.json();
-    const code=j.current.weather_code;
-    const desc = code===0?'Clear':code<4?'Mainly Clear':code<50?'Partly Cloudy':code<60?'Rain':code<70?'Snow':code<80?'Showers':'Cloudy';
-    const rain = j.hourly && j.hourly.precipitation_probability ? (j.hourly.precipitation_probability[new Date().getHours()]||0) : 0;
-    state.weather={temp:Math.round(j.current.temperature_2m), desc, rain, wind:Math.round(j.current.wind_speed_10m), place};
-    state.weatherErr=null;
+    const rain = j.hourly && j.hourly.precipitation_probability ? (j.hourly.precipitation_probability[new Date().getHours()]||0) : null;
+    state.weather={temp:Math.round(j.current.temperature_2m), desc:weatherDesc(j.current.weather_code), rain, wind:Math.round(j.current.wind_speed_10m), place};
+    state.mapPos=state.mapPos||{lat,lon,place};
+    refreshHomeStatus();
   }catch(e){ state.weatherErr=e.message||'Weather unavailable'; }
   if(state.view==='weather') renderWeather();
 }
+async function geocodeCity(name){
+  const r=await fetch('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(name)+'&count=1&language=en&format=json');
+  if(!r.ok) throw new Error('Geocoding failed');
+  const j=await r.json();
+  if(!j.results || !j.results.length) throw new Error('City not found');
+  const g=j.results[0];
+  return {lat:g.latitude, lon:g.longitude, place:[g.name,g.admin1,g.country].filter(Boolean).join(', ')};
+}
+function loadWeather(){
+  if(state.weatherErr==='LOCATION_DENIED' || state.weatherErr==='LOCATION_UNAVAILABLE'){ renderWeather(); return; }
+  wrap('Weather','<div class="note">Getting your location and live weather…</div>');
+  const done=(lat,lon,place)=>loadWeatherFor(lat,lon,place);
+  if(!navigator.geolocation){ state.weatherErr='LOCATION_UNAVAILABLE'; renderWeather(); return; }
+  navigator.geolocation.getCurrentPosition(
+    p=>done(p.coords.latitude,p.coords.longitude,'Your location'),
+    ()=>{ state.weatherErr='LOCATION_DENIED'; if(state.view==='weather') renderWeather(); },
+    {timeout:9000, maximumAge:300000}
+  );
+}
+function searchWeatherCity(){
+  const name=($('#wcity')&&$('#wcity').value||'').trim();
+  if(!name){ toast('Enter a city'); return; }
+  state.weatherCity=name; state.weather=null; state.weatherErr=null;
+  wrap('Weather','<div class="note">Loading weather for '+esc(name)+'…</div>');
+  geocodeCity(name).then(g=>loadWeatherFor(g.lat,g.lon,g.place)).catch(e=>{ state.weatherErr=e.message||'City not found'; if(state.view==='weather') renderWeather(); });
+}
 function renderWeather(){
-  if(!state.weather && !state.weatherErr){ wrap('Weather','<div class="note">Loading live weather…</div>'); loadWeather(); return; }
-  if(state.weatherErr && !state.weather){ wrap('Weather','<div class="note">Live weather unavailable: '+esc(state.weatherErr)+'<br><button class="done" onclick="state.weatherErr=null;loadWeather()">Retry</button></div>'); return; }
+  if(state.weatherErr && state.weatherErr!=='LOCATION_DENIED' && state.weatherErr!=='LOCATION_UNAVAILABLE'){
+    wrap('Weather','<div class="note">'+esc(state.weatherErr)+'</div><button class="done" onclick="state.weatherErr=null;loadWeather()">Retry location</button>'+
+      '<input class="field" id="wcity" placeholder="Or search a city…" value="'+esc(state.weatherCity)+'"><button class="done gray" onclick="searchWeatherCity()">Get weather</button>');
+    return;
+  }
+  if(state.weatherErr){
+    wrap('Weather','<div class="note">Location permission is needed for your local weather. Allow location and retry, or search a city.</div>'+
+      '<button class="done" onclick="state.weatherErr=null;loadWeather()">Use my location</button>'+
+      '<input class="field" id="wcity" placeholder="Or search a city…" value="'+esc(state.weatherCity)+'"><button class="done gray" onclick="searchWeatherCity()">Get weather</button>');
+    return;
+  }
+  if(!state.weather){ wrap('Weather','<div class="note">Loading live weather…</div>'); loadWeather(); return; }
   const w=state.weather;
   wrap('Weather', '<div class="weather-top"><div class="sun"></div><div><div class="temp">'+w.temp+'°</div><div class="weather-desc">'+esc(w.desc)+'<br>'+esc(w.place)+'</div></div></div>'+
     '<div class="tiles">'+
-      '<div class="tile"><div class="lab">Rain</div><div class="val">💧 '+w.rain+'%</div><div class="small">Precipitation chance</div></div>'+
+      '<div class="tile"><div class="lab">Rain</div><div class="val">💧 '+(w.rain==null?'N/A':w.rain+'%')+'</div><div class="small">Precipitation chance now</div></div>'+
       '<div class="tile"><div class="lab">Wind</div><div class="val">🌬 '+w.wind+' km/h</div><div class="small">Current wind speed</div></div>'+
     '</div>'+
-    '<button class="done" onclick="state.weather=null;state.weatherErr=null;renderWeather()">Refresh live weather</button>');
+    '<button class="done" onclick="state.weather=null;state.weatherErr=null;renderWeather()">Refresh live weather</button>'+
+    '<input class="field" id="wcity" placeholder="Search another city…"><button class="done gray" onclick="searchWeatherCity()">Get weather</button>');
 }
 
-/* ---------- Map ---------- */
-async function ensureMapPos(){
-  if(state.mapPos) return;
-  try{
-    const pos = await new Promise((res,rej)=>{ if(!navigator.geolocation) return rej(); navigator.geolocation.getCurrentPosition(res,rej,{timeout:6000}); });
-    state.mapPos={lat:pos.coords.latitude, lon:pos.coords.longitude, place:'Your location'};
-  }catch(e){ state.mapPos={lat:9.9312, lon:76.2673, place:'Kochi, India'}; }
-  if(state.view==='map') renderMap();
-}
+/* ================= MAP (real OpenStreetMap + geolocation) ================= */
 function renderMap(){
-  if(!state.mapPos){ wrap('Map','<div class="note">Finding your location…</div>'); ensureMapPos(); return; }
-  const {lat,lon,place}=state.mapPos;
-  const d=0.01;
-  const bbox=[lon-d,lat-d/2,lon+d,lat+d/2].join(',');
-  const src='https://www.openstreetmap.org/export/embed.html?bbox='+bbox+'&layer=mapnik&marker='+lat+','+lon;
-  wrap('Map', '<div class="pill" style="display:flex;width:max-content">📍 '+esc(place)+'</div>'+
-    '<div class="map"><iframe src="'+src+'" loading="lazy" title="Live map"></iframe></div>'+
-    '<div class="note">Live OpenStreetMap map. Tap to pan/zoom.</div>');
+  if(state.mapPos){
+    const {lat,lon,place}=state.mapPos;
+    const d=0.01, bbox=[lon-d,lat-d/2,lon+d,lat+d/2].join(',');
+    const src='https://www.openstreetmap.org/export/embed.html?bbox='+bbox+'&layer=mapnik&marker='+lat+','+lon;
+    wrap('Map','<div class="pill" style="display:flex;width:max-content;margin:0 auto">📍 '+esc(place)+'</div>'+
+      '<div class="map"><iframe src="'+src+'" loading="lazy" title="Live map"></iframe></div>'+
+      '<div class="note">Live OpenStreetMap centred on your real GPS position.</div>');
+    return;
+  }
+  if(state.mapErr){
+    wrap('Map','<div class="note">'+esc(state.mapErr)+'</div><button class="done" onclick="state.mapErr=null;locateMap()">Try again</button>');
+    return;
+  }
+  wrap('Map','<div class="note">Getting your GPS location…</div>');
+  locateMap();
+}
+function locateMap(){
+  if(!navigator.geolocation){ state.mapErr='Geolocation is not supported in this browser.'; if(state.view==='map') renderMap(); return; }
+  navigator.geolocation.getCurrentPosition(
+    p=>{ state.mapPos={lat:p.coords.latitude, lon:p.coords.longitude, place:'Your location'}; if(state.view==='map') renderMap(); },
+    e=>{ state.mapErr='Location permission denied or unavailable ('+(e.message||'error')+').'; if(state.view==='map') renderMap(); },
+    {enableHighAccuracy:true, timeout:10000, maximumAge:60000}
+  );
 }
 
-/* ---------- Music (Web Audio) ---------- */
-function startMusicAudio(){
-  const AC = window.AudioContext || window.webkitAudioContext;
-  if(!AC) return;
-  const ctx = new AC();
-  state.music.ctx = ctx;
-  const master = ctx.createGain(); master.gain.value=0.16; master.connect(ctx.destination);
-  const notes=[523.25,659.25,783.99,659.25,587.33,739.99,880,739.99,523.25,659.25,783.99,1046.5];
-  let i=0;
-  const playNote=()=>{
-    if(!state.music.playing || !state.music.ctx) return;
-    const o=ctx.createOscillator(), g=ctx.createGain();
-    o.type='triangle'; o.frequency.value=notes[i%notes.length];
-    g.gain.setValueAtTime(0.0001,ctx.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.8,ctx.currentTime+0.03);
-    g.gain.exponentialRampToValueAtTime(0.0001,ctx.currentTime+0.42);
-    o.connect(g); g.connect(master); o.start(); o.stop(ctx.currentTime+0.45);
-    i++;
-  };
-  playNote();
-  state.music.notesTimer = setInterval(playNote, 450);
+/* ================= MUSIC (real local audio file playback) ================= */
+function stopMusicPlayback(){
+  const m=state.music;
+  if(m.audio){ try{ m.audio.pause(); }catch(e){} }
+  if(m.timer){ clearInterval(m.timer); m.timer=null; }
+  m.playing=false;
 }
-function stopMusicAll(){
-  if(state.music.notesTimer){ clearInterval(state.music.notesTimer); state.music.notesTimer=null; }
-  stopMusicAudio();
-  if(state.music.timer){ clearInterval(state.music.timer); state.music.timer=null; }
+function loadMusicFile(input){
+  const file=input.files && input.files[0]; if(!file) return;
+  stopMusicPlayback();
+  if(state.music.url){ try{ URL.revokeObjectURL(state.music.url); }catch(e){} }
+  const url=URL.createObjectURL(file);
+  const audio=new Audio(url);
+  state.music={audio, url, name:file.name, dur:0, playing:false, timer:null};
+  audio.addEventListener('loadedmetadata',()=>{ state.music.dur=audio.duration||0; if(state.view==='music') renderMusic(); });
+  audio.addEventListener('ended',()=>{ state.music.playing=false; if(state.view==='music') renderMusic(); });
+  audio.addEventListener('error',()=>{ toast('Cannot play this audio file'); });
+  audio.play().then(()=>{
+    state.music.playing=true;
+    state.music.timer=setInterval(()=>{ if(state.view==='music') updateMusicProgress(); },500);
+    if(state.view==='music') renderMusic();
+  }).catch(()=>{ if(state.view==='music') renderMusic(); });
+  if(state.view==='music') renderMusic();
+}
+function updateMusicProgress(){
+  const m=state.music; if(!m.audio) return;
+  const cur=m.audio.currentTime||0, dur=m.audio.duration||m.dur||0;
+  const p=$('#musicprog'); if(p) p.style.width=(dur? (cur/dur*100):0)+'%';
+  const t=$('#musictime'); if(t) t.textContent=fmtDur(cur)+' / '+fmtDur(dur);
 }
 function renderMusic(){
   const m=state.music;
-  wrap('Music', '<div class="music-art"></div>'+
-    '<div class="center"><div class="name" style="margin-top:0">Colorful Song</div><div class="sub">Kelvin John</div></div>'+
-    '<div class="controls">'+
+  const cur=m.audio? (m.audio.currentTime||0):0, dur=m.audio? (m.audio.duration||m.dur||0):0;
+  wrap('Music',
+    '<div class="music-art">'+(m.audio?'🎵':'🎧')+'</div>'+
+    '<div class="center"><div class="name" style="margin-top:0;font-size:14px;word-break:break-all">'+(m.audio?esc(m.name):'No audio selected')+'</div>'+
+    '<div class="sub">'+(m.audio?(m.playing?'Playing from your device':'Paused'):'Choose a real audio file from your device')+'</div></div>'+
+    (m.audio?'<div class="controls">'+
       '<button class="ctrl" onclick="musicSkip(-10)">'+ICONS.prev+'</button>'+
       '<button class="play" onclick="musicToggle()" aria-label="Play/Pause">'+(m.playing?ICONS.pause:ICONS.play)+'</button>'+
       '<button class="ctrl" onclick="musicSkip(10)">'+ICONS.next+'</button>'+
     '</div>'+
-    '<div class="prog"><i id="musicprog" style="width:'+(m.t/m.dur*100)+'%"></i></div>'+
-    '<div class="note center" style="text-align:center" id="musictime">'+fmtDur(Math.floor(m.t))+' / '+fmtDur(m.dur)+'</div>');
+    '<div class="prog"><i id="musicprog" style="width:'+(dur? cur/dur*100:0)+'%"></i></div>'+
+    '<div class="note center" style="text-align:center" id="musictime">'+fmtDur(cur)+' / '+fmtDur(dur)+'</div>':'')+
+    '<input type="file" id="audiofile" accept="audio/*" class="hidden" onchange="loadMusicFile(this)">'+
+    '<label class="filebtn" for="audiofile">'+(m.audio?'Choose another audio file':'Choose audio file')+'</label>'
+  );
 }
 function musicToggle(){
-  const m=state.music;
-  if(m.playing){ stopMusicAll(); }
-  else{
-    m.playing=true;
-    startMusicAudio();
-    m.timer=setInterval(()=>{
-      m.t++; if(m.t>=m.dur){ m.t=0; }
-      const p=$('#musicprog'), t=$('#musictime');
-      if(p) p.style.width=(m.t/m.dur*100)+'%';
-      if(t) t.textContent=fmtDur(Math.floor(m.t))+' / '+fmtDur(m.dur);
-    },1000);
+  const m=state.music; if(!m.audio){ toast('Choose an audio file first'); return; }
+  if(m.playing){
+    m.audio.pause(); m.playing=false;
+    if(m.timer){ clearInterval(m.timer); m.timer=null; }
+  } else {
+    m.audio.play().then(()=>{
+      m.playing=true;
+      m.timer=setInterval(()=>{ if(state.view==='music') updateMusicProgress(); },500);
+    }).catch(()=>toast('Playback blocked — tap again'));
   }
   renderMusic();
 }
-function musicSkip(d){ const m=state.music; m.t=Math.max(0,Math.min(m.dur-1,m.t+d)); const p=$('#musicprog'), t=$('#musictime'); if(p) p.style.width=(m.t/m.dur*100)+'%'; if(t) t.textContent=fmtDur(Math.floor(m.t))+' / '+fmtDur(m.dur); }
+function musicSkip(d){ const m=state.music; if(!m.audio) return; const dur=m.audio.duration||m.dur||0; m.audio.currentTime=Math.max(0,Math.min(dur-0.1,(m.audio.currentTime||0)+d)); updateMusicProgress(); }
 
-/* ---------- Exercise / Workout ---------- */
+/* ================= STEP DETECTION (real accelerometer) ================= */
+async function requestMotionPermission(){
+  try{
+    if(typeof DeviceMotionEvent!=='undefined' && typeof DeviceMotionEvent.requestPermission==='function'){
+      const r=await DeviceMotionEvent.requestPermission(); return r==='granted';
+    }
+  }catch(e){ return false; }
+  return true;
+}
+function createStepDetector(onStep){
+  let smooth=0, lastStep=0, got=false;
+  const handler=(e)=>{
+    const a=e.accelerationIncludingGravity || e.acceleration; if(!a) return;
+    const mag=Math.hypot(a.x||0,a.y||0,a.z||0);
+    if(!isFinite(mag)) return; got=true;
+    smooth=smooth*0.82+mag*0.18;
+    const now=Date.now();
+    if(smooth>11.2 && now-lastStep>280){ lastStep=now; onStep(); }
+  };
+  window.addEventListener('devicemotion', handler);
+  return { stop:()=>window.removeEventListener('devicemotion', handler), hasData:()=>got };
+}
+function haversine(lat1,lon1,lat2,lon2){
+  const R=6371000, toRad=x=>x*Math.PI/180;
+  const dLat=toRad(lat2-lat1), dLon=toRad(lon2-lon1);
+  const a=Math.sin(dLat/2)**2+Math.cos(toRad(lat1))*Math.cos(toRad(lat2))*Math.sin(dLon/2)**2;
+  return 2*R*Math.asin(Math.sqrt(a));
+}
+
+/* ================= EXERCISE (real timer + GPS + steps) ================= */
 function renderExercise(){
-  const items=[['🚴','Cycling','Start ride'],['🏋','Workout','Start workout'],['🏊','Swimming','Start swim'],['🧘','Yoga','Start yoga']];
-  wrap('Exercise', '<div class="ex">'+items.map(it=>'<button onclick="startExercise(\''+it[1]+'\')"><span class="ic">'+it[0]+'</span>'+it[1]+'<small>'+it[2]+'</small></button>').join('')+'</div>'+
-    '<div class="note" id="exnote">Pick an activity to start tracking.</div>');
+  const x=state.ex;
+  wrap('Exercise',
+    '<div class="center" style="padding-top:6px">'+
+      '<div class="name" style="margin-top:0;font-size:34px;font-variant-numeric:tabular-nums" id="extime">'+fmtDur(x.secs)+'</div>'+
+      '<div class="sub">'+(x.running?'Tracking live':'Not tracking')+'</div>'+
+    '</div>'+
+    '<div class="stat"><span>Steps</span><b id="exsteps">'+x.steps+'</b></div>'+
+    '<div class="stat"><span>Distance (GPS)</span><b id="exdist">'+(x.dist/1000).toFixed(3)+' km</b></div>'+
+    '<div class="stat"><span>Current speed</span><b id="exspeed">'+(x.speed*3.6).toFixed(1)+' km/h</b></div>'+
+    '<button class="done'+(x.running?'':'')+'" onclick="toggleExercise()">'+(x.running?'Stop':'Start exercise')+'</button>'+
+    '<button class="done gray" onclick="resetExercise()">Reset</button>'+
+    '<div class="note">Uses your device\'s real motion sensor for steps and real GPS for distance/speed. Allow location and motion access.</div>');
 }
-function startExercise(name){
-  const n=$('#exnote'); if(n) n.textContent=name+' started — live session timer running.';
-  toast(name+' started');
+async function toggleExercise(){
+  if(state.ex.running){ stopExercise(); renderExercise(); return; }
+  const x=state.ex;
+  const motionOk=await requestMotionPermission();
+  if(!motionOk) toast('Motion permission not granted');
+  x.running=true; x.lastPos=null;
+  x.timer=setInterval(()=>{ x.secs++; const e=$('#extime'); if(e) e.textContent=fmtDur(x.secs); },1000);
+  if(motionOk){
+    x.stopSteps=createStepDetector(()=>{ x.steps++; const e=$('#exsteps'); if(e) e.textContent=x.steps; }).stop;
+  }
+  if(navigator.geolocation){
+    x.watchId=navigator.geolocation.watchPosition(p=>{
+      const {latitude:lat, longitude:lon, speed}=p.coords;
+      if(x.lastPos){ const d=haversine(x.lastPos.lat,x.lastPos.lon,lat,lon); if(d<200) x.dist+=d; }
+      x.lastPos={lat,lon};
+      if(typeof speed==='number' && speed>=0) x.speed=speed;
+      const de=$('#exdist'), se=$('#exspeed');
+      if(de) de.textContent=(x.dist/1000).toFixed(3)+' km';
+      if(se) se.textContent=(x.speed*3.6).toFixed(1)+' km/h';
+    }, ()=>{}, {enableHighAccuracy:true, maximumAge:1000, timeout:15000});
+  }
+  renderExercise();
 }
+function stopExercise(){
+  const x=state.ex; x.running=false;
+  if(x.timer){ clearInterval(x.timer); x.timer=null; }
+  if(x.stopSteps){ x.stopSteps(); x.stopSteps=null; }
+  if(x.watchId!=null){ try{ navigator.geolocation.clearWatch(x.watchId); }catch(e){} x.watchId=null; }
+  x.speed=0;
+}
+function resetExercise(){ stopExercise(); Object.assign(state.ex,{secs:0,steps:0,dist:0,lastPos:null,speed:0}); renderExercise(); }
+
+/* ================= WORKOUT (real timer + steps chart) ================= */
 function renderWorkout(){
   const w=state.workout;
-  const max=Math.max(...w.bars);
-  const labels=['3pm','3pm','4pm','5pm','6pm','7pm','7pm'];
-  wrap('Workout', '<div class="bars">'+w.bars.map((b,i)=>'<div class="barcol"><div class="barfill" style="height:'+(b/max*82)+'%"></div><div class="lb">'+labels[i]+'</div></div>').join('')+'</div>'+
-    '<div class="center"><div class="name" id="worksecs">'+fmtDur(w.secs)+'</div><div class="sub">'+(w.running?'Workout in progress':'Ready to work out')+'</div></div>'+
-    '<button class="done" onclick="toggleWorkout()">'+(w.running?'Stop workout':'Start workout')+'</button>');
+  const buckets=w.buckets.slice(-7);
+  const max=Math.max(1,...buckets);
+  const bars = buckets.length? buckets.map((b,i)=>{
+    const dt=new Date(b.t);
+    const lb=dt.getHours()+':'+String(dt.getMinutes()).padStart(2,'0');
+    return '<div class="barcol"><div class="barfill" style="height:'+Math.max(4,(b.n/max*82))+'%"></div><div class="lb">'+lb+'</div></div>';
+  }).join('') : '';
+  wrap('Workout',
+    (bars? '<div class="bars">'+bars+'</div>' : '<div class="empty">No workout data yet.<br>Start a workout to record real steps from your motion sensor.</div>')+
+    '<div class="center"><div class="name" id="worksecs" style="font-size:30px;margin-top:10px;font-variant-numeric:tabular-nums">'+fmtDur(w.secs)+'</div>'+
+    '<div class="sub" id="worksteps">'+w.steps+' steps'+(w.running?' · recording live':'')+'</div></div>'+
+    '<button class="done" onclick="toggleWorkout()">'+(w.running?'Stop workout':'Start workout')+'</button>'+
+    (w.buckets.length?'<button class="done gray" onclick="clearWorkout()">Clear data</button>':'')+
+    '<div class="note">Steps come from your device\'s real accelerometer; the chart shows real steps per 10-second interval.</div>');
 }
-function toggleWorkout(){
+async function toggleWorkout(){
   const w=state.workout;
-  if(w.running){ w.running=false; if(w.timer){clearInterval(w.timer); w.timer=null;} }
-  else{
-    w.running=true;
-    w.timer=setInterval(()=>{ w.secs++; w.bars=[...w.bars.slice(1), 30+Math.round(Math.random()*70)]; const e=$('#worksecs'); if(e) e.textContent=fmtDur(w.secs); },1000);
+  if(w.running){ stopWorkout(); renderWorkout(); return; }
+  const motionOk=await requestMotionPermission();
+  if(!motionOk) toast('Motion permission not granted');
+  w.running=true; w.curSteps=0;
+  w.timer=setInterval(()=>{ w.secs++; const e=$('#worksecs'); if(e) e.textContent=fmtDur(w.secs); },1000);
+  w.bucketTimer=setInterval(()=>{
+    w.buckets.push({t:Date.now(), n:w.curSteps}); w.curSteps=0;
+    if(state.view==='workout') renderWorkout();
+  },10000);
+  if(motionOk){
+    w.stopSteps=createStepDetector(()=>{
+      w.steps++; w.curSteps++;
+      const e=$('#worksteps'); if(e) e.textContent=w.steps+' steps · recording live';
+    }).stop;
   }
   renderWorkout();
 }
+function stopWorkout(){
+  const w=state.workout; w.running=false;
+  if(w.timer){ clearInterval(w.timer); w.timer=null; }
+  if(w.bucketTimer){ clearInterval(w.bucketTimer); w.bucketTimer=null; }
+  if(w.stopSteps){ w.stopSteps(); w.stopSteps=null; }
+}
+function clearWorkout(){ stopWorkout(); Object.assign(state.workout,{secs:0,steps:0,buckets:[],curSteps:0}); renderWorkout(); }
 
-/* ---------- Heart Rate ---------- */
+/* ================= HEART RATE (real Web Bluetooth only) ================= */
 function renderHeart(){
   const h=state.hr;
-  if(h.samples.length===0) h.samples=Array.from({length:40},(_,i)=>70+Math.round(Math.sin(i/3)*8+Math.random()*4));
   const pts=h.samples.map((v,i)=>[i*4, 110-(v-50)*1.1]);
   const line=pts.map((p,i)=>(i?'L':'M')+p[0]+' '+p[1]).join(' ');
-  const area=line+' L160 120 L0 120 Z';
-  wrap('Heart Rate', '<svg class="hr-graph" viewBox="0 0 160 120" preserveAspectRatio="none"><path class="area" d="'+area+'"/><path class="line" id="hrline" d="'+line+'"/></svg>'+
-    '<div class="center"><div class="heart">❤</div><div class="bpm">'+h.bpm+'<small>BPM</small></div>'+
-    '<div class="note" id="hrnote">'+(h.source||'Demo sensor · connect a Bluetooth heart-rate strap for real readings')+'</div>'+
-    '<div class="actions"><button class="circle blue" title="Connect BLE HR" onclick="connectHR()">'+ICONS.mic+'</button><button class="circle gray" title="Toggle sensor" onclick="toggleHR()">'+(h.timer?'⏸':'▶')+'</button></div>'+
+  const area=pts.length? line+' L160 120 L0 120 Z' : '';
+  wrap('Heart Rate',
+    (h.samples.length? '<svg class="hr-graph" viewBox="0 0 160 120" preserveAspectRatio="none"><path class="area" d="'+area+'"/><path class="line" id="hrline" d="'+line+'"/></svg>' : '')+
+    '<div class="center"><div class="heart">❤</div>'+
+    (h.connected? '<div class="bpm" id="hrbpm">'+(h.bpm==null?'--':h.bpm)+'<small>BPM</small></div>' : '<div class="name" style="margin-top:8px">No sensor connected</div>')+
+    '<div class="sub" id="hrnote">'+(h.connected? ('Live Bluetooth: '+esc(h.name||'HR sensor')) : 'Pair a real Bluetooth heart-rate strap to see live BPM.')+'</div>'+
+    '<div class="actions">'+
+      (h.connected? '<button class="circle red" title="Disconnect" onclick="disconnectHR()">✕</button>' : '<button class="circle blue" title="Pair heart-rate sensor" onclick="connectHR()">'+ICONS.mic+'</button>')+
+    '</div>'+
+    '<div class="note">'+(navigator.bluetooth? 'Uses Web Bluetooth heart_rate service (Chrome/Edge over HTTPS).':'Web Bluetooth is not supported in this browser.')+'</div>'+
     '</div>');
-  if(!h.timer) toggleHR(true);
 }
 function drawHeart(){
   const h=state.hr; const el=$('#hrline'); if(!el) return;
@@ -459,19 +611,7 @@ function drawHeart(){
   const line=pts.map((p,i)=>(i?'L':'M')+p[0]+' '+p[1]).join(' ');
   el.setAttribute('d',line);
   const area=el.parentNode.querySelector('.area'); if(area) area.setAttribute('d',line+' L160 120 L0 120 Z');
-  const bpm=document.querySelector('.bpm'); if(bpm) bpm.innerHTML=h.bpm+'<small>BPM</small>';
-}
-function toggleHR(silent){
-  const h=state.hr;
-  if(h.timer){ clearInterval(h.timer); h.timer=null; if(!silent) renderHeart(); }
-  else{
-    h.timer=setInterval(()=>{
-      h.bpm=Math.max(55,Math.min(120,h.bpm+Math.round((Math.random()-0.5)*4)));
-      h.samples.push(h.bpm); if(h.samples.length>40) h.samples.shift();
-      drawHeart();
-    },900);
-    if(!silent) renderHeart();
-  }
+  const bpm=$('#hrbpm'); if(bpm) bpm.innerHTML=h.bpm+'<small>BPM</small>';
 }
 async function connectHR(){
   if(!navigator.bluetooth){ toast('Web Bluetooth not supported here'); return; }
@@ -480,19 +620,26 @@ async function connectHR(){
     const server=await device.gatt.connect();
     const svc=await server.getPrimaryService('heart_rate');
     const ch=await svc.getCharacteristic('heart_rate_measurement');
-    state.hr.source='Live Bluetooth: '+(device.name||'HR sensor');
+    state.hr.device=device; state.hr.name=device.name||'HR sensor'; state.hr.connected=true; state.hr.samples=[]; state.hr.bpm=null;
+    device.addEventListener('gattserverdisconnected',()=>{ state.hr.connected=false; state.hr.bpm=null; if(state.view==='heart') renderHeart(); });
     await ch.startNotifications();
     ch.addEventListener('characteristicvaluechanged',(e)=>{
       const v=e.target.value; const flags=v.getUint8(0);
       const bpm=(flags&1)?v.getUint16(1,true):v.getUint8(1);
-      state.hr.bpm=bpm; state.hr.samples.push(bpm); if(state.hr.samples.length>40) state.hr.samples.shift(); drawHeart();
-      const n=$('#hrnote'); if(n) n.textContent=state.hr.source;
+      state.hr.bpm=bpm; state.hr.samples.push(bpm); if(state.hr.samples.length>40) state.hr.samples.shift();
+      drawHeart();
+      const b=$('#hrbpm'); if(b) b.innerHTML=bpm+'<small>BPM</small>';
+      if(!$('#hrline')) renderHeart();
     });
-    renderHeart();
-  }catch(e){ toast('Heart-rate connect failed'); }
+    if(state.view==='heart') renderHeart();
+  }catch(e){ toast('Heart-rate pairing canceled/failed'); }
+}
+function disconnectHR(){
+  try{ if(state.hr.device && state.hr.device.gatt && state.hr.device.gatt.connected) state.hr.device.gatt.disconnect(); }catch(e){}
+  state.hr.connected=false; state.hr.bpm=null; if(state.view==='heart') renderHeart();
 }
 
-/* ---------- Hello (voice) ---------- */
+/* ================= HELLO (real speech recognition) ================= */
 function renderHello(){
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   wrap('Hello', '<div class="center"><button class="big-mic" onclick="toggleListen()" aria-label="Listen">'+ICONS.mic+'</button>'+
@@ -502,7 +649,7 @@ function renderHello(){
 function toggleListen(){
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if(!SR){ toast('Speech recognition not supported'); return; }
-  if(state.listening && state.recognition){ try{state.recognition.stop();}catch(e){} return; }
+  if(state.listening && state.recognition){ try{ state.recognition.stop(); }catch(e){} return; }
   const rec=new SR(); rec.lang='en-US'; rec.interimResults=true; rec.continuous=false;
   state.recognition=rec; state.listening=true; state.transcript='';
   renderHello();
@@ -515,44 +662,55 @@ function toggleListen(){
   try{ rec.start(); }catch(e){ state.listening=false; renderHello(); }
 }
 
-/* ---------- Battery ---------- */
+/* ================= BATTERY (real Battery Status API) ================= */
 async function refreshBattery(){
   try{
-    if(!navigator.getBattery){ state.battery={level:null,charging:false}; return; }
+    if(!navigator.getBattery){ state.batterySupported=false; return; }
     const b=await navigator.getBattery();
-    state.battery={level:b.level, charging:b.charging};
-    const upd=()=>{ state.battery={level:b.level, charging:b.charging}; if(state.view==='battery') renderBattery(); refreshHomeStatus(); };
+    state.batterySupported=true;
+    const upd=()=>{ state.battery={level:b.level, charging:b.charging, discharging:b.dischargingTime, chargingTime:b.chargingTime}; if(state.view==='battery') renderBattery(); refreshHomeStatus(); };
     b.addEventListener('levelchange',upd); b.addEventListener('chargingchange',upd);
-  }catch(e){ state.battery={level:null,charging:false}; }
+    upd();
+  }catch(e){ state.batterySupported=false; }
 }
 function renderBattery(){
   const b=state.battery;
+  if(!state.batterySupported){ wrap('Battery','<div class="empty">Battery Status API is not available in this browser.<br>Open in Chrome/Edge on a supported device to read real battery level.</div>'); return; }
   if(!b){ wrap('Battery','<div class="note">Reading battery…</div>'); refreshBattery().then(()=>{ if(state.view==='battery') renderBattery(); }); return; }
-  const pct = b.level==null ? null : Math.round(b.level*100);
-  const r=62, c=2*Math.PI*r, off = pct==null?c:c-(pct/100)*c;
-  const remain = pct==null?'N/A':Math.round(pct*0.9)+' hr '+String(Math.round((pct*0.9%1)*60)).padStart(2,'0')+' min';
-  wrap('Battery', '<div class="ring-wrap"><svg width="150" height="150" viewBox="0 0 150 150"><circle class="ring-bg" cx="75" cy="75" r="'+r+'"/><circle class="ring-fg" cx="75" cy="75" r="'+r+'" stroke-dasharray="'+c+'" stroke-dashoffset="'+off+'"/></svg><div class="ring-val"><span>'+(pct==null?'N/A':pct+'%')+'</span></div></div>'+
-    '<div class="center" style="margin-top:18px"><div class="name" style="color:#22c55e">'+(b.charging?'Charging ⚡':'On battery')+'</div><div class="sub">'+remain+' remaining (estimate)</div>'+
-    '<div class="note">'+(pct==null?'Battery Status API is not available in this browser.':'Live battery level from this device (Battery Status API).')+'</div></div>');
+  const pct = Math.round(b.level*100);
+  const r=62, c=2*Math.PI*r, off=c-(pct/100)*c;
+  let remain='Calculating…';
+  if(b.charging && isFinite(b.chargingTime) && b.chargingTime>0) remain=fmtDur(b.chargingTime)+' until full';
+  else if(!b.charging && isFinite(b.dischargingTime) && b.dischargingTime>0) remain=fmtDur(b.dischargingTime)+' remaining';
+  else remain = b.charging?'Charging':'Remaining time not reported by device';
+  wrap('Battery', '<div class="ring-wrap"><svg width="150" height="150" viewBox="0 0 150 150"><circle class="ring-bg" cx="75" cy="75" r="'+r+'"/><circle class="ring-fg" cx="75" cy="75" r="'+r+'" stroke-dasharray="'+c+'" stroke-dashoffset="'+off+'"/></svg><div class="ring-val"><span>'+pct+'%</span></div></div>'+
+    '<div class="center" style="margin-top:18px"><div class="name" style="color:#22c55e">'+(b.charging?'Charging ⚡':'On battery')+'</div><div class="sub">'+remain+'</div>'+
+    '<div class="note">Live battery level from this device (Battery Status API).</div></div>');
 }
 
-/* ---------- Water ---------- */
+/* ================= WATER (real user-logged, persisted) ================= */
+function todayKey(){ const d=new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); }
+function syncWaterDay(){ const k=todayKey(); if(state.waterDay!==k){ state.waterDay=k; state.water=0; LS.set('gmw_water',0); LS.set('gmw_water_day',k); } }
 function renderWater(){
-  wrap('', '<div class="center" style="padding-top:16px"><div class="drop"></div>'+
+  syncWaterDay();
+  wrap('Water','<div class="center" style="padding-top:16px"><div class="drop"></div>'+
     '<div class="name" style="margin-top:16px">It\'s time to drink some water</div>'+
-    '<div class="sub" id="watercount">'+state.water+' glass'+(state.water===1?'':'es')+' today</div>'+
-    '<button class="done" onclick="state.water++;renderWater();toast(\'Hydration logged\')">Done</button></div>', true);
+    '<div class="sub" id="watercount">'+state.water+' glass'+(state.water===1?'':'es')+' logged today</div>'+
+    '<button class="done" onclick="logWater()">Done — I drank a glass</button>'+
+    '<button class="done gray" onclick="state.water=0;LS.set(\'gmw_water\',0);renderWater()">Reset today</button>'+
+    '<div class="note">Your logged glasses are saved on this device for today.</div></div>');
 }
+function logWater(){ state.water++; LS.set('gmw_water',state.water); renderWater(); toast('Hydration logged'); }
 
-/* ---------- Wi-Fi / Bluetooth (real) ---------- */
+/* ================= WI-FI / BLUETOOTH (real) ================= */
 function netInfo(){
   const c=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
   return {online:navigator.onLine, type:c?(c.effectiveType||c.type||'network'):'unknown', down:c&&c.downlink, rtt:c&&c.rtt};
 }
 function renderWifi(){
   const n=netInfo();
-  wrap('Wi‑Fi / Network', '<div class="center"><div style="font-size:46px">'+(n.online?'📶':'📵')+'</div><div class="name">'+(n.online?'Online':'Offline')+'</div><div class="sub">'+esc(n.type)+(n.down?' • '+n.down+' Mbps':'')+'</div></div>'+
-    '<div class="note">Connection type: '+esc(n.type)+'<br>Downlink: '+(n.down??'?')+' Mbps<br>RTT: '+(n.rtt??'?')+' ms<br><br>Uses real browser network APIs. The browser does not expose Wi‑Fi SSID/passwords to web apps.</div>'+
+  wrap('Wi‑Fi / Network', '<div class="center"><div style="font-size:46px">'+(n.online?'📶':'📵')+'</div><div class="name">'+(n.online?'Online':'Offline')+'</div><div class="sub">'+esc(n.type)+(n.down!=null?' • '+n.down+' Mbps':'')+'</div></div>'+
+    '<div class="note">Connection type: '+esc(n.type)+'<br>Downlink: '+(n.down!=null?n.down+' Mbps':'not reported')+'<br>RTT: '+(n.rtt!=null?n.rtt+' ms':'not reported')+'<br><br>Live values from the browser\'s Network Information API. Browsers do not expose Wi‑Fi SSID/passwords to web apps.</div>'+
     '<button class="done" onclick="renderWifi()">Refresh network</button>');
 }
 function renderBluetooth(){
@@ -575,21 +733,20 @@ async function pairBluetooth(){
   }catch(e){ if(n) n.textContent='Pairing canceled or failed: '+(e.message||e); }
 }
 
+/* ================= STATUS / RENDER ================= */
 function refreshHomeStatus(){
-  const b=$('#hbat'), n=$('#hnet');
-  if(b){ b.textContent = state.battery && state.battery.level!=null ? ('Battery: '+Math.round(state.battery.level*100)+'%'+(state.battery.charging?' ⚡':'')) : 'Battery: --'; }
+  const b=$('#hbat'), n=$('#hnet'), wx=$('#hwx');
+  if(b) b.textContent = (state.battery && state.battery.level!=null) ? ('Battery: '+Math.round(state.battery.level*100)+'%'+(state.battery.charging?' ⚡':'')) : 'Battery: N/A';
   if(n){ const ni=netInfo(); n.textContent=(ni.online?'Online':'Offline')+' • '+ni.type; }
+  if(wx) wx.textContent = state.weather ? (state.weather.temp+'° '+state.weather.desc) : '';
 }
-
 function render(){
   const v=state.view;
   if(v==='home') return renderHome();
   if(v==='contacts') return renderContacts();
   if(v==='contact') return renderContact();
-  if(v==='call') return renderCall();
-  if(v==='calldur') return renderCallDur();
+  if(v==='dialer') return renderDialer();
   if(v==='messages') return renderMessages();
-  if(v==='chat') return renderChat();
   if(v==='calc') return renderCalc();
   if(v==='weather') return renderWeather();
   if(v==='map') return renderMap();
@@ -604,7 +761,6 @@ function render(){
   if(v==='bluetooth') return renderBluetooth();
   return renderHome();
 }
-
 function tick(){
   document.querySelectorAll('[data-clock]').forEach(el=>el.textContent=nowTime());
   const hm=$('#hhm'); if(hm) hm.textContent=nowTime();
@@ -614,6 +770,14 @@ refreshBattery();
 if(navigator.connection){ try{ navigator.connection.addEventListener('change', refreshHomeStatus); }catch(e){} }
 window.addEventListener('online', refreshHomeStatus);
 window.addEventListener('offline', refreshHomeStatus);
+// preload real weather silently for home status
+if(navigator.geolocation){
+  navigator.geolocation.getCurrentPosition(
+    p=>loadWeatherFor(p.coords.latitude,p.coords.longitude,'Your location'),
+    ()=>{},
+    {timeout:8000, maximumAge:300000}
+  );
+}
 render();
 </script>
 </body></html>
