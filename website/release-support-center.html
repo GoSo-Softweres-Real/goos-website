@@ -48,12 +48,12 @@ small{color:var(--muted)}
       <img src="goos-1-trademark-logo.png" alt="GoOS 1 Trademark logo" style="width:68px;height:68px;border-radius:16px;box-shadow:0 8px 24px #0005;object-fit:cover">
       <div><div class="muted" style="font-size:14px">GoSo Softwere's Inc. · Project Go1</div><h1>🚀 GoOS Release &amp; Support Center</h1></div>
     </div>
-    <p class="muted" style="margin:0 0 10px">Downloads, releases, support status and owner controls for GoOS 1™ Laptop OS and all GoOS OS editions — latest supported build <strong>26G02</strong>.</p>
+    <p class="muted" style="margin:0 0 10px">Downloads, releases, support status and owner controls for GoOS 1™ Laptop OS and all GoOS OS editions — latest supported build <strong>26G03</strong>.</p>
     <div>
-      <span class="tag">GoOS 1™ Laptop OS</span><span class="tag">26G02</span><span class="tag">GoWatchOS 1.0.0</span><span class="tag">GoOS Editions 1.0.0</span><span class="tag">A$5.60 AUD OS licenses via Stripe</span>
+      <span class="tag">GoOS 1™ Laptop OS</span><span class="tag">26G03</span><span class="tag">GoWatchOS 1.0.0</span><span class="tag">GoOS Editions 1.0.0</span><span class="tag">A$5.60 AUD OS licenses via Stripe</span>
     </div>
     <div style="margin-top:12px">
-      <a class="btn primary" href="https://github.com/GoSo-Softweres-Real/goos-website/releases/download/26G02/GoOS.exe">⬇ Download GoOS.exe (26G02)</a>
+      <a class="btn primary" href="https://github.com/GoSo-Softweres-Real/goos-website/releases/download/26G03/GoOS.exe">⬇ Download GoOS.exe (26G03)</a>
       <a class="btn" href="hub/"> GoOS Hub</a>
       <a class="btn" href="https://github.com/GoSo-Softweres-Real/goos-website/releases">📦 All Releases</a>
       <a class="btn" href="index.html">🌐 Main Website</a>
@@ -64,11 +64,11 @@ small{color:var(--muted)}
   <div class="grid" id="downloads">
     <div class="card">
       <h2>📦 Current Release</h2>
-      <p><span class="tag">Stable</span><span class="tag">26G02</span><span class="tag">Project Go1</span></p>
-      <p><strong>GoOS 1™ Laptop OS 26G02</strong></p>
+      <p><span class="tag">Stable</span><span class="tag">26G03</span><span class="tag">Project Go1</span></p>
+      <p><strong>GoOS 1™ Laptop OS 26G03</strong></p>
       <p class="muted">Portable Windows laptop OS — dashboard, iframe app frames, PlayForge preinstalled, GoSo Store, GoSo Pay, GoSo Rewards, Link To GoOS and space themes.</p>
-      <a class="btn primary" href="https://github.com/GoSo-Softweres-Real/goos-website/releases/download/26G02/GoOS.exe">⬇ GoOS.exe</a>
-      <a class="btn" href="https://github.com/GoSo-Softweres-Real/goos-website/releases/download/26G02/GoOS-PhoneLink.apk">⬇ PhoneLink APK</a>
+      <a class="btn primary" href="https://github.com/GoSo-Softweres-Real/goos-website/releases/download/26G03/GoOS.exe">⬇ GoOS.exe</a>
+      <a class="btn" href="https://github.com/GoSo-Softweres-Real/goos-website/releases/download/26G03/GoOS-PhoneLink.apk">⬇ PhoneLink APK</a>
       <a class="btn" href="https://github.com/GoSo-Softweres-Real/goos-website/releases/download/26G01/GoOS-26G01.iso">💿 ISO 26G01</a>
     </div>
     <div class="card">
@@ -109,7 +109,7 @@ small{color:var(--muted)}
     <div class="card" id="releases">
       <h2>📋 Release Notes</h2>
       <ul style="line-height:1.8;padding-left:18px;margin:0" class="muted">
-        <li><strong>26G02 (Project Go1)</strong> — Latest. GoOS 1™ Laptop OS branding, PlayForge preinstalled first game, iframe app frames, space themes, GoOS Hub.</li>
+        <li><strong>26G03 (Project Go1)</strong> — Latest. GoOS 1™ Laptop OS branding, PlayForge preinstalled first game, iframe app frames, space themes, GoOS Hub.</li>
         <li><strong>GoOS Editions 1.0.0</strong> — Smart Clock, TV, Phone, PC, Console and Tablet OS exes with iframe frames.</li>
         <li><strong>GoWatchOS 1.0.0</strong> — Screen-only smartwatch OS with real APIs.</li>
         <li><strong>26G01</strong> — ISO, Link To GoOS APK and previous GoOS.exe.</li>
@@ -137,8 +137,8 @@ small{color:var(--muted)}
   async function load(){
     try{ var r=await fetch('support-status.json?ts='+Date.now(), {cache:'no-store'}); if(!r.ok) throw new Error(r.status); var s=await r.json();
       var ended=(s.endedVersions||[]).length?s.endedVersions.join(', '):'none';
-      statusEl.textContent=(s.message||'')+' | Latest supported: '+(s.latestSupported||'26G02')+' | Ended: '+ended;
-    }catch(e){ statusEl.textContent='Latest supported: 26G02 | Ended: none'; }
+      statusEl.textContent=(s.message||'')+' | Latest supported: '+(s.latestSupported||'26G03')+' | Ended: '+ended;
+    }catch(e){ statusEl.textContent='Latest supported: 26G03 | Ended: none'; }
   }
   load();
   var endBtn=document.getElementById('endBtn');
@@ -155,7 +155,7 @@ small{color:var(--muted)}
       if(!get.ok) throw new Error('Read failed '+get.status);
       var file=await get.json(); var current=JSON.parse(decodeURIComponent(escape(atob((file.content||'').replace(/\n/g,'')))));
       var ended=new Set(current.endedVersions||[]); ended.add(version);
-      current.endedVersions=Array.from(ended); current.latestSupported=current.latestSupported||'26G02';
+      current.endedVersions=Array.from(ended); current.latestSupported=current.latestSupported||'26G03';
       current.message='Support ended for '+version+'. Please update to '+current.latestSupported+'.'; current.updatedAt=new Date().toISOString();
       var put=await fetch(api,{method:'PUT',headers:{'Authorization':'Bearer '+token,'Accept':'application/vnd.github+json','Content-Type':'application/json'},body:JSON.stringify({message:'End support for '+version,content:btoa(unescape(encodeURIComponent(JSON.stringify(current,null,2)))),sha:file.sha,branch:'main'})});
       if(!put.ok) throw new Error('Update failed '+put.status);

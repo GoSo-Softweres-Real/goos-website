@@ -1,0 +1,96 @@
+{
+  "schema": "goso.goos.feature-manifest.v1",
+  "build": "26G03",
+  "version": "1.0.0",
+  "brand": {
+    "name": "GoOS 1™ Trademark",
+    "owner": "GoSo Softwere's Inc.",
+    "project": "Project Go1"
+  },
+  "appliesTo": [
+    "exe",
+    "iso",
+    "apk"
+  ],
+  "required": {
+    "branding": [
+      "GoOS 1™ Trademark",
+      "GoSo Softwere's Inc.",
+      "Project Go1",
+      "build 26G03",
+      "About screen",
+      "splash/logo"
+    ],
+    "themes": [
+      "Light Blue",
+      "Dark Blue",
+      "Light Purple",
+      "Dark Purple",
+      "Mixed space starfield default",
+      "saved per device"
+    ],
+    "deviceInfo": [
+      "real device/model/OS info only",
+      "CPU/RAM/storage/battery/network/display/uptime where available",
+      "no hardcoded fake values"
+    ],
+    "storePay": [
+      "GoOS Hub link",
+      "real GoSo Pay via Stripe worker",
+      "A$5.60 AUD OS license",
+      "3000 apps + 3000 games catalog",
+      "no demo wallet wording"
+    ],
+    "playforge": [
+      "PlayForge preinstalled/first game",
+      "auto-download on first run where possible",
+      "launcher entry"
+    ],
+    "support": [
+      "Release & Support Center link",
+      "diagnostics export",
+      "log viewer",
+      "reset-to-defaults",
+      "self-update check",
+      "support-status.json check"
+    ],
+    "security": [
+      "no embedded secrets",
+      "no plaintext keys",
+      "local-only storage + clear data",
+      "signed builds",
+      "crash/error boundary"
+    ]
+  },
+  "apk": {
+    "packageGoOS": "com.goso.goos1",
+    "packageGoTvOS": "com.goso.gotvos",
+    "minSdk": 24,
+    "targetSdk": 34,
+    "offlineBundledUI": true,
+    "adaptiveIcon": true,
+    "realDeviceBridge": true
+  },
+  "iso": {
+    "baseline": "26G03",
+    "boot": [
+      "UEFI",
+      "Legacy BIOS"
+    ],
+    "modes": [
+      "Install",
+      "Try live",
+      "Repair",
+      "Rescue"
+    ],
+    "firstBootSetup": true,
+    "persistenceOption": true
+  },
+  "exe": {
+    "portableData": true,
+    "webView2Check": true,
+    "singleInstance": true,
+    "autoWatch": true,
+    "codeSigned": true
+  }
+}

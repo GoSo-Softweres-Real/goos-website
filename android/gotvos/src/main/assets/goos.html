@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>GoTvOS 1 Trademark</title>
+<style>
+:root{--bg1:#050b1c;--bg2:#2e1065;--panel:#0f1d3dcc;--panel2:#162656;--line:#3b82f655;--text:#eef2ff;--muted:#b7c7eb;--accent:#38bdf8;--accent2:#a855f7;--ok:#22c55e;--warn:#f59e0b;--bad:#ef4444}
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;font-family:Segoe UI,system-ui,Arial,sans-serif;color:var(--text);background:radial-gradient(1.4px 1.4px at 22px 34px,#fff 99%,transparent 100%),radial-gradient(1px 1px at 96px 118px,#bfe3ff 99%,transparent 100%),radial-gradient(900px 540px at 10% 4%,rgba(56,189,248,.40),transparent 62%),radial-gradient(820px 520px at 88% 2%,rgba(124,58,237,.44),transparent 60%),radial-gradient(780px 600px at 4% 88%,rgba(29,78,216,.46),transparent 62%),linear-gradient(160deg,#050b1c,#0b1e4d 38%,#2e1065 70%,#14062b);background-size:260px 260px,310px 310px,auto,auto,auto,auto;overflow:hidden}
+.app{display:flex;height:100%}
+.sidebar{width:250px;background:rgba(6,10,28,.72);border-right:1px solid var(--line);backdrop-filter:blur(12px);padding:18px 14px;display:flex;flex-direction:column;gap:8px}
+.brand{display:flex;align-items:center;gap:10px;padding:8px 8px 14px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#38bdf8,#2563eb 45%,#7c3aed);display:flex;align-items:center;justify-content:center;font-weight:900;box-shadow:0 10px 24px #0005}
+.brand h1{font-size:18px;margin:0;line-height:1.1}.brand small{display:block;color:var(--muted);font-size:11px;font-weight:600}
+.nav{display:flex;flex-direction:column;gap:6px}
+.nav button{all:unset;cursor:pointer;padding:12px 12px;border-radius:12px;color:var(--text);font-weight:700;display:flex;gap:10px;align-items:center;border:1px solid transparent}
+.nav button:hover,.nav button.active,.nav button:focus{background:rgba(255,255,255,.12);border-color:#38bdf8;outline:none}
+button:focus,.btn:focus,.app-tile:focus,select:focus,input:focus,textarea:focus{outline:3px solid #38bdf8;outline-offset:2px}
+.app-tile{cursor:pointer;transition:transform .12s}.app-tile:hover,.app-tile:focus{transform:translateY(-2px)}
+.nav .ic{width:22px;text-align:center}
+.spacer{flex:1}
+.sidefoot{font-size:11px;color:var(--muted);line-height:1.6;padding:10px 8px;border-top:1px solid var(--line)}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;border-bottom:1px solid var(--line);background:rgba(6,10,28,.45);backdrop-filter:blur(10px)}
+.title{font-size:22px;font-weight:800}.subtitle{font-size:12px;color:var(--muted)}
+.pills{display:flex;gap:8px;flex-wrap:wrap}
+.pill{padding:7px 10px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid var(--line);font-size:12px;color:var(--muted)}
+.content{flex:1;overflow:auto;padding:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;backdrop-filter:blur(10px);box-shadow:0 10px 30px #0003}
+.card h3{margin:0 0 8px;font-size:18px}.card p{margin:0 0 10px;color:var(--muted);line-height:1.6;font-size:14px}
+.big{font-size:34px;font-weight:900;margin:6px 0}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:11px;border:1px solid var(--line);background:rgba(255,255,255,.08);color:var(--text);font-weight:700;cursor:pointer;text-decoration:none}
+.btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));border-color:transparent}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.list{display:flex;flex-direction:column;gap:10px}
+.row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.08);font-size:14px}
+.row:last-child{border-bottom:none}.k{color:var(--muted)}.v{font-weight:700;text-align:right;word-break:break-word}
+input,textarea,select{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--text);font:inherit}
+textarea{min-height:180px;resize:vertical}
+label{display:block;font-size:12px;color:var(--muted);margin:0 0 6px;font-weight:700}
+.field{margin-bottom:12px}
+.page{display:none}.page.active{display:block}
+.app-tile{cursor:pointer;transition:transform .12s}.app-tile:hover{transform:translateY(-2px)}
+.wall{height:140px;border-radius:16px;border:1px solid var(--line);margin-bottom:16px;background:linear-gradient(135deg,rgba(56,189,248,.45),rgba(124,58,237,.35)),radial-gradient(circle at 20% 30%,#fff8 0 2px,transparent 3px),radial-gradient(circle at 70% 20%,#fff8 0 1.5px,transparent 2.5px),radial-gradient(circle at 80% 70%,#fff8 0 2px,transparent 3px),linear-gradient(160deg,#08153a,#2e1065);position:relative;overflow:hidden}
+.wall .txt{position:absolute;left:20px;bottom:18px}
+.wall .txt h2{margin:0;font-size:28px}.wall .txt p{margin:4px 0 0;color:#dbe8ff}
+.note-item{padding:12px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid var(--line);margin-bottom:10px}
+.note-item .meta{font-size:11px;color:var(--muted);margin-bottom:4px}
+@media (max-width:800px){.app{flex-direction:column}.sidebar{width:100%;height:auto;border-right:none;border-bottom:1px solid var(--line)}.nav{flex-direction:row;flex-wrap:wrap}.nav button{padding:10px 12px}.content{padding:14px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><div class="logo">GO</div><div><h1>GoOS 1™</h1><small>Trademark • GoSo Softwere's Inc.</small></div></div>
+    <nav class="nav">
+      <button class="active" data-page="home"><span class="ic">🏠</span>Home</button>
+      <button data-page="apps"><span class="ic">▦</span>Apps</button>
+      <button data-page="files"><span class="ic">📄</span>Files / Notes</button>
+      <button data-page="store"><span class="ic">🛍</span>GoSo Store</button>
+      <button data-page="settings"><span class="ic">⚙</span>Settings</button>
+      <button data-page="about"><span class="ic">ℹ</span>Device & About</button>
+    </nav>
+    <div class="spacer"></div>
+    <div class="sidefoot">GoTvOS 1™ Android TV<br>Real device info • Local storage<br>© 2026 GoSo Softwere's Inc.</div>
+  </aside>
+  <main class="main">
+    <div class="topbar">
+      <div><div class="title" id="pageTitle">Home</div><div class="subtitle" id="clock">GoOS 1 Trademark</div></div>
+      <div class="pills">
+        <div class="pill" id="pillBattery">Battery: --</div>
+        <div class="pill" id="pillNet">Network: --</div>
+        <div class="pill" id="pillVer">v26G03</div>
+      </div>
+    </div>
+    <div class="content">
+      <section class="page active" id="home">
+        <div class="wall"><div class="txt"><h2>GoTvOS 1™</h2><p>GoOS on your TV. Real. Play anywhere.</p></div></div>
+        <div class="grid">
+          <div class="card"><h3>Welcome to GoTvOS 1™</h3><p>GoTvOS Android TV app with native shell, bundled offline UI, local storage, real device info, and D-pad friendly controls.</p><div class="btnrow"><button class="btn primary" onclick="showPage('apps')">Open Apps</button><button class="btn" onclick="showPage('about')">Device Info</button></div></div>
+          <div class="card"><h3>GoSo Pay / Store</h3><p>Real GoSo Pay checkout and GoSo Store (3000 apps + 3000 games) via GoOS Hub.</p><div class="btnrow"><button class="btn primary" onclick="openExternal('https://goso-softweres-real.github.io/goos-website/hub/')">Open GoOS Hub</button></div></div>
+          <div class="card"><h3>PlayForge</h3><p>First game preinstalled in the GoOS ecosystem.</p><div class="btnrow"><button class="btn" onclick="openExternal('https://goso-softweres-real.github.io/PlayForge/')">Play PlayForge</button></div></div>
+          <div class="card"><h3>Quick stats</h3><div class="list"><div class="row"><span class="k">OS</span><span class="v" id="qOs">--</span></div><div class="row"><span class="k">Device</span><span class="v" id="qDevice">--</span></div><div class="row"><span class="k">Storage free</span><span class="v" id="qStorage">--</span></div></div></div>
+        </div>
+      </section>
+
+      <section class="page" id="apps">
+        <div class="grid">
+          <div class="card app-tile" tabindex="0" onclick="openExternal('https://goso-softweres-real.github.io/goos-website/hub/')"><h3>🛍 GoOS Hub</h3><p>All OS editions, downloads, support, redeem/buy (A$5.60 AUD).</p></div>
+          <div class="card app-tile" tabindex="0" onclick="openExternal('https://goso-softweres-real.github.io/PlayForge/')" onkeydown="if(event.key==='Enter')this.click()"><h3>🎮 PlayForge</h3><p>Play the first GoOS game. Preinstalled first.</p></div>
+          <div class="card app-tile" tabindex="0" onclick="showPage('files')"><h3>📄 Notes</h3><p>Local notes saved on this device.</p></div>
+          <div class="card app-tile" tabindex="0" onclick="showPage('settings')"><h3>⚙ Settings</h3><p>Theme and GoOS app settings (saved locally).</p></div>
+          <div class="card app-tile" tabindex="0" onclick="openExternal('https://goso-softweres-real.github.io/goos-website/release-support-center.html')"><h3>🛟 Support</h3><p>Release & Support Center.</p></div>
+          <div class="card app-tile" tabindex="0" onclick="openExternal('https://github.com/GoSo-Softweres-Real/goos-website/releases')"><h3>📦 Releases</h3><p>GoOS releases on GitHub.</p></div>
+        </div>
+      </section>
+
+      <section class="page" id="files">
+        <div class="grid">
+          <div class="card"><h3>Local Notes</h3><p>Saved in local storage on this device.</p>
+            <div class="field"><label>New note</label><textarea id="noteText" placeholder="Write a note..."></textarea></div>
+            <div class="btnrow"><button class="btn primary" onclick="saveNote()">Save note</button><button class="btn" onclick="clearNotes()">Clear all</button></div>
+          </div>
+          <div class="card"><h3>Saved notes</h3><div id="notesList" class="list"></div></div>
+        </div>
+      </section>
+
+      <section class="page" id="store">
+        <div class="card">
+          <h3>GoSo Store / GoSo Pay</h3>
+          <p>Real GoSo Pay uses Stripe Checkout through the GoSo Pay worker. The GoOS Hub includes OS licenses (A$5.60 AUD) and store access.</p>
+          <div class="btnrow">
+            <button class="btn primary" onclick="openExternal('https://goso-softweres-real.github.io/goos-website/hub/')">Open GoOS Hub</button>
+            <button class="btn" onclick="openExternal('https://goso-softweres-real.github.io/goos-website/#submit')">Submit an app/game</button>
+          </div>
+          <p style="margin-top:14px">Catalog: <strong>3000 apps + 3000 games</strong> in GoOS ecosystem.</p>
+        </div>
+      </section>
+
+      <section class="page" id="settings">
+        <div class="grid">
+          <div class="card"><h3>Appearance</h3>
+            <div class="field"><label>Theme accent</label>
+              <select id="themeSel" onchange="applyTheme(this.value)">
+                <option value="mix">Mixed (Blue/Purple)</option>
+                <option value="blue">Dark Blue</option>
+                <option value="purple">Dark Purple</option>
+              </select>
+            </div>
+            <div class="field"><label>Device name (local)</label><input id="deviceName" placeholder="My GoOS device"></div>
+            <div class="btnrow"><button class="btn primary" onclick="saveSettings()">Save settings</button></div>
+            <div class="btnrow" style="margin-top:10px"><button class="btn" onclick="resetLocal()">Reset local data</button><button class="btn" onclick="openExternal('https://goso-softweres-real.github.io/goos-website/release-support-center.html')">Support Center</button></div>
+<p id="settingsMsg" style="color:var(--muted);font-size:12px"></p>
+          </div>
+          <div class="card"><h3>About this app</h3><p>GoOS 1™ Trademark Android app. Native shell + bundled offline UI + real device info bridge.</p><p><strong>Version:</strong> 26G03</p><p><strong>Owner:</strong> GoSo Softwere's Inc.</p></div>
+        </div>
+      </section>
+
+      <section class="page" id="about">
+        <div class="grid">
+          <div class="card"><h3>Real device info</h3><div class="list" id="deviceInfo"></div><div class="btnrow"><button class="btn" onclick="refreshDevice()">Refresh</button><button class="btn" onclick="copyDiagnostics()">Copy diagnostics</button><button class="btn" onclick="checkUpdate()">Check update</button></div></div>
+          <div class="card"><h3>GoOS 1™</h3><p>GoOS 1™ Trademark by GoSo Softwere's Inc. (Project Go1).</p><p>Website: goso-softweres-real.github.io/goos-website/</p><p>© 2026 GoSo Softwere's Inc.</p></div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+<script>
+function $(id){return document.getElementById(id)}
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));
+  $('pageTitle').textContent = ({home:'Home',apps:'Apps',files:'Files / Notes',store:'GoSo Store',settings:'Settings',about:'Device & About'})[id]||id;
+}
+function openExternal(url){ try{ if(window.GoOSBridge && GoOSBridge.openExternal) { GoOSBridge.openExternal(url); return; } }catch(e){} window.open(url,'_blank'); }
+function getDevice(){
+  try{ if(window.GoOSBridge && GoOSBridge.getDeviceInfo){ return JSON.parse(GoOSBridge.getDeviceInfo()); } }catch(e){}
+  return {model:navigator.platform, android:'Web', sdk:'--', battery:'--', network:navigator.onLine?'Online':'Offline', storage:'--', deviceName:localStorage.getItem('goos_device_name')||'GoOS Device'};
+}
+async function copyDiagnostics(){
+  const d=getDevice(); d.time=new Date().toISOString(); d.theme=localStorage.getItem('goos_theme')||'mix'; d.notes=(JSON.parse(localStorage.getItem('goos_notes')||'[]')).length;
+  const txt=JSON.stringify(d,null,2);
+  try{ await navigator.clipboard.writeText(txt); alert('Diagnostics copied.'); }catch(e){ prompt('Copy diagnostics:', txt); }
+}
+async function checkUpdate(){
+  try{
+    const r=await fetch('https://raw.githubusercontent.com/GoSo-Softweres-Real/goos-website/main/support-status.json',{cache:'no-store'});
+    const s=await r.json();
+    alert('Latest supported: '+(s.latestSupported||'unknown')+'\n'+(s.message||''));
+  }catch(e){ openExternal('https://github.com/GoSo-Softweres-Real/goos-website/releases'); }
+}
+function resetLocal(){ if(confirm('Reset local GoOS app data on this device?')){ localStorage.clear(); location.reload(); } }
+function refreshDevice(){
+  const d=getDevice();
+  const rows=[['Device name', localStorage.getItem('goos_device_name')||d.deviceName||'GoOS Device'],['Model',d.model||'--'],['Manufacturer',d.manufacturer||'--'],['Android',d.android||'--'],['SDK',String(d.sdk||'--')],['Battery',d.battery||'--'],['Network',d.network||'--'],['Storage free',d.storageFree||d.storage||'--'],['Storage total',d.storageTotal||'--'],['App version',d.appVersion||'26G03']];
+  $('deviceInfo').innerHTML = rows.map(r=>'<div class="row"><span class="k">'+r[0]+'</span><span class="v">'+String(r[1])+'</span></div>').join('');
+  $('pillBattery').textContent='Battery: '+(d.battery||'--');
+  $('pillNet').textContent='Network: '+(d.network||'--');
+  $('qOs').textContent = (d.android&&d.android!=='--') ? ('Android '+d.android) : 'Android';
+  $('qDevice').textContent = d.model||'--';
+  $('qStorage').textContent = d.storageFree||d.storage||'--';
+}
+function saveSettings(){
+  localStorage.setItem('goos_device_name', $('deviceName').value.trim());
+  localStorage.setItem('goos_theme', $('themeSel').value);
+  $('settingsMsg').textContent='Saved locally.';
+  refreshDevice();
+}
+function applyTheme(v){
+  localStorage.setItem('goos_theme', v);
+  if(v==='blue') document.documentElement.style.setProperty('--bg2','#0b1e4d');
+  else if(v==='purple') document.documentElement.style.setProperty('--bg2','#3b0764');
+  else document.documentElement.style.setProperty('--bg2','#2e1065');
+}
+function loadNotes(){
+  const notes=JSON.parse(localStorage.getItem('goos_notes')||'[]');
+  $('notesList').innerHTML = notes.length? notes.map(n=>'<div class="note-item"><div class="meta">'+new Date(n.t).toLocaleString()+'</div><div>'+escapeHtml(n.text)+'</div></div>').join('') : '<p style="color:var(--muted)">No notes yet.</p>';
+}
+function saveNote(){
+  const text=$('noteText').value.trim(); if(!text) return;
+  const notes=JSON.parse(localStorage.getItem('goos_notes')||'[]');
+  notes.unshift({t:Date.now(), text}); localStorage.setItem('goos_notes', JSON.stringify(notes.slice(0,100)));
+  $('noteText').value=''; loadNotes();
+}
+function clearNotes(){ localStorage.removeItem('goos_notes'); loadNotes(); }
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g, m=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
+function tick(){ $('clock').textContent = new Date().toLocaleString(); }
+setInterval(tick,1000); tick();
+document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
+// tile key handler
+document.querySelectorAll('.app-tile').forEach(t=>{t.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();t.click();}});});
+$('deviceName').value = localStorage.getItem('goos_device_name')||'';
+$('themeSel').value = localStorage.getItem('goos_theme')||'mix';
+applyTheme($('themeSel').value);
+loadNotes(); refreshDevice();
+</script>
+</body>
+</html>

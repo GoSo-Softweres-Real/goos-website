@@ -188,7 +188,9 @@
         <div class="card-top"><img class="ai" src="icons/goos-laptop.svg" alt="AI icon"><div><h3>GoOS PhoneLink APK</h3><div class="exe">GoOS-PhoneLink.apk · Android</div></div></div>
         <p class="desc">Link To GoOS Android companion — pair with GoOS on your Wi‑Fi network and connect your phone to the GoOS Laptop OS desktop.</p>
         <div class="card-actions">
-          <a class="btn primary" href="https://github.com/GoSo-Softweres-Real/goos-website/releases/download/26G02/GoOS-PhoneLink.apk">Download APK (26G02)</a>
+          <a class="btn primary" href="https://github.com/GoSo-Softweres-Real/goos-website/releases/download/26G03/GoOS-PhoneLink.apk">Download APK (26G03)</a>
+            <a class="btn" href="https://github.com/GoSo-Softweres-Real/goos-website/releases/latest/download/GoTvOS.apk">Download GoTvOS APK</a>
+            <a class="btn" href="https://github.com/GoSo-Softweres-Real/goos-website/releases/latest/download/GoOS-1-Trademark.apk">Download GoOS 1 APK</a>
           <a class="btn sm" href="https://github.com/GoSo-Softweres-Real/GoSo-Android/releases/tag/v1.0.0">GoSo-Android v1.0.0</a>
           <a class="btn sm" href="https://github.com/GoSo-Softweres-Real/GoSo-Android">Android repo</a>
         </div>
@@ -245,7 +247,7 @@
       <div class="band">
         <h3 style="margin:0 0 8px">Support policy</h3>
         <ul style="margin:0;padding-left:18px;color:var(--muted);line-height:1.8;font-size:14px">
-          <li><strong>Supported:</strong> latest stable release of every GoOS edition (26G02 / GoWatchOS-1.0.0 / GoOS-Editions-1.0.0).</li>
+          <li><strong>Supported:</strong> latest stable release of every GoOS edition (26G03 / GoWatchOS-1.0.0 / GoOS-Editions-1.0.0).</li>
           <li><strong>End of support:</strong> when an older version is marked ended by the owner, it stops receiving updates, fixes and license support. Existing licenses keep working.</li>
           <li><strong>Get help:</strong> open a GitHub issue or email <a href="mailto:rhyscotton@outlook.com">rhyscotton@outlook.com</a>.</li>
           <li><strong>Security:</strong> never share license codes or secrets publicly.</li>
@@ -303,7 +305,7 @@
 (function(){
   var API = 'https://goso-pay.goso-pay.workers.dev';
   var LOCAL_CATALOG = [
-    {id:'goos-laptop',name:'GoOS 1™ Laptop OS',exe:'GoOS.exe',release:'26G02',desc:'Laptop edition — desktop productivity, gaming dashboard, GoSo Store, files, apps, settings, updates and GoOS frame.',download:'https://github.com/GoSo-Softweres-Real/goos-website/releases/download/26G02/GoOS.exe'},
+    {id:'goos-laptop',name:'GoOS 1™ Laptop OS',exe:'GoOS.exe',release:'26G03',desc:'Laptop edition — desktop productivity, gaming dashboard, GoSo Store, files, apps, settings, updates and GoOS frame.',download:'https://github.com/GoSo-Softweres-Real/goos-website/releases/download/26G03/GoOS.exe'},
     {id:'gowatchos',name:'GoWatchOS 1 Trademark',exe:'GoWatchOS.exe',release:'GoWatchOS-1.0.0',desc:'Smartwatch OS with Metro live-tile UI — GoCall, People, Chat, Mail, Store, Web, Weather, Map, Markets, Fitness, Heart, Battery, Voice and Water.',download:'https://github.com/GoSo-Softweres-Real/goos-website/releases/download/GoWatchOS-1.0.0/GoWatchOS.exe'},
     {id:'smart-clock',name:'GoOS 1™ Smart Clock OS',exe:'GoOS-SmartClock.exe',release:'GoOS-Editions-1.0.0',desc:'Big live clock and date, alarms with real beep + snooze, month calendar glance, live Open-Meteo weather, PC controls and live system panel.',download:'https://github.com/GoSo-Softweres-Real/goos-website/releases/download/GoOS-Editions-1.0.0/GoOS-SmartClock.exe'},
     {id:'tv',name:'GoOS 1™ TV OS',exe:'GoOS-TV.exe',release:'GoOS-Editions-1.0.0',desc:'Big-screen 10-foot launcher: D-pad/arrow-key spatial navigation, gamepad polling, streaming tiles, GoGaming/store/support tiles, real media player, live weather + BTC/ETH.',download:'https://github.com/GoSo-Softweres-Real/goos-website/releases/download/GoOS-Editions-1.0.0/GoOS-TV.exe'},
@@ -451,13 +453,13 @@
       var ended = Array.isArray(j.endedVersions) ? j.endedVersions : [];
       box.innerHTML = '<h3 style="margin:0 0 10px">Support status</h3>'+
         '<div class="support-row"><span>Product</span><strong>'+esc(j.product||'GoOS 1 Trademark')+'</strong></div>'+
-        '<div class="support-row"><span>Latest supported</span><span class="pill">'+esc(j.latestSupported||'26G02')+'</span></div>'+
+        '<div class="support-row"><span>Latest supported</span><span class="pill">'+esc(j.latestSupported||'26G03')+'</span></div>'+
         '<div class="support-row"><span>Ended versions</span><span>'+(ended.length?ended.map(function(v){return '<span class="pill bad">'+esc(v)+'</span>';}).join(' '):'<span class="pill">None</span>')+'</span></div>'+
         '<div class="support-row"><span>Message</span><strong>'+esc(j.message||'Latest stable build is supported.')+'</strong></div>'+
         '<div class="support-row"><span>Updated</span><span>'+esc(j.updatedAt||'')+'</span></div>'+
-        '<p style="margin:12px 0 0;color:var(--muted);font-size:13px;line-height:1.6">Supported OS builds: GoOS 1™ Laptop OS 26G02 · GoWatchOS 1.0.0 · GoOS Editions 1.0.0 (Smart Clock, TV, Phone, PC, Gaming Console, Tablet).</p>';
+        '<p style="margin:12px 0 0;color:var(--muted);font-size:13px;line-height:1.6">Supported OS builds: GoOS 1™ Laptop OS 26G03 · GoWatchOS 1.0.0 · GoOS Editions 1.0.0 (Smart Clock, TV, Phone, PC, Gaming Console, Tablet).</p>';
     }catch(e){
-      box.innerHTML = '<h3 style="margin:0 0 8px">Support status</h3><p style="color:var(--muted)">Latest supported: <strong>26G02</strong> · GoWatchOS 1.0.0 · GoOS Editions 1.0.0. No versions have ended support.</p>';
+      box.innerHTML = '<h3 style="margin:0 0 8px">Support status</h3><p style="color:var(--muted)">Latest supported: <strong>26G03</strong> · GoWatchOS 1.0.0 · GoOS Editions 1.0.0. No versions have ended support.</p>';
     }
   }
 

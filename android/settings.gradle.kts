@@ -6,4 +6,4 @@ dependencyResolutionManagement {
     repositories { google(); mavenCentral() }
 }
 rootProject.name = "GoOS-Android"
-include(":watch", ":clock", ":goos")
+include(":watch", ":clock", ":goos", ":gotvos", ":goosapp")
