@@ -19,7 +19,7 @@ namespace GoOSConsoleApp;
 
 public partial class MainWindow
 {
-    public const string GoOsVersion = "2.6.7";
+    public const string GoOsVersion = "26G03";
 
     // ---- feature state ----
     private AppSettings _settings = new();
@@ -317,6 +317,7 @@ public partial class MainWindow
     // ============================================================
     private void StartupAfterLoad()
     {
+        if (File.Exists(Path.Combine(_dataDir, "safemode.flag"))) { ShowHome(); Notify("Safe Mode", "Safe Mode is on - startup apps skipped.", "OK"); return; }
         if (!string.IsNullOrWhiteSpace(_launchFile)) { StartupExtras(_launchFile); return; }
         if (!_settings.SetupComplete) ShowSetupWizard(0);
         else StartupExtras(null);
@@ -1277,7 +1278,7 @@ public partial class MainWindow
         btns.Children.Add(ActionButton("Refresh", (_, _) => ShowDataStore(), "#5566F0"));
         btns.Children.Add(ActionButton("Backup Data Store", (_, _) => BackupDataStore(), "#5566F0"));
         btns.Children.Add(ActionButton("Open Data Folder", (_, _) => OpenFolder(_dataDir)));
-        btns.Children.Add(ActionButton("Reset Demo Data", (_, _) =>
+        btns.Children.Add(ActionButton("Reset Local Data", (_, _) =>
         {
             if (File.Exists(_chatFile)) File.Delete(_chatFile);
             if (File.Exists(_libraryFile)) File.Delete(_libraryFile);

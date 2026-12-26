@@ -770,6 +770,7 @@ public partial class MainWindow : Window
         grid.Children.Add(Tile("CloudSoft", "Cloud storage by GoSo", "#0EA5E9", ShowCloudSoft, icon: "☁"));
         grid.Children.Add(Tile("Storage Cleanup", "Clean up for space", "#16A34A", ShowStorageCleanup, icon: "🧹"));
         grid.Children.Add(Tile("Settings", "Console settings", "#5566F0", ShowSettings, icon: "⚙"));
+        grid.Children.Add(Tile("GoOS 1 System Center", "Family, Parental, Updates/Recovery/Safe mode, Tasks, Startup, Drivers, Developer, VMs, Remote Desktop, Restore, Diagnostics, OEM", "#0EA5E9", ShowSystemCenter, icon: "SYS"));
         ContentPanel.Children.Add(grid);
     }
 
@@ -1373,7 +1374,7 @@ public partial class MainWindow : Window
 
     private void ShowAccountLegacy()
     {
-        SetPage("GoSo Account", "Real GoSo Softweres account (local profile) - no demo/fake");
+        SetPage("GoSo Account", "Real GoSo Softweres account (local profile) - real account");
         var card = new Border { Background = Brush("#121A36"), CornerRadius = new CornerRadius(0), Padding = new Thickness(18), MaxWidth = 720, HorizontalAlignment = HorizontalAlignment.Left };
         var sp = new StackPanel();
         sp.Children.Add(new TextBlock { Text = "GoSo Softweres Account", Foreground = Brush("#EEF2FF"), FontSize = 22, FontWeight = FontWeights.Bold, Margin = new Thickness(0, 0, 0, 10) });
@@ -1483,6 +1484,8 @@ public partial class MainWindow : Window
         sp.Children.Add(new TextBlock { Text = "Controller/touch support: tap-friendly UI, on-screen keyboard for search/text bars, gamepad guide (Xbox/PS4/PS5/Bluetooth).", Foreground = Brush("#B4C0F0"), Margin = new Thickness(0, 0, 0, 10), TextWrapping = TextWrapping.Wrap });
         var featRow = new WrapPanel { Margin = new Thickness(0, 0, 0, 10) };
         featRow.Children.Add(ActionButton("👤 Profile & Sign In", (_, _) => ShowProfile(), "#5566F0"));
+        featRow.Children.Add(ActionButton("GoOS 1 System Center 26G03", (_, _) => ShowSystemCenter(), "#0EA5E9"));
+        featRow.Children.Add(ActionButton("Parental Controls", (_, _) => ShowParentalControlsPage(), "#F59E0B"));
         featRow.Children.Add(ActionButton("🔄 Software Update", (_, _) => ShowSoftwareUpdate(), "#5566F0"));
         featRow.Children.Add(ActionButton("🛍 GoSo Store", (_, _) => ShowGoSoStore(true), "#5566F0"));
         featRow.Children.Add(ActionButton("📁 GoSo Files", (_, _) => ShowGoSoFileManager(), "#5566F0"));
@@ -1591,7 +1594,7 @@ public partial class MainWindow : Window
         inputRow.Children.Add(ActionButton("Open On-Screen Keyboard", (_, _) => ToggleOsk(), "#5566F0"));
         inputRow.Children.Add(ActionButton("Run Self Test", (_, _) => RunSelfTest(), "#5566F0"));
         inputRow.Children.Add(ActionButton("Open Data Folder", (_, _) => OpenFolder(_dataDir)));
-        inputRow.Children.Add(ActionButton("Reset Demo Data", (_, _) =>
+        inputRow.Children.Add(ActionButton("Reset Local Data", (_, _) =>
         {
             if (File.Exists(_chatFile)) File.Delete(_chatFile);
             if (File.Exists(_libraryFile)) File.Delete(_libraryFile);
@@ -1761,7 +1764,7 @@ public partial class MainWindow : Window
             if (_playForgeDownloading) return;
             _playForgeDownloading = true;
             using var http = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromMinutes(15) };
-            http.DefaultRequestHeaders.UserAgent.ParseAdd("GoOS/26G02");
+            http.DefaultRequestHeaders.UserAgent.ParseAdd("GoOS/26G03");
             var url = "https://github.com/GoSo-Softweres-Real/PlayForge/releases/download/v1.0.0/PlayForge-1.0.0.exe";
             Directory.CreateDirectory(Path.Combine(_root, "games"));
             var tmp = target + ".download";

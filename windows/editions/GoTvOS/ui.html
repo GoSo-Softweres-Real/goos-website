@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GoTvOS 1 Trademark</title>
+<style>
+  :root{--bg:#05060a;--panel:#11141d;--panel2:#181d2a;--line:#232b3d;--text:#f5f7fc;--muted:#94a3b8;--accent:#38bdf8;--accent2:#a78bfa;--green:#22c55e;--amber:#f59e0b;}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{font-family:"Segoe UI",Inter,Arial,sans-serif;color:var(--text);background:radial-gradient(circle at 80% -10%,#1e1b4b,#05060a 60%);overflow:hidden}
+  .app{height:100vh;display:flex;flex-direction:column}
+  header{display:flex;align-items:center;justify-content:space-between;padding:22px 40px 10px;gap:16px;flex:0 0 auto}
+  .brand{font-size:17px;font-weight:700;letter-spacing:.5px}
+  .brand span{color:var(--accent)}
+  .hstats{display:flex;gap:12px;align-items:center;font-size:13px;color:#cbd5e1}
+  .pill{background:#ffffff10;border:1px solid #ffffff18;border-radius:999px;padding:7px 14px}
+  .clock{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
+  main{flex:1;overflow:auto;padding:6px 40px 34px;scrollbar-width:none}
+  main::-webkit-scrollbar{display:none}
+  .hero{display:flex;gap:20px;align-items:stretch;margin:8px 0 22px}
+  .hero-main{flex:1;background:linear-gradient(120deg,#0ea5e9 0%,#6366f1 55%,#a855f7 100%);border-radius:20px;padding:26px 28px;position:relative;overflow:hidden;min-height:190px;display:flex;flex-direction:column;justify-content:flex-end}
+  .hero-main::after{content:"";position:absolute;right:-40px;top:-60px;width:260px;height:260px;border-radius:50%;background:rgba(255,255,255,.12)}
+  .hero-main .k{font-size:12px;letter-spacing:2px;text-transform:uppercase;opacity:.9}
+  .hero-main h1{margin:8px 0 6px;font-size:40px;letter-spacing:-.5px}
+  .hero-main p{margin:0;color:#e0f2fe;font-size:14px;max-width:560px;line-height:1.5}
+  .hero-side{width:270px;display:flex;flex-direction:column;gap:12px}
+  .hero-card{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+  .hero-card .lab{font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted)}
+  .hero-card .val{font-size:26px;font-weight:600;margin-top:6px}
+  .hero-card .sub{font-size:12px;color:var(--muted);margin-top:2px}
+  h2.rowtitle{font-size:15px;letter-spacing:.4px;margin:20px 0 10px;color:#dbe6f5;display:flex;align-items:center;gap:8px}
+  h2.rowtitle small{font-weight:400;color:var(--muted);font-size:12px}
+  .row{display:flex;gap:14px;flex-wrap:wrap}
+  .tile{width:196px;height:118px;border-radius:16px;border:2px solid transparent;background:var(--panel);color:#fff;cursor:pointer;padding:14px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;font-family:inherit;transition:transform .12s,border-color .12s,background .12s;outline:none}
+  .tile .ic{font-size:26px;line-height:1}
+  .tile .nm{font-size:15px;font-weight:600}
+  .tile .ds{font-size:11px;color:var(--muted)}
+  .tile:focus,.tile:focus-visible,.tile.focused{border-color:var(--accent);background:var(--panel2);transform:scale(1.05);box-shadow:0 12px 40px rgba(56,189,248,.28)}
+  .tile.wide{width:300px}
+  .tile.cyan{background:linear-gradient(135deg,#0891b2,#0e7490)}.tile.cyan .ds{color:#cffafe}
+  .tile.violet{background:linear-gradient(135deg,#7c3aed,#4f46e5)}.tile.violet .ds{color:#ede9fe}
+  .tile.green{background:linear-gradient(135deg,#15803d,#166534)}.tile.green .ds{color:#dcfce7}
+  .tile.amber{background:linear-gradient(135deg,#b45309,#92400e)}.tile.amber .ds{color:#fef3c7}
+  .tile.rose{background:linear-gradient(135deg,#be123c,#9f1239)}.tile.rose .ds{color:#ffe4e6}
+  .tile.blue{background:linear-gradient(135deg,#1d4ed8,#1e40af)}.tile.blue .ds{color:#dbeafe}
+  .player{position:fixed;inset:0;background:rgba(3,6,12,.96);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:40;padding:30px}
+  .player.on{display:flex}
+  .player video,.player audio{max-width:92vw;max-height:74vh;border-radius:12px;background:#000}
+  .player .pbar{display:flex;gap:12px;align-items:center;color:#cbd5e1;font-size:13px}
+  .player button{background:#ffffff14;border:1px solid #ffffff24;color:#fff;border-radius:10px;padding:10px 18px;font-size:14px;cursor:pointer}
+  .player button:focus{outline:2px solid var(--accent)}
+  .hint{position:fixed;right:22px;bottom:14px;font-size:11px;color:#64748b;letter-spacing:.3px}
+  .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#1f2937;color:#fff;font-size:12px;padding:8px 14px;border-radius:999px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:60}
+  .toast.on{opacity:1}
+</style></head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">GoTvOS 1 Trademark</span></div>
+    <div class="hstats">
+      <span class="pill" id="h-wx">Weather: --</span>
+      <span class="pill" id="h-mk">BTC: --</span>
+      <span class="pill" id="h-date">â€”</span>
+      <span class="clock" id="h-clock">--:--</span>
+    </div>
+  </header>
+  <main>
+    <div class="hero">
+      <div class="hero-main">
+        <div class="k">GoGaming â€¢ Featured</div>
+        <h1>Big-screen GoOS</h1>
+        <p>Controller- and remote-friendly launcher for games, streaming, media and GoOS 1 Trademark apps. Use arrow keys / D-pad to move and Enter / A to open.</p>
+      </div>
+      <div class="hero-side">
+        <div class="hero-card"><div class="lab">Weather</div><div class="val" id="wx-temp">--Â°</div><div class="sub" id="wx-sub">Loadingâ€¦</div></div>
+        <div class="hero-card"><div class="lab">Markets</div><div class="val" id="mk-btc">--</div><div class="sub" id="mk-sub">Loadingâ€¦</div></div>
+      </div>
+    </div>
+
+    <h2 class="rowtitle">Apps &amp; Streaming <small>opens in your browser</small></h2>
+    <div class="row">
+      <button class="tile cyan focusable" onclick="openLink('https://www.youtube.com')"><span class="ic">â–¶</span><span><span class="nm">YouTube</span><br><span class="ds">Streaming</span></span></button>
+      <button class="tile violet focusable" onclick="openLink('https://www.twitch.tv')"><span class="ic">ðŸŽ®</span><span><span class="nm">Twitch</span><br><span class="ds">Live streams</span></span></button>
+      <button class="tile rose focusable" onclick="openLink('https://www.netflix.com')"><span class="ic">ðŸŽ¬</span><span><span class="nm">Netflix</span><br><span class="ds">Movies &amp; shows</span></span></button>
+      <button class="tile blue focusable" onclick="openLink('https://www.primevideo.com')"><span class="ic">ðŸ“º</span><span><span class="nm">Prime Video</span><br><span class="ds">Streaming</span></span></button>
+      <button class="tile blue focusable" onclick="openLink('https://www.disneyplus.com')"><span class="ic">âœ¨</span><span><span class="nm">Disney+</span><br><span class="ds">Streaming</span></span></button>
+      <button class="tile green focusable" onclick="openLink('https://open.spotify.com')"><span class="ic">ðŸŽµ</span><span><span class="nm">Spotify</span><br><span class="ds">Music</span></span></button>
+      <button class="tile wide amber focusable" onclick="openLink('https://goso-softweres-real.github.io/goos-website/')"><span class="ic">ðŸŒ</span><span><span class="nm">GoOS Website</span><br><span class="ds">GoOS 1 Trademark â€¢ GoSo Softwere's</span></span></button>
+    </div>
+
+    <h2 class="rowtitle">Games &amp; GoOS <small>GoGaming, store, library</small></h2>
+    <div class="row">
+      <button class="tile green wide focusable" onclick="openLink('https://goso-softweres-real.github.io/PlayForge/')"><span class="ic">ðŸ•¹</span><span><span class="nm">PlayForge</span><br><span class="ds">Preinstalled first game Â· arcade</span></span></button>
+      <button class="tile cyan focusable" onclick="openLink('https://github.com/GoSo-Softweres-Real/goos-website/releases')"><span class="ic">ðŸš€</span><span><span class="nm">GoOS Releases</span><br><span class="ds">Updates &amp; downloads</span></span></button>
+      <button class="tile amber focusable" onclick="openLink('https://goso-softweres-real.github.io/goos-website/release-support-center.html')"><span class="ic">ðŸ›Ÿ</span><span><span class="nm">Support Center</span><br><span class="ds">Help &amp; docs</span></span></button>
+      <button class="tile violet focusable" onclick="openLink('https://github.com/GoSo-Softweres-Real/GoSo-Android')"><span class="ic">ðŸ“±</span><span><span class="nm">GoSo Android</span><br><span class="ds">Phone Link</span></span></button>
+    </div>
+
+    <h2 class="rowtitle">Media <small>play a real video or audio file from this PC</small></h2>
+    <div class="row">
+      <button class="tile cyan wide focusable" onclick="pickMedia('video/*')"><span class="ic">ðŸŽž</span><span><span class="nm">Play video file</span><br><span class="ds">MP4, MKV, WebMâ€¦</span></span></button>
+      <button class="tile violet wide focusable" onclick="pickMedia('audio/*')"><span class="ic">ðŸŽ§</span><span><span class="nm">Play audio file</span><br><span class="ds">MP3, WAV, FLACâ€¦</span></span></button>
+    </div>
+  </main>
+</div>
+<input type="file" id="mediafile" class="hidden" style="display:none" onchange="playFile(this)">
+<div class="player" id="player">
+  <div id="playerbox"></div>
+  <div class="pbar"><span id="pname"></span><button onclick="closePlayer()">Close (Esc)</button></div>
+</div>
+<div class="hint">â†‘ â†“ â† â†’ navigate â€¢ Enter open â€¢ Esc back â€¢ F11 fullscreen</div>
+<div class="toast" id="toast"></div>
+<script>
+const $ = (s,r=document)=>r.querySelector(s);
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
+const state={sys:null,battery:null,player:null};
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),1800);}
+function pad(n){return String(n).padStart(2,'0');}
+
+/* native bridge */
+function hasNative(){ return !!(window.chrome&&window.chrome.webview); }
+function nativeSend(obj){ try{ if(hasNative()) window.chrome.webview.postMessage(typeof obj==='string'?obj:JSON.stringify(obj)); }catch(e){} }
+function openLink(url){
+  if(hasNative()) nativeSend({type:'launch',target:url});
+  else window.open(url,'_blank','noopener');
+}
+function initBridge(){
+  if(!hasNative()) return;
+  window.chrome.webview.addEventListener('message',(ev)=>{
+    let d=ev.data; if(typeof d==='string'){ try{d=JSON.parse(d);}catch(e){return;} }
+    if(!d||d.type!=='sysinfo') return;
+    state.sys=d;
+    if(d.battery&&d.battery.percent!=null) state.battery={level:d.battery.percent/100,charging:!!d.battery.charging};
+  });
+  nativeSend('sysinfo');
+}
+
+/* clock */
+function tick(){
+  const d=new Date();
+  $('#h-clock').textContent=pad(d.getHours())+':'+pad(d.getMinutes());
+  $('#h-date').textContent=d.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
+}
+
+/* weather */
+function wxDesc(c){ if(c===0)return'Clear'; if(c<4)return'Mainly Clear'; if(c<50)return'Partly Cloudy'; if(c<60)return'Rain'; if(c<70)return'Snow'; if(c<80)return'Showers'; return'Cloudy'; }
+function loadWeather(){
+  if(!navigator.geolocation){ $('#wx-sub').textContent='Location unavailable'; return; }
+  navigator.geolocation.getCurrentPosition(async p=>{
+    try{
+      const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude='+p.coords.latitude+'&longitude='+p.coords.longitude+'&current=temperature_2m,weather_code,wind_speed_10m&timezone=auto');
+      const j=await r.json();
+      const t=Math.round(j.current.temperature_2m), d=wxDesc(j.current.weather_code);
+      $('#wx-temp').textContent=t+'Â°';
+      $('#wx-sub').textContent=d+' â€¢ wind '+Math.round(j.current.wind_speed_10m)+' km/h';
+      $('#h-wx').textContent='Weather: '+t+'Â° '+d;
+    }catch(e){ $('#wx-sub').textContent='Weather unavailable'; }
+  },()=>{ $('#wx-sub').textContent='Allow location for weather'; },{timeout:9000,maximumAge:300000});
+}
+
+/* markets */
+async function loadMarkets(){
+  try{
+    const r=await fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum&vs_currencies=usd&include_24hr_change=true');
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    const j=await r.json();
+    const btc=j.bitcoin.usd, chg=j.bitcoin.usd_24h_change;
+    $('#mk-btc').textContent='$'+Math.round(btc).toLocaleString();
+    $('#mk-sub').innerHTML='BTC <span style="color:'+(chg>=0?'#22c55e':'#ef4444')+'">'+(chg>=0?'+':'')+Number(chg).toFixed(2)+'%</span> â€¢ ETH $'+Math.round(j.ethereum.usd).toLocaleString();
+    $('#h-mk').textContent='BTC: $'+Math.round(btc).toLocaleString();
+  }catch(e){ $('#mk-sub').textContent='Markets unavailable'; }
+}
+
+/* media player */
+function pickMedia(accept){ const inp=$('#mediafile'); inp.accept=accept; inp.value=''; inp.click(); }
+function playFile(input){
+  const file=input.files&&input.files[0]; if(!file) return;
+  closePlayer();
+  const url=URL.createObjectURL(file);
+  const isVideo=(file.type||'').startsWith('video/')||/\.(mp4|mkv|webm|mov|avi)$/i.test(file.name);
+  const box=$('#playerbox'); box.innerHTML='';
+  const el=document.createElement(isVideo?'video':'audio');
+  el.src=url; el.controls=true; el.autoplay=true;
+  el.style.maxWidth='92vw'; el.style.maxHeight='74vh';
+  box.appendChild(el);
+  $('#pname').textContent=file.name;
+  state.player={el,url};
+  $('#player').classList.add('on');
+  el.play().catch(()=>{});
+  el.addEventListener('ended',()=>{});
+  setTimeout(()=>{ try{el.focus();}catch(e){} },100);
+}
+function closePlayer(){
+  const p=state.player; if(p){ try{p.el.pause();}catch(e){} try{URL.revokeObjectURL(p.url);}catch(e){} }
+  state.player=null; $('#playerbox').innerHTML=''; $('#player').classList.remove('on');
+}
+
+/* spatial remote navigation */
+function focusables(){
+  return Array.from(document.querySelectorAll('.focusable')).filter(el=>{
+    const r=el.getBoundingClientRect(); return r.width>0 && r.height>0 && r.bottom>0 && r.top<window.innerHeight;
+  });
+}
+function moveFocus(dir){
+  const list=focusables(); if(!list.length) return;
+  const cur=document.activeElement && document.activeElement.classList.contains('focusable') ? document.activeElement : null;
+  if(!cur){ list[0].focus(); return; }
+  const cr=cur.getBoundingClientRect(), cx=cr.left+cr.width/2, cy=cr.top+cr.height/2;
+  let best=null,bestScore=Infinity;
+  for(const el of list){
+    if(el===cur) continue;
+    const r=el.getBoundingClientRect(), x=r.left+r.width/2, y=r.top+r.height/2;
+    const dx=x-cx, dy=y-cy;
+    let primary=0, secondary=0;
+    if(dir==='right'){ if(dx<=10) continue; primary=dx; secondary=Math.abs(dy); }
+    else if(dir==='left'){ if(dx>=-10) continue; primary=-dx; secondary=Math.abs(dy); }
+    else if(dir==='down'){ if(dy<=10) continue; primary=dy; secondary=Math.abs(dx); }
+    else if(dir==='up'){ if(dy>=-10) continue; primary=-dy; secondary=Math.abs(dx); }
+    const score=primary+secondary*1.8;
+    if(score<bestScore){ bestScore=score; best=el; }
+  }
+  if(best){ best.focus(); best.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'}); }
+}
+document.addEventListener('keydown',(e)=>{
+  if($('#player').classList.contains('on')){
+    if(e.key==='Escape'||e.key==='Backspace'){ e.preventDefault(); closePlayer(); }
+    return;
+  }
+  const map={ArrowRight:'right',ArrowLeft:'left',ArrowDown:'down',ArrowUp:'up'};
+  if(map[e.key]){ e.preventDefault(); moveFocus(map[e.key]); return; }
+  if(e.key==='Enter'||e.key===' '){
+    const a=document.activeElement;
+    if(a&&a.classList&&a.classList.contains('focusable')){ e.preventDefault(); a.click(); }
+  }
+  if(e.key==='Escape'||e.key==='Backspace'){ const a=document.activeElement; if(a&&a.blur) a.blur(); }
+});
+/* gamepad remote support */
+let gpIndex=-1, gpPrev=[];
+function pollGamepad(){
+  try{
+    const pads=navigator.getGamepads?navigator.getGamepads():[];
+    let pad=null; for(const p of pads){ if(p&&p.connected){ pad=p; break; } }
+    if(!pad){ requestAnimationFrame(pollGamepad); return; }
+    const now=pad.buttons.map(b=>b.pressed);
+    const prev=gpPrev[pad.index]||[];
+    const pressed=i=>now[i]&&!prev[i];
+    const ax=pad.axes[0]||0, ay=pad.axes[1]||0;
+    if(pressed(14)||ax<-0.6) moveFocus('left');
+    if(pressed(15)||ax>0.6) moveFocus('right');
+    if(pressed(12)||ay<-0.6) moveFocus('up');
+    if(pressed(13)||ay>0.6) moveFocus('down');
+    if(pressed(0)){ const a=document.activeElement; if(a&&a.classList&&a.classList.contains('focusable')) a.click(); }
+    if(pressed(1)){ if($('#player').classList.contains('on')) closePlayer(); else if(document.activeElement&&document.activeElement.blur) document.activeElement.blur(); }
+    gpPrev[pad.index]=now;
+  }catch(e){}
+  requestAnimationFrame(pollGamepad);
+}
+
+initBridge(); tick(); setInterval(tick,1000); loadWeather(); loadMarkets(); pollGamepad();
+setTimeout(()=>{ const first=focusables()[0]; if(first) first.focus(); },300);
+</script>
+
+<style id="goos-theme-frame-css">
+html[data-goos-theme="light-blue"]{--bg:#e0f2fe;--panel:#ffffff;--panel2:#f0f9ff;--line:#7dd3fc;--text:#0c2a4a;--muted:#3b5b7a;--accent:#0284c7}
+html[data-goos-theme="dark-blue"]{--bg:#050b1c;--panel:#0d1730;--panel2:#132247;--line:#1e3a8a;--text:#e6f0ff;--muted:#93b4d8;--accent:#38bdf8}
+html[data-goos-theme="light-purple"]{--bg:#f3e8ff;--panel:#ffffff;--panel2:#faf5ff;--line:#c4b5fd;--text:#2e1065;--muted:#5b3f8a;--accent:#7c3aed}
+html[data-goos-theme="dark-purple"]{--bg:#14062b;--panel:#211042;--panel2:#2c1458;--line:#581c87;--text:#f3e8ff;--muted:#c4b5fd;--accent:#a855f7}
+html[data-goos-theme="light-blue"] body{background:radial-gradient(circle at 20% 0%,#e0f2fe,#bae6fd 55%,#7dd3fc)!important;color:#0c2a4a}
+html[data-goos-theme="dark-blue"] body{background:radial-gradient(circle at 20% 0%,#0b1e4d,#050b1c 60%,#020617)!important;color:#e6f0ff}
+html[data-goos-theme="light-purple"] body{background:radial-gradient(circle at 20% 0%,#f3e8ff,#d8b4fe 55%,#c084fc)!important;color:#2e1065}
+html[data-goos-theme="dark-purple"] body{background:radial-gradient(circle at 20% 0%,#3b0764,#1a0633 60%,#0d031d)!important;color:#f3e8ff}
+#goosThemeBar{position:fixed;right:14px;bottom:14px;z-index:99998;display:flex;gap:6px;align-items:center;background:rgba(8,12,24,.82);border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:5px 9px;backdrop-filter:blur(8px);font:600 11px Segoe UI,Arial,sans-serif;color:#dbe6f5}
+#goosThemeBar button{width:18px;height:18px;border-radius:50%;border:2px solid #ffffff66;padding:0;cursor:pointer}
+#goosThemeBar button.on{outline:2px solid #fff;outline-offset:1px}
+#goosFrameOverlay{position:fixed;inset:0;z-index:99999;background:rgba(3,6,16,.94);display:none;flex-direction:column}
+#goosFrameOverlay.on{display:flex}
+#goosFrameBar{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#0b1224;border-bottom:1px solid #243040;color:#eef2ff;font:600 14px Segoe UI,Arial,sans-serif}
+#goosFrameBar .ftitle{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#goosFrameBar button{background:#ffffff14;border:1px solid #ffffff26;color:#fff;border-radius:9px;padding:7px 11px;font:600 12.5px Segoe UI,Arial,sans-serif;cursor:pointer}
+#goosFrameBar button:hover{background:#ffffff24}
+#goosFrameEl{flex:1;width:100%;border:0;background:#fff}
+body.embed #goosThemeBar{display:none}
+body.embed{padding:0!important}
+
+</style>
+<div id="goosFrameOverlay"><div id="goosFrameBar"><span class="ftitle" id="goosFrameTitle">GoOS App</span><button id="goosFrameExt">Open in browser</button><button id="goosFrameClose">Close âœ•</button></div><iframe id="goosFrameEl" title="GoOS app frame" allow="camera; microphone; geolocation; clipboard-read; clipboard-write; fullscreen; autoplay; encrypted-media"></iframe></div>
+<div id="goosThemeBar" title="Background theme"><span>Theme</span><button data-gt="light-blue" title="Light Blue" style="background:linear-gradient(135deg,#e0f2fe,#38bdf8)"></button><button data-gt="dark-blue" title="Dark Blue" style="background:linear-gradient(135deg,#0b1e4d,#2563eb)"></button><button data-gt="light-purple" title="Light Purple" style="background:linear-gradient(135deg,#f3e8ff,#a855f7)"></button><button data-gt="dark-purple" title="Dark Purple" style="background:linear-gradient(135deg,#2e1065,#7c3aed)"></button></div>
+<script>
+(function(){
+  var $=function(s){return document.querySelector(s);};
+  var qs=new URLSearchParams(location.search);
+  var embed=qs.get('embed');
+  var isEmbed=!!embed && window.parent!==window;
+  if(isEmbed) document.body.classList.add('embed');
+  window.goosIsEmbed=isEmbed;
+  window.goosEmbedApp=embed;
+  function nativeLaunch(u){ try{ if(window.chrome&&window.chrome.webview) window.chrome.webview.postMessage(JSON.stringify({type:'launch',target:u})); else window.open(u,'_blank','noopener'); }catch(e){ try{window.open(u,'_blank','noopener');}catch(_){} } }
+  window.goosOpenFrame=function(url,title){
+    if(!url) return;
+    var ov=$('#goosFrameOverlay'), f=$('#goosFrameEl');
+    if(!ov||!f){ nativeLaunch(url); return; }
+    $('#goosFrameTitle').textContent=title||'GoOS App';
+    ov.dataset.url=url;
+    f.src=url;
+    ov.classList.add('on');
+  };
+  window.goosCloseFrame=function(){
+    var ov=$('#goosFrameOverlay'), f=$('#goosFrameEl');
+    if(!ov) return;
+    ov.classList.remove('on'); ov.dataset.url='';
+    if(f) f.src='about:blank';
+  };
+  window.goosOpenExternal=function(u,title){
+    if(!u) return;
+    if(isEmbed){ try{ parent.postMessage({type:'goos-open-frame',url:u,title:title||u},'*'); return; }catch(e){} }
+    window.goosOpenFrame(u,title||u);
+  };
+  function applyTheme(t){ if(!t){ document.documentElement.removeAttribute('data-goos-theme'); } else { document.documentElement.setAttribute('data-goos-theme',t); } document.querySelectorAll('#goosThemeBar [data-gt]').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-gt')===t); }); try{ localStorage.setItem('goos_theme', t||''); }catch(e){} }
+  document.querySelectorAll('#goosThemeBar [data-gt]').forEach(function(b){ b.addEventListener('click',function(){ applyTheme(b.getAttribute('data-gt')); }); });
+  try{ var saved=localStorage.getItem('goos_theme'); if(saved) applyTheme(saved); }catch(e){}
+  var extBtn=$('#goosFrameExt'), closeBtn=$('#goosFrameClose');
+  if(extBtn) extBtn.addEventListener('click', function(){ var ov=$('#goosFrameOverlay'); nativeLaunch(ov.dataset.url||''); });
+  if(closeBtn) closeBtn.addEventListener('click', window.goosCloseFrame);
+  document.addEventListener('keydown', function(e){ if(e.key==='Escape'){ var ov=$('#goosFrameOverlay'); if(ov&&ov.classList.contains('on')){ e.stopPropagation(); window.goosCloseFrame(); } } }, true);
+  window.addEventListener('message', function(ev){
+    var d=ev.data;
+    if(!d||typeof d!=='object') return;
+    if(d.type==='goos-open-frame' && !isEmbed){ window.goosOpenFrame(d.url, d.title); }
+    if(d.type==='goos-close-frame' && !isEmbed){ window.goosCloseFrame(); }
+    if(d.type==='sysinfo' && isEmbed){
+      try{ if(window.chrome&&window.chrome.webview){ window.chrome.webview.dispatchEvent(new MessageEvent('message',{data:JSON.stringify(d)})); } }catch(e){}
+    }
+  });
+  if(!isEmbed && window.chrome && window.chrome.webview){
+    try{ window.chrome.webview.addEventListener('message', function(ev){ var ov=$('#goosFrameOverlay'), f=$('#goosFrameEl'); if(ov&&ov.classList.contains('on')&&f&&f.contentWindow){ try{ f.contentWindow.postMessage(ev.data,'*'); }catch(e){} } }); }catch(e){}
+  }
+  try{ window.open=function(u){ window.goosOpenExternal(u,'Web'); return null; }; }catch(e){}
+})();
+</script>
+<script>
+(function(){ window.openLink=function(url){ window.goosOpenExternal(url,'GoOS TV'); }; })();
+</script>
+<div id="goosSysFab" onclick="goosSysOpen()" style="position:fixed;left:12px;bottom:12px;z-index:99998;background:linear-gradient(135deg,#0284c7,#7c3aed);color:#fff;border:2px solid #38bdf8;border-radius:12px;padding:10px 14px;font:700 13px Segoe UI,Arial;cursor:pointer">GoOS 1 System Center 26G03</div>
+<div id="goosSysModal" style="display:none;position:fixed;inset:0;z-index:99999;background:rgba(3,6,18,.88);padding:24px;overflow:auto;font-family:Segoe UI,Arial,sans-serif;color:#eef2ff">
+<div style="max-width:1000px;margin:0 auto;background:#0d1530;border:1px solid #3b82f6;border-radius:16px;padding:20px">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 style="margin:0">GoOS 1™ System Center - 26G03</h2><button onclick="goosSysClose()" style="background:#dc2626;color:#fff;border:0;border-radius:10px;padding:8px 12px;font-weight:700;cursor:pointer">Close</button></div>
+<p style="color:#b7c7eb;font-size:13px">GoOS 1 Trademark - GoSo Softwere's Inc. - Family, Parental, Updates, Recovery, Safe Mode, Task Manager, Startup, Drivers, Developer, VMs, Remote Desktop, Restore, Diagnostics, OEM.</p>
+<div id="goosSysTiles" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px"></div>
+<div id="goosSysPane" style="margin-top:12px;background:#111b3a;border:1px solid #334155;border-radius:12px;padding:12px;font-size:13px;color:#dbe8ff"></div>
+<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button onclick="goosSysTheme('Light Blue')" style="padding:8px 10px;border-radius:9px;border:1px solid #38bdf8;background:#1e3a8a;color:#fff;cursor:pointer">Light Blue</button><button onclick="goosSysTheme('Dark Blue')" style="padding:8px 10px;border-radius:9px;border:1px solid #38bdf8;background:#0b1e4d;color:#fff;cursor:pointer">Dark Blue</button><button onclick="goosSysTheme('Light Purple')" style="padding:8px 10px;border-radius:9px;border:1px solid #c4b5fd;background:#7c3aed;color:#fff;cursor:pointer">Light Purple</button><button onclick="goosSysTheme('Dark Purple')" style="padding:8px 10px;border-radius:9px;border:1px solid #c4b5fd;background:#3b0764;color:#fff;cursor:pointer">Dark Purple</button><button onclick="goosSysTheme('Mixed')" style="padding:8px 10px;border-radius:9px;border:1px solid #38bdf8;background:#111827;color:#fff;cursor:pointer">Mixed Starfield</button></div>
+</div></div>
+<script>
+(function(){
+  var key='goos_system_';
+  function val(k,d){ return localStorage.getItem(key+k)||d; }
+  function set(k,v){ localStorage.setItem(key+k,v); }
+  var items=[['family','👨‍👩‍👧 Family Settings'],['parental','🛡 Parental Controls'],['updates','🔧 Updates / Recovery / Safe Mode'],['task','📊 Task Manager'],['startup','🚀 Startup Apps'],['drivers','🧩 Drivers & Devices'],['dev','🧪 Developer Mode'],['vm','🖥 Virtual Machines'],['remote','🌐 Remote Desktop'],['restore','💾 System Restore'],['diag','🩺 Diagnostics'],['oem','🏷 OEM Customization']];
+  function tiles(){ var e=document.getElementById('goosSysTiles'); e.innerHTML=items.map(function(x){return '<button onclick="goosSysShow(\''+x[0]+'\')" style="text-align:left;padding:12px;border-radius:12px;border:1px solid #334155;background:#1e293b;color:#eef2ff;font-weight:700;cursor:pointer">'+x[1]+'</button>';}).join(''); }
+  function pane(html){ document.getElementById('goosSysPane').innerHTML=html; }
+  window.goosSysOpen=function(){ document.getElementById('goosSysModal').style.display='block'; if(document.getElementById('goosSysTiles').innerHTML==='') tiles(); goosSysShow('family'); };
+  window.goosSysClose=function(){ document.getElementById('goosSysModal').style.display='none'; };
+  window.goosSysTheme=function(t){ set('theme',t); document.body.style.background = t==='Light Blue'?'linear-gradient(160deg,#dbeafe,#93c5fd,#60a5fa)': t==='Dark Blue'?'linear-gradient(160deg,#050b1c,#0b1e4d 55%,#1e3a8a)': t==='Light Purple'?'linear-gradient(160deg,#ede9fe,#c4b5fd,#8b5cf6)': t==='Dark Purple'?'linear-gradient(160deg,#14062b,#3b0764 55%,#2e1065)':'radial-gradient(circle at 80% -10%,#1e1b4b,#05060a 60%)'; document.body.style.color=(t==='Light Blue'||t==='Light Purple')?'#0f172a':''; };
+  window.goosSysShow=function(id){
+    var f='<div style="margin-bottom:8px"><b>GoOS 1 Family Settings</b><br><input id="gsFam" placeholder="Family group name" value="'+val('family','')+'" style="width:60%;padding:8px;margin:6px 0;border-radius:8px;border:1px solid #334155;background:#0b1226;color:#fff"> <button onclick="set(\'family\',document.getElementById(\'gsFam\').value);pane(\'<b>Saved family group:</b> \'+val(\'family\',\'None\'))">Save</button><br><small>Roles: Owner / Parent-Guardian / Member / Child - Shared Store/Pay rule: PIN required for purchases.</small></div>';
+    if(id==='family') pane(f);
+    if(id==='parental') pane('<b>Parental Controls</b><br>PIN: <input id="gsPin" type="password" value="'+val('pin','')+'" style="padding:6px;border-radius:8px;border:1px solid #334155;background:#0b1226;color:#fff"> Age: <select id="gsAge"><option>E</option><option>T</option><option>M</option></select> Screen minutes: <input id="gsLim" type="number" value="'+val('limit','0')+'" style="width:80px"> <button onclick="set(\'pin\',document.getElementById(\'gsPin\').value);set(\'age\',document.getElementById(\'gsAge\').value);set(\'limit\',document.getElementById(\'gsLim\').value);pane(\'<b>Parental saved.</b> A$5.60 AUD redeem/purchase PIN: required; PlayForge: allowed.\')">Save</button>');
+    if(id==='updates') pane('<b>Updates / Recovery / Safe Mode</b><br>Build 26G03 - support-status latest 26G03. <button onclick="window.open(\'https://goso-softweres-real.github.io/goos-website/release-support-center.html\',\'_blank\')">Open Support Center</button> <button onclick="window.open(\'https://github.com/GoSo-Softweres-Real/goos-website/releases\',\'_blank\')">Releases</button><br>Safe Mode: <button onclick="set(\'safe\',val(\'safe\',\'off\')===\'off\'?\'on\':\'off\');pane(\'<b>Safe Mode: \'+val(\'safe\',\'off\')+\'</b> - defaults applied, startup apps skipped.\')">Toggle Safe Mode ('+val('safe','off')+')</button> <button onclick="if(confirm(\'Recovery: reset GoOS settings?\')){localStorage.clear();pane(\'<b>Recovery reset complete.</b>\')}">Recovery reset</button>');
+    if(id==='task') pane('<b>Task Manager</b><br>Running GoOS view + browser runtime.<br>CPU cores: '+(navigator.hardwareConcurrency||'--')+' | Memory: '+(navigator.deviceMemory||'--')+' GB | Network: '+(navigator.onLine?'Online':'Offline')+' <button onclick="pane(\'GoOS tasks refreshed: UI Running, WebView Running, Platform '+navigator.platform+'\')">Refresh</button>');
+    if(id==='startup') pane('<b>Startup Apps</b><br>GoOS Hub on launch: '+val('suHub','off')+' | PlayForge prompt: '+val('suPlay','on')+' | AutoWatch: '+val('suWatch','on')+' | Update check: '+val('suUpdate','on')+'<br><button onclick="set(\'suHub\',val(\'suHub\',\'off\')===\'off\'?\'on\':\'off\');goosSysShow(\'startup\')">Toggle Hub</button> <button onclick="set(\'suPlay\',val(\'suPlay\',\'on\')===\'on\'?\'off\':\'on\');goosSysShow(\'startup\')">Toggle PlayForge</button> <button onclick="set(\'suUpdate\',val(\'suUpdate\',\'on\')===\'on\'?\'off\':\'on\');goosSysShow(\'startup\')">Toggle Update check</button>');
+    if(id==='drivers') pane('<b>Drivers & Devices</b><br>Platform: '+navigator.platform+' | Vendor: '+(navigator.vendor||'--')+' | Online: '+navigator.onLine+'<br>OS-level driver install is platform-scoped (Windows/ISO manages drivers; APK reports device/runtime status). <button onclick="window.open(\'https://goso-softweres-real.github.io/goos-website/release-support-center.html\',\'_blank\')">Driver support</button>');
+    if(id==='dev') pane('<b>Developer Mode</b><br>Enabled: '+val('dev','off')+' | Logs: '+val('devlogs','off')+' | Sideload: '+val('sideload','off')+'<br><button onclick="set(\'dev\',val(\'dev\',\'off\')===\'off\'?\'on\':\'off\');goosSysShow(\'dev\')">Toggle Dev Mode</button> <button onclick="set(\'devlogs\',val(\'devlogs\',\'off\')===\'off\'?\'on\':\'off\');goosSysShow(\'dev\')">Toggle Logs</button> <button onclick="window.open(\'https://goso-pay.goso-pay.workers.dev\',\'_blank\')">Open test API</button>');
+    if(id==='vm') pane('<b>Virtual Machines</b><br>Address: <input id="gsVm" value="'+val('vm','')+'" placeholder="host:port or https://..." style="width:50%;padding:8px;border-radius:8px;border:1px solid #334155;background:#0b1226;color:#fff"> <button onclick="set(\'vm\',document.getElementById(\'gsVm\').value);var v=val(\'vm\',\'\');if(v.indexOf(\'http\')===0)window.open(v,\'_blank\');else pane(\'<b>VM saved:</b> \'+v+\' - use remote/cloud VM URL or Hyper-V/VirtualBox/WSL/QEMU on Windows/ISO.\')">Open / Save</button>');
+    if(id==='remote') pane('<b>Remote Desktop</b><br>Address: <input id="gsRd" value="'+val('rd','')+'" placeholder="host:3389 or https://..." style="width:50%;padding:8px;border-radius:8px;border:1px solid #334155;background:#0b1226;color:#fff"> <button onclick="set(\'rd\',document.getElementById(\'gsRd\').value);var v=val(\'rd\',\'\');if(v.indexOf(\'http\')===0)window.open(v,\'_blank\');else pane(\'<b>Remote Desktop client:</b> \'+v+\' - use RDP/VNC client integration; GoOS Assist is opt-in only.\')">Connect</button>');
+    if(id==='restore') pane('<b>System Restore</b><br>Backup/restore local GoOS settings. <button onclick="set(\'restore\',JSON.stringify(localStorage));pane(\'<b>Restore point exported locally.</b>\')">Create restore point</button> <button onclick="pane(\'<b>Restore point present:</b> \'+(localStorage.getItem(\'goos_system_restore\')?\'Yes\':\'No\'))">Check restore point</button>');
+    if(id==='diag') pane('<b>Diagnostics</b><br>GoOS 26G03 | Platform: '+navigator.platform+' | Language: '+navigator.language+' | Online: '+navigator.onLine+' | Cores: '+(navigator.hardwareConcurrency||'--')+'<br>Support status: 26G03 stable. <button onclick="navigator.clipboard&&navigator.clipboard.writeText(\'GoOS 26G03 diagnostics | \'+navigator.platform+\' | online=\'+navigator.onLine);pane(\'<b>Diagnostics copied.</b>\')">Copy diagnostics</button>');
+    if(id==='oem') pane('<b>OEM Customization</b><br>OEM brand: <input id="gsOem" value="'+val('oem',\"GoSo Softwere's\")+'" style="width:40%;padding:8px;border-radius:8px;border:1px solid #334155;background:#0b1226;color:#fff"> <button onclick="set(\'oem\',document.getElementById(\'gsOem\').value);pane(\'<b>OEM saved:</b> \'+val(\'oem\',\'\'))">Save OEM profile</button><br><small>Brand/logo/splash/wallpapers, default theme, preinstalled apps/games, links, SKU/model, feature toggles, legal/about, update channel - no code forks.</small>');
+  };
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){ tiles(); goosSysTheme(val('theme','Mixed')); }); else { tiles(); goosSysTheme(val('theme','Mixed')); }
+})();
+</script>
+</body></html>
