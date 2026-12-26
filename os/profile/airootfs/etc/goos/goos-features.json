@@ -1,0 +1,146 @@
+{
+  "schema": "goso.goos.feature-manifest.v2",
+  "build": "26G03",
+  "version": "1.0.0",
+  "brand": {
+    "name": "GoOS 1™ Trademark",
+    "owner": "GoSo Softwere's Inc.",
+    "project": "Project Go1"
+  },
+  "appliesTo": [
+    "exe",
+    "iso",
+    "apk"
+  ],
+  "features": {
+    "branding": "GoOS 1™ Trademark / GoSo Softwere's Inc. / Project Go1 / 26G03 / same logo/splash/About",
+    "themes": [
+      "Light Blue",
+      "Dark Blue",
+      "Light Purple",
+      "Dark Purple",
+      "mixed space starfield default"
+    ],
+    "realDeviceInfo": [
+      "model",
+      "OS",
+      "CPU/RAM",
+      "storage",
+      "battery",
+      "network",
+      "display",
+      "uptime"
+    ],
+    "storePay": [
+      "GoOS Hub",
+      "real GoSo Pay (Stripe worker)",
+      "every OS redeemable A$5.60 AUD",
+      "3000 apps + 3000 games",
+      "no demo-wallet wording"
+    ],
+    "playforge": [
+      "preinstalled/first game",
+      "auto-download on first run",
+      "visible launcher entry"
+    ],
+    "offlineFirst": true,
+    "updates": [
+      "self-update check",
+      "support-status",
+      "signed rollback/previous version"
+    ],
+    "recovery": [
+      "Recovery mode",
+      "Safe mode",
+      "System restore"
+    ],
+    "systemTools": [
+      "Task manager",
+      "Startup app management",
+      "Driver management",
+      "Developer mode",
+      "Virtual machines",
+      "Diagnostic tools"
+    ],
+    "family": [
+      "GoOS 1™ Family settings",
+      "family group/roles",
+      "shared Store/Pay rules"
+    ],
+    "parental": [
+      "age ratings",
+      "allowlist",
+      "purchase/redeem PIN",
+      "screen-time limits",
+      "category filters",
+      "activity report"
+    ],
+    "remoteDesktop": [
+      "client connect-out",
+      "opt-in assist/host by platform",
+      "PIN"
+    ],
+    "oem": [
+      "oem profile: brand/logo/splash/wallpapers",
+      "default theme",
+      "preinstalled apps/games",
+      "links/support",
+      "SKU/model",
+      "feature toggles",
+      "legal/about",
+      "update channel"
+    ],
+    "stats": [
+      "Stability",
+      "Performance",
+      "Security",
+      "Compatibility",
+      "Customization"
+    ]
+  },
+  "oemProfile": {
+    "source": "oem-profile.json",
+    "signed": true,
+    "codeForksRequired": false
+  },
+  "formats": {
+    "exe": [
+      "portable data/ games/ oem/",
+      "WebView2 check",
+      "single-instance lock",
+      "AutoWatch safe replace",
+      "open data folder",
+      "Authenticode signing",
+      "edition home",
+      "recovery/safe-mode launch switches",
+      "signed updater/rollback",
+      "RDP/VNC/assist client+opt-in host",
+      "GoOS-scope restore snapshots"
+    ],
+    "iso": [
+      "26G03 rebuild",
+      "UEFI+Legacy",
+      "Install/Try live/Repair/Rescue/Safe mode",
+      "first-boot setup (name/theme/network/redeem/family/parental/OEM)",
+      "persistence",
+      "drivers/fallbacks",
+      "recovery/rollback/snapshot",
+      "VM/guest tools where supported",
+      "signed image + checksum/build metadata"
+    ],
+    "apk": [
+      "offline bundled UI + native bridge",
+      "adaptive icon/banner",
+      "minimal permissions",
+      "D-pad/Leanback TV (GoTvOS)",
+      "back/share/file/download",
+      "release-signed APK",
+      "update check",
+      "PhoneLink pairing/status",
+      "Family/parental PIN gates",
+      "backup/restore",
+      "remote viewer/assist",
+      "remote/cloud VM viewer (no local VM host)"
+    ]
+  }
+}

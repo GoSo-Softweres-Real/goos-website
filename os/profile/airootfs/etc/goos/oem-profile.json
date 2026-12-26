@@ -1,0 +1,29 @@
+{
+  "brand": "GoOS 1™ Trademark",
+  "owner": "GoSo Softwere's Inc.",
+  "oemName": "GoSo Softwere's Inc.",
+  "defaultTheme": "Mixed Starfield",
+  "themes": [
+    "Light Blue",
+    "Dark Blue",
+    "Light Purple",
+    "Dark Purple",
+    "Mixed Starfield"
+  ],
+  "updateChannel": "stable",
+  "sku": "GOOS-ISO-26G03",
+  "supportUrl": "https://goso-softweres-real.github.io/goos-website/release-support-center.html",
+  "hubUrl": "https://goso-softweres-real.github.io/goos-website/hub/",
+  "playForgeFirst": true,
+  "featureToggles": {
+    "remoteDesktop": true,
+    "family": true,
+    "parental": true,
+    "developer": true,
+    "store": true,
+    "vm": true,
+    "recovery": true,
+    "safeMode": true,
+    "oem": true
+  }
+}

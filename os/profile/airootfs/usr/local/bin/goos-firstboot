@@ -6,7 +6,12 @@ MARKER="/var/lib/goos/.firstboot-done"
 if [[ -f "$MARKER" ]]; then exit 0; fi
 
 echo "[GoOS] Running first boot setup..."
-mkdir -p /var/lib/goos
+mkdir -p /var/lib/goos /etc/goos
+# GoOS 1 Trademark 26G03 baseline: OEM profile + default theme (no code forks)
+if [[ ! -f /etc/goos/oem-profile.json ]]; then
+  printf '%s\n' '{"brand":"GoOS 1™ Trademark","owner":"GoSo Softwere\x27s Inc.","defaultTheme":"Mixed Starfield","sku":"GOOS-ISO-26G03"}' > /etc/goos/oem-profile.json
+fi
+echo "[GoOS] GoOS 1 Trademark 26G03 first-boot setup (Family, Parental, Updates, Recovery, Safe mode, Store/Pay, PlayForge, OEM)"
 
 # Enable core services
 systemctl enable NetworkManager.service || true

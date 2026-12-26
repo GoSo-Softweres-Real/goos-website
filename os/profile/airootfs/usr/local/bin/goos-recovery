@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# GoOS 1 Trademark 26G03 - Recovery mode / Safe mode helper (ISO installed mode)
+set -euo pipefail
+MODE="${1:-status}"
+case "$MODE" in
+  safe-on) touch /etc/goos/safemode.flag; echo "GoOS Safe Mode ON (defaults, startup apps skipped)." ;;
+  safe-off) rm -f /etc/goos/safemode.flag; echo "GoOS Safe Mode OFF." ;;
+  recovery) echo "GoOS Recovery: repair/reset options"; echo "  goos-recovery reset-settings"; echo "  goos-recovery safe-on"; echo "  goos-recovery restore-snapshot"; ;;
+  reset-settings) rm -rf /home/goos/.config/goos /etc/goos/safemode.flag; echo "GoOS settings reset." ;;
+  status|*) if [[ -f /etc/goos/safemode.flag ]]; then echo "Safe Mode: ON"; else echo "Safe Mode: OFF"; fi ;;
+esac
