@@ -1,0 +1,140 @@
+﻿{
+    "product":  "GoOS 1™ Trademark",
+    "build":  "26G03",
+    "project":  "Project Go1",
+    "publisher":  "GoSo Softwere\u0027s Inc.",
+    "builtAt":  "2026-12-26T16:42:05+08:00",
+    "baseline":  {
+                     "code":  "26G03",
+                     "exe":  "26G03",
+                     "iso":  "26G03",
+                     "apk":  "26G03"
+                 },
+    "themes":  [
+                   "Light Blue",
+                   "Dark Blue",
+                   "Light Purple",
+                   "Dark Purple",
+                   "Mixed Starfield"
+               ],
+    "store":  {
+                  "apps":  3000,
+                  "games":  3000,
+                  "pay":  "Real GoSo Pay (Stripe worker)",
+                  "redeem":  "A.60 AUD"
+              },
+    "playForge":  "Preinstalled first game",
+    "systemCenter":  [
+                         "Family Settings",
+                         "Parental Controls",
+                         "Updates \u0026 Recovery",
+                         "Safe Mode",
+                         "Task Manager",
+                         "Startup App Management",
+                         "Driver \u0026 Device Management",
+                         "Developer Mode",
+                         "Virtual Machines",
+                         "Remote Desktop",
+                         "System Restore",
+                         "Diagnostics",
+                         "OEM Customization"
+                     ],
+    "iso":  {
+                "format":  "ISO9660 + Joliet data disc (GoOS portable ISO format)",
+                "size":  248188928,
+                "bootableLinuxArchiso":  false,
+                "detachedSignature":  "GoOS-26G03.iso.sig (PKCS#7/CMS detached, SHA-256)"
+            },
+    "signing":  {
+                    "windows":  {
+                                    "type":  "Self-signed code signing certificate (26G03 release cert)",
+                                    "subject":  "CN=GoOS 1 Trademark 26G03 Code Signing (GoSo Softwere\u0027s Inc.), OU=GoOS 1 Trademark, O=GoSo Softwere\u0027s Inc., C=AU",
+                                    "thumbprint":  "CD089243189AB95D2A5FABC2CBF7D11E7130AE97",
+                                    "validUntil":  "2036-12-26",
+                                    "publicCert":  "GoOS-26G03-CodeSigning.cer",
+                                    "note":  "Install public cert to Trusted Root/Trusted Publisher on target machines for trusted status; replace with owner CA cert for public trust."
+                                },
+                    "android":  {
+                                    "scheme":  "APK Signature Scheme v2+v3",
+                                    "signer":  "CN=GoSo Softwere\u0027s Inc., OU=GoOS 1 Trademark, O=GoSo Softwere\u0027s Inc., L=Sydney, ST=NSW, C=AU",
+                                    "key":  "RSA 4096 release keystore (owner-held, not distributed)"
+                                }
+                },
+    "artifacts":  [
+                      {
+                          "name":  "GoOS.exe",
+                          "size":  164558040,
+                          "sha256":  "844ac07f088d8071122c84f806a78ffeee3fa9c7ced440b78cd36436e48a2567"
+                      },
+                      {
+                          "name":  "GoTvOS.exe",
+                          "size":  163249928,
+                          "sha256":  "f39470decd2b300e6bdb03049494501ee027c02ebf2ab94d2e67c8e52681e6ca"
+                      },
+                      {
+                          "name":  "GoWatchOS.exe",
+                          "size":  163290904,
+                          "sha256":  "9e8283b746e3c9474a9102897cf3b22bb02d2eca91f379d28d960257db40e01e"
+                      },
+                      {
+                          "name":  "GoOS-PC.exe",
+                          "size":  163258120,
+                          "sha256":  "e229b6694c90aafe25e38613bf75145129a14568d77f0f42db8fb59453dd97b1"
+                      },
+                      {
+                          "name":  "GoOS-Console.exe",
+                          "size":  163254056,
+                          "sha256":  "3b269e5f2e81d68c193305e02d9a269b73e73bc32025fbde2cb6f0c041011e96"
+                      },
+                      {
+                          "name":  "GoOS-Phone.exe",
+                          "size":  163274528,
+                          "sha256":  "c1b6855dc795dd4f6b03b0bb2c6e20fc6ab3ea56eee979efc941e0221f0c9dfe"
+                      },
+                      {
+                          "name":  "GoOS-SmartClock.exe",
+                          "size":  163249976,
+                          "sha256":  "7aa6088a2893ba1381409a6b129b5b0ea108fc5b80b896a2bbb80a8113ab1b4f"
+                      },
+                      {
+                          "name":  "GoOS-Tablet.exe",
+                          "size":  163262240,
+                          "sha256":  "19c59adff7645a76b6cc24b29e09a144f83c0dd95800877640eb9add2ece128f"
+                      },
+                      {
+                          "name":  "GoOS-TV.exe",
+                          "size":  163249928,
+                          "sha256":  "129acc8f8baabbef857e999a6ef9a277e7f7b3e71fad9f1ea110d4b5b1fcc0a6"
+                      },
+                      {
+                          "name":  "GoOS-1-Trademark.apk",
+                          "size":  3289251,
+                          "sha256":  "057de28d2b0e810b6149a905323c340ecd9464517445aac49825843abdaf949d"
+                      },
+                      {
+                          "name":  "GoTvOS.apk",
+                          "size":  4454078,
+                          "sha256":  "632717a5bd3d77240688cafd9202f717d2bc2fddab739dcc9799a6e7c74f2672"
+                      },
+                      {
+                          "name":  "GoOS-26G03.iso",
+                          "size":  248188928,
+                          "sha256":  "7a1dfb67048a4a786846c7ad15495435a625714a1d0941d747097847daa89f7c"
+                      },
+                      {
+                          "name":  "GoOS-26G03.iso.sig",
+                          "size":  2299,
+                          "sha256":  "10be3d838473166c76a204746d6917439685a5e005fd6459c3c063282b298030"
+                      },
+                      {
+                          "name":  "GoOS-26G03-CodeSigning.cer",
+                          "size":  1518,
+                          "sha256":  "68c1d71d7a5606bb5e4b66840ad18559764441eb290a05756a92f8a6c6e9b3f3"
+                      },
+                      {
+                          "name":  "goos-features.json",
+                          "size":  3460,
+                          "sha256":  "4b7905f19977cc735b89731adb28a88abb9a295590912af31b0c0263ded41a31"
+                      }
+                  ]
+}
